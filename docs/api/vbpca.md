@@ -6,6 +6,10 @@ and its stopping reason do not establish statistical calibration.
 
 ::: vbpca_py.VBPCA
 
+For reconstruction and observation variances, descriptive held-out interval
+coverage and new-row latent covariance, see the
+[uncertainty tutorial](../tutorials/posterior-uncertainty.md).
+
 ## Conditional projection records
 
 ::: vbpca_py.ProjectionPosterior

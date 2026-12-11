@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 
 EXAMPLES = (
     (
@@ -49,6 +49,12 @@ EXAMPLES = (
         "gallery_plots.py",
         "Each plot reads the returned fitted state through public plotting helpers. Explained variance is shown both as a ratio and in absolute units.",
     ),
+    (
+        "uncertainty",
+        "Uncertainty for missing cells and new rows",
+        "gallery_uncertainty.py",
+        "Normal-approximation intervals distinguish reconstruction and observation variance. All 80 held-out cells contribute to descriptive coverage counts; a larger-cap fit checks the numerical endpoint. New-row covariance is in latent coordinates.",
+    ),
 )
 
 
@@ -73,6 +79,8 @@ def _execute_gallery(root, destination):
 
     Raises:
         RuntimeError: An example changes or omits its result summary/figures.
+        subprocess.CalledProcessError: A gallery script exits unsuccessfully.
+        subprocess.TimeoutExpired: A gallery script exceeds its time budget.
     """
     destination.mkdir(parents=True, exist_ok=True)
     manifest = []
@@ -83,33 +91,51 @@ def _execute_gallery(root, destination):
         directory.mkdir(parents=True, exist_ok=True)
         environment = os.environ.copy()
         environment["MPLBACKEND"] = "Agg"
-        completed = subprocess.run(
-            [sys.executable, str(source_path), "--output-dir", str(directory)],
-            cwd=directory,
-            env=environment,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
+        (directory / filename).write_text(source)
+        try:
+            completed = subprocess.run(
+                [sys.executable, str(source_path), "--output-dir", str(directory)],
+                cwd=directory,
+                env=environment,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            _process_logs(directory, error.stdout, error.stderr)
+            raise
+        _process_logs(directory, completed.stdout, completed.stderr)
         if source_path.read_text() != source:
             raise RuntimeError(f"Example source changed while executing: {filename}")
-        (directory / filename).write_text(source)
         if not (directory / "summary.json").is_file():
             raise RuntimeError(f"Example produced no result summary: {filename}")
         summary = json.loads((directory / "summary.json").read_text())
         figures = sorted(path.name for path in directory.glob("*.png"))
         if not figures:
             raise RuntimeError(f"Example produced no figures: {filename}")
+        scope = (
+            "This manufactured example checks a numerical stopping endpoint against a larger-cap fit. Its Normal-approximation interval counts are descriptive for one table, not calibration evidence."
+            if slug == "uncertainty"
+            else "These synthetic examples run at most eight fit iterations. They demonstrate API behavior; they do not establish posterior convergence, calibration or a recommended capacity."
+        )
+        artifacts = sorted(
+            path.name for path in directory.iterdir() if path.suffix in {".npz", ".pdf"}
+        )
         page = [
             f"# {title}",
             description,
-            "These synthetic examples run at most eight fit iterations. They demonstrate API behavior; they do not establish posterior convergence, calibration or a recommended capacity.",
+            scope,
             f"This example uses the 0.5 API with the `plot` extra. From a matching source checkout, install `python -m pip install '.[plot]'`, then run `python scripts/{filename} --output-dir outputs`. The downloaded source can also run directly against that installed 0.5 build.",
             f"[Download this standalone source]({filename}).",
             "## Output",
             f"```text\n{completed.stdout.rstrip()}\n```",
         ]
+        if artifacts:
+            page.extend([
+                "## Native arrays and figure download",
+                *(f"[Download {name}]({name})" for name in artifacts),
+            ])
         if summary.get("records"):
             page.extend(["## Candidate records", _record_table(summary["records"])])
         page.extend(
@@ -122,12 +148,22 @@ def _execute_gallery(root, destination):
             "script": filename,
             "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
             "figures": figures,
+            "artifacts": {
+                name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+                for name in artifacts
+            },
             "summary": summary,
         })
     (destination / "manifest.json").write_text(
         json.dumps(manifest, indent=2, allow_nan=False) + "\n"
     )
     return manifest
+
+
+def _process_logs(directory, stdout, stderr):
+    for name, value in (("stdout", stdout), ("stderr", stderr)):
+        text = value.decode(errors="replace") if isinstance(value, bytes) else value
+        (directory / f"{name}.txt").write_text(text or "")
 
 
 def build_gallery(root, destination):
@@ -137,8 +173,8 @@ def build_gallery(root, destination):
         The manifest for this successful execution.
     """
     destination.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="vbpca-gallery-build-") as staging:
-        generated = Path(staging)
+    generated = Path(mkdtemp(prefix="vbpca-gallery-build-"))
+    try:
         manifest = _execute_gallery(root, generated)
         for record in manifest:
             target = destination / record["slug"]
@@ -146,6 +182,21 @@ def build_gallery(root, destination):
                 shutil.rmtree(target)
             shutil.copytree(generated / record["slug"], target)
         shutil.copyfile(generated / "manifest.json", destination / "manifest.json")
+    except Exception as error:
+        failure_root = root / "results" / "gallery-failures"
+        try:
+            failure_root.mkdir(parents=True, exist_ok=True)
+            retained = Path(shutil.move(str(generated), failure_root / generated.name))
+            (retained / "failure.txt").write_text(f"{type(error).__name__}: {error}\n")
+            error.add_note(
+                f"Failed gallery source, outputs and logs retained at {retained}"
+            )
+        except OSError as retention_error:
+            error.add_note(
+                f"Failed staging remains at {generated}; retention error: {retention_error}"
+            )
+        raise
+    shutil.rmtree(generated)
     return manifest
 
 
