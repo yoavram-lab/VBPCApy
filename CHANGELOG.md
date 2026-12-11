@@ -11,6 +11,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- Executed scikit-learn recipes for supervised feature extraction,
+  ColumnTransformer, row-based capacity search, cloning, pandas output and
+  observation-mask routing. The Pipeline tutorial shows generated output inline.
+
 - Complete the public API reference with fitted attributes, legacy and projection
   records, preprocessing method documentation and executed export examples.
   Private members are excluded from rendered reference pages.

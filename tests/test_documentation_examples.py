@@ -245,11 +245,8 @@ def test_reference_checker_refuses_an_export_without_examples(monkeypatch):
 
 
 def test_reference_checker_refuses_missing_page_coverage(tmp_path):
-    for filename in (
-        "docs/getting-started/quickstart.md",
-        "docs/api/migration-05.md",
-        "docs/api/examples.md",
-    ):
+    checker = runpy.run_path(str(ROOT / "scripts/check_public_examples.py"))
+    for filename in checker["PAGES"]:
         destination = tmp_path / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         source = (ROOT / filename).read_text()
