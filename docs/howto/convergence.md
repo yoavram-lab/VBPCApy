@@ -72,8 +72,8 @@ cost without using it to stop.
 The recommended settings keep the angle and RMS-plateau criteria. A
 [study of stopping rules](https://github.com/yoavram-lab/VBPCApy/blob/main/analysis/trade_study/CONVERGENCE_DETECTOR.md)
 found that these can also stop before the posterior has stabilized, most often
-through the RMS plateau, and no alternative rule worked across all the settings
-studied. When an analysis depends on the posterior mean or variance, compare
+through the RMS plateau. The evaluated replacement candidate did not pass
+its qualification; this does not rule out other stopping rules. When an analysis depends on the posterior mean or variance, compare
 it with a fixed-iteration reference as shown above.
 
 ## Speed up exploratory fits
