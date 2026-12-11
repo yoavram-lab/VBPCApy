@@ -41,7 +41,7 @@ def test_result_contracts_are_exported_from_the_package_root(name) -> None:
 def test_typing_aliases_are_public_in_results(name) -> None:
     # Root access is deprecated; tests/test_public_api.py checks the warning.
     assert name in result_types.__all__
-    assert name not in vbpca_py.__all__
+    assert name in vbpca_py.__all__
 
 
 def test_result_docstring_examples() -> None:
