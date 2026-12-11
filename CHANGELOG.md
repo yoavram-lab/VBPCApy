@@ -11,6 +11,14 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- `vbpca_py.legacy.pca_full` is the public import path for the low-level
+  feature-first solver, which the documentation previously imported from the
+  private `vbpca_py._pca_full`.
+- Every public module declares `__all__`, and a test fixes the expected public
+  names of each module. `vbpca_py.preprocessing` now also lists
+  `MissingAwareOrdinalEncoder`. `RANK_ZERO_SELECTION_SUPPORTED` is documented
+  in the API reference.
+
 - Publish versioned documentation with a version selector: `latest` for the
   newest release, one immutable entry per exact release, `dev` for the development
   branch and explicitly backfilled release documentation. Links to the earlier unversioned
@@ -27,6 +35,13 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   and the genomics tutorial simulates a dosage matrix.
 - Execute every Python block on every documentation page in the test suite,
   not only the quickstart and two tutorials.
+
+### Deprecated
+
+- Accessing the typing aliases `Float64Array`, `IndexArray`, `NumericTraceKey`
+  and `PhaseTimingKey` from the package root emits a `FutureWarning`; import
+  them from `vbpca_py.results`. Root access will be removed in 0.7. Named imports, star imports and static
+  typing remain supported during the deprecation period.
 
 ### Fixed
 

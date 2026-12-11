@@ -1,7 +1,11 @@
 """Core package for the variational Bayesian PCA implementation."""
 
 from importlib.metadata import version
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
+from vbpca_py._deprecated import (  # noqa: F401 - PEP 562 module attribute hook
+    module_getattr as __getattr__,
+)
 from vbpca_py._missing import make_xprobe_mask
 from vbpca_py._projection import ProjectionPosterior
 from vbpca_py.configuration import PCAOptions
@@ -36,15 +40,25 @@ from vbpca_py.raw_model_selection import (
 )
 from vbpca_py.results import (
     CovarianceResult,
-    Float64Array,
     HyperparameterResult,
-    IndexArray,
     LearningCurve,
-    NumericTraceKey,
     PCAResult,
-    PhaseTimingKey,
     PosteriorCovariances,
 )
+
+if _TYPE_CHECKING:
+    from vbpca_py.results import (
+        Float64Array as Float64Array,
+    )
+    from vbpca_py.results import (
+        IndexArray as IndexArray,
+    )
+    from vbpca_py.results import (
+        NumericTraceKey as NumericTraceKey,
+    )
+    from vbpca_py.results import (
+        PhaseTimingKey as PhaseTimingKey,
+    )
 
 __all__ = [
     "RANK_ZERO_SELECTION_SUPPORTED",

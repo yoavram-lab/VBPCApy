@@ -30,7 +30,7 @@ The public interface consists of
   `vbpca_py.results`, and the names in them that do not begin with an
   underscore;
 - the low-level `pca_full` function documented in the API reference, which is
-  currently imported from `vbpca_py._pca_full`;
+  available from `vbpca_py.legacy.pca_full`;
 - the constructor parameters, defaults, fitted attributes, return values,
   warnings and exceptions documented in the [API reference](vbpca.md).
 

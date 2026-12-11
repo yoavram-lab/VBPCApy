@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -42,6 +43,18 @@ def check_site(root, site):
     Returns:
         Number of executed gallery examples.
     """
+    if "provider: mike" in (root / "mkdocs.yml").read_text():
+        for page in [site / "index.html", site / "gallery/dense/index.html"]:
+            match = re.search(
+                r'<script id="__config" type="application/json">(.*?)</script>',
+                page.read_text(),
+                re.DOTALL,
+            )
+            config = json.loads(match.group(1)) if match else {}
+            _require(
+                (config.get("version") or {}).get("provider") == "mike",
+                "Rendered Material version selector is disabled",
+            )
     records = json.loads((site / "gallery/manifest.json").read_text())
     _require(
         len(records) == len(EXAMPLES)

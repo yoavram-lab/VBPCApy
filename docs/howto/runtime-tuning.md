@@ -152,7 +152,7 @@ The low-level `pca_full()` function, which takes features x samples, returns
 the same dictionary with `runtime_report=1`:
 
 ```python
-from vbpca_py._pca_full import pca_full
+from vbpca_py.legacy import pca_full
 
 result = pca_full(X.T, 5, runtime_report=1)
 ```

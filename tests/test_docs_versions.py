@@ -9,6 +9,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(
+    os.name != "posix", reason="The deployment resolver runs on Ubuntu Bash."
+)
 
 
 @pytest.mark.parametrize(
