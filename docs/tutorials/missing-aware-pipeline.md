@@ -26,8 +26,11 @@ slices data and mask by sample, then learns categories and scaling on training
 rows alone. The search compares capacities zero and one and refits the selected
 Pipeline on all training rows.
 
-The default unsupervised scorer averages observed-entry Gaussian marginal
-log densities across validation rows; larger values are preferred. It uses
+The default unsupervised scorer evaluates the Gaussian marginal log density
+of each validation row's observed subvector, then averages over rows; larger
+values are preferred. This is in the encoder's transformed feature coordinates,
+not an average over observed cells or an original-unit density with a
+preprocessing Jacobian. It uses
 fitted loading means and noise, integrating the latent scores. It does not
 integrate posterior loading uncertainty. This rowwise target differs from
 the cellwise PRMS/Brier targets in the [component-selection guide](../concepts/model-selection.md).
@@ -68,6 +71,21 @@ masking step stays in pandas mode and subsequent numeric outputs use Polars.
 Use `get_feature_names_out()` to inspect encoded features and latent output
 names. Inverse reconstruction returns an array in original variable order,
 regardless of the configured transform output container.
+
+## Example output
+
+The executed example trains on 36 rows and two original variables, then
+projects four separate new rows. Its fitted schema contains a categorical
+region and continuous size; inverse reconstruction returns four rows by two
+original variables. The figure below is generated during the documentation
+build from the actual fold fits, showing that each fold learns its own size
+offset. The [gallery result](../gallery/pipeline/index.md) includes the selected
+capacity, encoded names and reconstructed sizes from that same execution.
+
+![Training-fold offsets in original size units](../gallery/pipeline/pipeline.png)
+
+For short copyable compositions, see the
+[scikit-learn recipes](../howto/sklearn-recipes.md).
 
 ## Executed source
 

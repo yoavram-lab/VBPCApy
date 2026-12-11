@@ -36,6 +36,7 @@ PAGES = (
     "docs/getting-started/quickstart.md",
     "docs/api/migration-05.md",
     "docs/api/examples.md",
+    "docs/howto/sklearn-recipes.md",
 )
 
 
