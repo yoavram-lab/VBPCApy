@@ -222,7 +222,9 @@ def test_cellwise_cv_transposes_feature_groups_and_preserves_metric_records(metr
     expected = legacy.cross_validate_components(
         x.T, components=[0, 1], config=cfg, compat_mode="modern", **OPTIONS
     )
-    _assert_records(actual, expected)
+    # This independently executed axis-adapter comparison has the same
+    # float64 diagnostic-roundoff boundary as the selection comparison above.
+    _assert_records(actual, expected, roundoff=8 * np.finfo(np.float64).eps)
 
 
 @pytest.mark.parametrize("components", [[], [-1], [1.5], [True], [np.nan], [6]])
