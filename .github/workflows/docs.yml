@@ -293,8 +293,10 @@ jobs:
           fi
           if mike list latest > /dev/null 2>&1; then
             mike set-default latest
-          else
+          elif mike list dev > /dev/null 2>&1; then
             mike set-default dev
+          else
+            mike set-default "$VERSION"
           fi
           changed=true
           if [ "$base" = none ]; then
