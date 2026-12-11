@@ -173,6 +173,7 @@ def test_actual_strict_site_matches_executed_sources_and_figures(built_site):
         "version-selector",
         "artifact",
         "notebook-source",
+        "notebook-link",
         "internal-plan",
     ],
 )
@@ -195,6 +196,14 @@ def test_site_verifier_refuses_stale_sources_results_or_figures(
     elif target == "notebook-source":
         (site / "tutorials/mixed-missing-table/mixed-missing-table.ipynb").write_text(
             "stale notebook"
+        )
+    elif target == "notebook-link":
+        page = site / "tutorials/mixed-missing-table/index.html"
+        page.write_text(
+            page.read_text().replace(
+                'href="mixed-missing-table.ipynb"',
+                'href="/VBPCApy/latest/tutorials/mixed-missing-table/mixed-missing-table.ipynb"',
+            )
         )
     elif target == "internal-plan":
         (site / "IMPLEMENTATION_PLAN.html").write_text("internal plan")

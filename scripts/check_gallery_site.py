@@ -98,6 +98,11 @@ def check_site(root, site):
         "entirely synthetic" in notebook.read_text(),
         "Rendered notebook is missing its data provenance",
     )
+    download = re.search(r'href="([^"]+\.ipynb)"', notebook.read_text())
+    _require(
+        download is not None and download.group(1) == "mixed-missing-table.ipynb",
+        "Notebook download must stay relative to its rendered versioned page",
+    )
     notebook_source = site / "tutorials/mixed-missing-table/mixed-missing-table.ipynb"
     _require(
         notebook_source.is_file()
