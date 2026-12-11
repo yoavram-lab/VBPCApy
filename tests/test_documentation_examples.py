@@ -172,6 +172,8 @@ def test_actual_strict_site_matches_executed_sources_and_figures(built_site):
         "manifest",
         "version-selector",
         "artifact",
+        "notebook-source",
+        "internal-plan",
     ],
 )
 def test_site_verifier_refuses_stale_sources_results_or_figures(
@@ -190,6 +192,12 @@ def test_site_verifier_refuses_stale_sources_results_or_figures(
         (dense / "dense.png").write_bytes(b"broken PNG")
     elif target == "artifact":
         (site / "gallery/uncertainty/arrays.npz").write_bytes(b"stale native arrays")
+    elif target == "notebook-source":
+        (site / "tutorials/mixed-missing-table/mixed-missing-table.ipynb").write_text(
+            "stale notebook"
+        )
+    elif target == "internal-plan":
+        (site / "IMPLEMENTATION_PLAN.html").write_text("internal plan")
     elif target == "version-selector":
         page = site / "index.html"
         html = page.read_text()

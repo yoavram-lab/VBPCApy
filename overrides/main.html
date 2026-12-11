@@ -6,3 +6,12 @@
     <strong>Go to the latest documentation.</strong>
   </a>
 {% endblock %}
+
+{% block content %}
+  {% if page.nb_url %}
+    <p>This page renders the maintained notebook without executing it during the site build.
+    <a href="{{ page.nb_url }}">Download the notebook</a> to run it locally.
+    The repository's notebook test executes its code cells separately.</p>
+  {% endif %}
+  {{ super() }}
+{% endblock %}
