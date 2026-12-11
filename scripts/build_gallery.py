@@ -55,6 +55,12 @@ EXAMPLES = (
         "gallery_uncertainty.py",
         "Normal-approximation intervals distinguish reconstruction and observation variance. All 80 held-out cells contribute to descriptive coverage counts; a larger-cap fit checks the numerical endpoint. New-row covariance is in latent coordinates.",
     ),
+    (
+        "penguins",
+        "A public table with natural missing values",
+        "gallery_penguins.py",
+        "Pinned CC0 Palmer penguins data, training-only mixed-data preprocessing, raw-cell validation and numerical endpoint checks. All 80 artificial assessment cells remain in the comparison.",
+    ),
 )
 
 
@@ -117,10 +123,15 @@ def _execute_gallery(root, destination):
         scope = (
             "This manufactured example checks a numerical stopping endpoint against a larger-cap fit. Its Normal-approximation interval counts are descriptive for one table, not calibration evidence."
             if slug == "uncertainty"
+            else "This public-data teaching example retains natural missingness and separately withholds observed numerical cells. It compares one declared workflow, not biological conclusions, general method rankings or calibrated uncertainty."
+            if slug == "penguins"
             else "These synthetic examples run at most eight fit iterations. They demonstrate API behavior; they do not establish posterior convergence, calibration or a recommended capacity."
         )
         artifacts = sorted(
-            path.name for path in directory.iterdir() if path.suffix in {".npz", ".pdf"}
+            path.name
+            for path in directory.iterdir()
+            if path.suffix in {".npz", ".pdf", ".csv"}
+            or path.name in {"raw-cv-records.txt", "endpoint-changes.txt"}
         )
         page = [
             f"# {title}",
@@ -131,6 +142,10 @@ def _execute_gallery(root, destination):
             "## Output",
             f"```text\n{completed.stdout.rstrip()}\n```",
         ]
+        if slug == "penguins":
+            page.extend([
+                "Download penguins.csv below beside the standalone source before running it. Dataset provenance, licensing and interpretation are explained in the [real-data tutorial](../../tutorials/palmer-penguins.md)."
+            ])
         if artifacts:
             page.extend([
                 "## Native arrays and figure download",

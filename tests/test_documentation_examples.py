@@ -86,6 +86,17 @@ def test_executed_gallery_preserves_demonstrated_observation_and_score_targets(
             row["mean_rmse_variable_2"],
         ]).all()
     assert len(records["plots"]["component_zero_loadings"]) == 5
+    penguins = records["penguins"]
+    assert penguins["rows"] == 344
+    assert sum(row["n"] for row in penguins["numeric_assessment"]) == 80
+    assert penguins["assessment_cells"] == 80
+    assert penguins["complete_case_training_rows"] < penguins["rows"]
+    assert penguins["complete_case_assessment_score"] is None
+    assert np.isfinite(penguins["relative_endpoint_changes"]).all()
+    assert max(penguins["relative_endpoint_changes"]) <= 0.01
+    assert (tmp_path / "penguins" / "penguins.csv").read_bytes() == (
+        ROOT / "examples/data/palmer-penguins/penguins.csv"
+    ).read_bytes()
 
 
 @pytest.mark.parametrize("new_output", ["nothing", "summary_only"])
