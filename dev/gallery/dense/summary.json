@@ -1,0 +1,20 @@
+{
+  "training_shape": [
+    24,
+    5
+  ],
+  "new_row_shape": [
+    3,
+    5
+  ],
+  "conditional_shape": [
+    3,
+    2
+  ],
+  "latent_covariance_shape": [
+    3,
+    2,
+    2
+  ],
+  "iterations": 8
+}

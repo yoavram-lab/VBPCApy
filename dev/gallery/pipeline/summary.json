@@ -1,0 +1,29 @@
+{
+  "training_shape": [
+    36,
+    2
+  ],
+  "new_rows": 4,
+  "encoded_features": [
+    "x0_west",
+    "x0_east",
+    "x0_north",
+    "x1"
+  ],
+  "schema_kinds": [
+    "categorical",
+    "continuous"
+  ],
+  "fold_training_offsets": [
+    99.50583575751293,
+    101.23357961846101,
+    99.4790837575278
+  ],
+  "selected_capacity": 1,
+  "decoded_size_input_units": [
+    92.56492855143397,
+    100.09085971813084,
+    100.20145841262064,
+    111.0313567297694
+  ]
+}
