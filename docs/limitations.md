@@ -1,4 +1,50 @@
-# Known Limitations
+# Assumptions and limitations
+
+## Statistical assumptions
+
+The [algorithm](concepts/algorithm.md) is a linear Gaussian factor model with
+isotropic observation noise. Loadings and sample scores receive Gaussian
+variational distributions; their factorization approximates the joint
+posterior. This factorization omits posterior dependence between loading and
+score blocks even though each latent vector can retain a full covariance.
+The returned variances are model-based approximations, not a
+guarantee of calibrated intervals on a new dataset. Rotation and sign choices
+also limit the interpretation of individual latent coordinates.
+
+Missing entries contribute no observation-likelihood term. The fit does not
+estimate a missingness model. Ignoring missingness is justified under an
+appropriate missing-at-random mechanism with distinct model and missingness
+parameters (and the corresponding prior distinctness in a Bayesian analysis);
+those conditions are assumptions to assess for the application.
+Missing-not-at-random sampling can bias fitted structure and reconstructions.
+Native handling of NaNs does not resolve that problem.
+
+Categorical preprocessing produces numerical indicators, and ordinal encoding
+uses the declared level-index scale. Their numerical spacing and weights enter
+the same Gaussian model; ordinal distances are not learned automatically.
+These encoded values are fitted by
+the same Gaussian factor model. Decoded category probabilities are clipped
+and normalized approximations, not a fitted categorical likelihood or an
+established calibration result. Use the original-variable validation target
+when that is what you intend to predict; see [model selection](concepts/model-selection.md).
+
+Initialization can lead to different local solutions. Repeat seeds and compare
+held-out prediction as appropriate. A heuristic stopping event, including an
+RMS plateau, does not establish posterior stability. Compare relevant means,
+variances and diagnostics against a longer or more stringent fit; the
+[uncertainty example](tutorials/posterior-uncertainty.md) demonstrates one
+bounded comparison, not a general stopping guarantee.
+
+## Computational scope
+
+Costs depend on sample count, feature count, rank, observation pattern and
+thread configuration. Per-sample and per-feature latent covariance matrices
+contain rank-squared blocks. Sparse observation storage does not make every
+output sparse: reconstructions and cellwise variance arrays can be large dense
+objects. Measure the intended workload and use the [runtime guide](howto/runtime-tuning.md)
+rather than assuming a speed or memory advantage over another method.
+
+## Interface and compatibility limits
 
 - **Training and new-row scores have different posterior meanings.**
   `scores_` contains the joint variational means estimated during fitting.
@@ -24,9 +70,7 @@
 
     Use `bias_update_order="post_factor"` to estimate the mean and evaluate
     RMS from the same factor state. `recommend_config()` and
-    `compat_mode="modern"` select that order automatically. The registered
-    defaults study retained prediction and calibration and found equal or lower
-    rank error with post-factor ordering. Pre-centering with
+    `compat_mode="modern"` select that order automatically. Pre-centering with
     `MissingAwareStandardScaler` remains a useful conditioning step, but it is
     no longer required solely to align the mean and RMS diagnostics.
 
@@ -36,7 +80,11 @@
   column, and the returned $V_a$ need not match the returned components. It
   remains the `compat_mode="strict_legacy"` default
   (`variance_update_order="legacy"`); `variance_update_order="post_rotation"`
-  re-estimates the prior variances after the rotation. A paired comparison of
-  the two orders is required before changing `recommend_config()`.
+  re-estimates the prior variances after the rotation. Changing update order can change the fit; retain an explicit mode when reproducing an older analysis.
 
 - **Fits are non-reproducible unless seeded.** `VBPCA(random_state=None)` (the default) draws fresh entropy for parameter initialization and any auto-generated xprobe mask on every call to `fit()`, so repeated fits on the same data can converge to different results. Pass an `int` or `np.random.Generator` via `random_state` for reproducible runs. Initialization is not seeded implicitly.
+
+## References
+
+- [Ilin and Raiko (2010)](https://www.jmlr.org/papers/v11/ilin10a.html) develops PCA with missing values and the variational Bayesian approximation.
+- [Rubin (1976), *Inference and missing data*](https://doi.org/10.1093/biomet/63.3.581) gives the missing-data ignorability conditions; VBPCApy does not check them automatically.

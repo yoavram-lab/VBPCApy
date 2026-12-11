@@ -115,3 +115,25 @@ zero-observation fallback and operation order. Priors, warm-up, stopping rules,
 mask semantics and native numerical equations are unchanged. This helper work
 does not complete the estimator orientation and Pipeline migration or announce
 a release.
+
+## Developer reproduction index
+
+The source checkout retains detailed validation and profiling recipes:
+
+- [Benchmark commands](https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/benchmark_study.md), including fresh-process source comparisons, memory/thread profiles and posterior-variance contractions.
+- [Backend review](https://github.com/yoavram-lab/VBPCApy/blob/main/analysis/BACKEND_REVIEW_2026_10_20.md) and [dense-mask validation](https://github.com/yoavram-lab/VBPCApy/blob/main/analysis/BACKEND_COPY_VALIDATION_2026_10_20.md), which record measured results and their scope.
+
+The `trade-a-*` analysis recipes need a local
+[trade-study checkout](https://github.com/jcm-sci/trade-study) with its adaptive,
+surrogate and sensitivity extras. From the VBPCApy checkout:
+
+```bash
+# Default: trade-study is checked out alongside VBPCApy.
+just trade-a-install-adaptive
+# Or supply an explicit checkout path.
+TRADE_STUDY_PATH="/path/to/trade study" just trade-a-install-adaptive
+```
+
+These are developer reproduction tools, not prerequisites for fitting the
+installed estimator. Their historical settings and recorded results remain
+separate from current user examples.

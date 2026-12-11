@@ -33,6 +33,8 @@ PUBLIC_OBJECTS = (
 )
 
 PAGES = (
+    "README.md",
+    "docs/index.md",
     "docs/getting-started/quickstart.md",
     "docs/api/migration-05.md",
     "docs/api/examples.md",

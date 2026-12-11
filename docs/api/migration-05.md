@@ -20,11 +20,11 @@ Documentation for 0.4 remains available from the version selector. The
 [API stability policy](stability.md) describes how future changes are announced
 and the supported status of the legacy adapter.
 
-The maintainer approved **modern mode as the native estimator default**.
+The native estimator defaults to **modern mode**.
 The explicit legacy adapter and low-level solver retain their historical
 defaults. Explicit `compat_mode="strict_legacy"` still requests historical
 numerical/observation semantics; use the legacy adapter when reproducing the
-pre-0.5 interface. Do not silently update a frozen study installation.
+pre-0.5 interface. Keep an established analysis environment pinned until you have tested its migration.
 The [mode comparison](../howto/compatibility-modes.md) details observation,
 epsilon and update-order differences and provides an executed migration example.
 
@@ -142,8 +142,8 @@ Use a leading `ObservationMasker` to normalize sparse observations before these
 transformers. Dense inverse masks for one-hot and automatic encoding have the
 original variable width, not the expanded indicator width.
 Automatic encoders retain the plans learned for their fitted dense/sparse
-representation; cross-representation categorical composition is not qualified
-by this increment.
+representation; cross-representation categorical composition has not been tested
+by these changes.
 
 `MissingAwareSparseOneHotEncoder` now supports multiple numeric categorical
 columns. Each has an independent, sorted, full-category block; `categories_`
@@ -179,7 +179,7 @@ with numeric descriptors that omit affine metadata.
 
 Every native transformer now provides `get_feature_names_out` and sklearn's
 `set_output`. Default outputs remain arrays/sparse matrices. Named pandas
-output preserves the index, and qualified Polars 2.x output preserves row order,
+output preserves the index, and tested Polars 2.x output preserves row order,
 including zero-column dense outputs. Sparse output is refused in table mode
 without densification. Unnamed encoder display metadata now uses `x0`, `x1`,
 ... rather than `col0`, `col1`, ...; AutoEncoder names use original-variable

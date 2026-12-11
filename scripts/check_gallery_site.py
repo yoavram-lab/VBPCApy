@@ -86,6 +86,25 @@ def check_site(root, site):
         Number of executed gallery examples.
     """
     _check_api_reference(root, site)
+    _require(
+        not (site / "IMPLEMENTATION_PLAN").exists()
+        and not (site / "IMPLEMENTATION_PLAN.html").exists()
+        and not (site / "IMPLEMENTATION_PLAN.md").exists(),
+        "Internal implementation plan was published",
+    )
+    notebook = site / "tutorials/mixed-missing-table/index.html"
+    _require(notebook.is_file(), "Worked notebook was not rendered in the site")
+    _require(
+        "entirely synthetic" in notebook.read_text(),
+        "Rendered notebook is missing its data provenance",
+    )
+    notebook_source = site / "tutorials/mixed-missing-table/mixed-missing-table.ipynb"
+    _require(
+        notebook_source.is_file()
+        and notebook_source.read_bytes()
+        == (root / "examples/mixed-missing-table.ipynb").read_bytes(),
+        "Downloadable notebook differs from maintained source",
+    )
     if "provider: mike" in (root / "mkdocs.yml").read_text():
         for page in [site / "index.html", site / "gallery/dense/index.html"]:
             match = re.search(

@@ -5,10 +5,24 @@ from tempfile import TemporaryDirectory
 
 from build_gallery import build_gallery
 from mkdocs.exceptions import PluginError
+from mkdocs.plugins import event_priority
 from mkdocs.structure.files import File
 
 
+@event_priority(100)
 def on_files(files, config):
+    root = Path(__file__).resolve().parents[1]
+    # Register the maintained notebook before mkdocs-jupyter handles on_files.
+    # Give it a tutorial URL while reading the original source, without a copy.
+    notebook = File(
+        "tutorials/mixed-missing-table.ipynb",
+        str(root / "examples"),
+        config["site_dir"],
+        config["use_directory_urls"],
+    )
+    notebook.abs_src_path = str(root / "examples/mixed-missing-table.ipynb")
+    notebook.edit_uri = "../examples/mixed-missing-table.ipynb"
+    files.append(notebook)
     try:
         with TemporaryDirectory(prefix="vbpca-gallery-") as directory:
             output = Path(directory)

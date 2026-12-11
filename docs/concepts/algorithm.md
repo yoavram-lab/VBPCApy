@@ -4,6 +4,12 @@ VBPCApy implements the Variational Bayesian PCA (VB-PCA) algorithm described by
 Ilin and Raiko (2010), with extensions for missing data, sparse masks, and
 Automatic Relevance Determination (ARD).
 
+Before interpreting a fit, read the [modelling assumptions and limitations](../limitations.md):
+missingness ignorability, the Gaussian treatment of encoded categorical data,
+variational uncertainty, initialization and stopping all matter.
+The native estimator accepts samples × features; the equations below use the
+feature-first orientation of the low-level solver.
+
 ## Generative model
 
 VB-PCA assumes the following generative process for an observed data matrix
