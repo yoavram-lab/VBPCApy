@@ -426,8 +426,12 @@ jobs:
           name: documentation-artifact-filter-receipt
           path: ${{ runner.temp }}/docs-filter-receipt.json
           if-no-files-found: error
+      # A failed-job rerun uploads again; give each attempt its own artifact.
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: pages
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
