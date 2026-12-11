@@ -17,6 +17,10 @@ from vbpca_py import _pca_full, results
 
 PUBLIC_MODULES: dict[str, set[str]] = {
     "vbpca_py": {
+        "Float64Array",
+        "IndexArray",
+        "NumericTraceKey",
+        "PhaseTimingKey",
         "RANK_ZERO_SELECTION_SUPPORTED",
         "VBPCA",
         "AutoEncoder",
@@ -148,13 +152,13 @@ def test_root_typing_aliases_are_deprecated(name: str) -> None:
     with pytest.warns(FutureWarning, match=rf"vbpca_py\.{name} .*vbpca_py\.results"):
         alias = getattr(vbpca_py, name)
     assert alias is getattr(results, name)
-    assert name not in vbpca_py.__all__
+    assert name in vbpca_py.__all__
 
 
 def test_public_root_names_do_not_warn() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        for name in vbpca_py.__all__:
+        for name in set(vbpca_py.__all__) - set(DEPRECATED_ROOT_ALIASES):
             getattr(vbpca_py, name)
 
 
@@ -166,3 +170,11 @@ def test_unknown_root_attribute_raises() -> None:
 def test_package_version_matches_distribution_metadata() -> None:
     assert isinstance(vbpca_py.__version__, str)
     assert vbpca_py.__version__ == version("vbpca_py")
+
+
+def test_deprecated_star_import_still_exports_aliases() -> None:
+    namespace: dict[str, object] = {}
+    with pytest.warns(FutureWarning):
+        exec("from vbpca_py import *", namespace)  # noqa: S102 - exercise public import contract
+    for name in DEPRECATED_ROOT_ALIASES:
+        assert namespace[name] is getattr(results, name)
