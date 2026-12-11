@@ -1837,6 +1837,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deprecated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2862,6 +2873,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deprecated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3607,10 +3629,21 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Publish versioned documentation with a version selector: <code>latest</code> for the
+<li><code>vbpca_py.legacy.pca_full</code> is the public import path for the low-level
+  feature-first solver, which the documentation previously imported from the
+  private <code>vbpca_py._pca_full</code>.</li>
+<li>
+<p>Every public module declares <code>__all__</code>, and a test fixes the expected public
+  names of each module. <code>vbpca_py.preprocessing</code> now also lists
+  <code>MissingAwareOrdinalEncoder</code>. <code>RANK_ZERO_SELECTION_SUPPORTED</code> is documented
+  in the API reference.</p>
+</li>
+<li>
+<p>Publish versioned documentation with a version selector: <code>latest</code> for the
   newest release, one immutable entry per exact release, <code>dev</code> for the development
   branch and explicitly backfilled release documentation. Links to the earlier unversioned
-  pages redirect to the latest release.</li>
+  pages redirect to the latest release.</p>
+</li>
 <li>Document the API stability and deprecation policy and the supported status
   of the <code>vbpca_py.legacy</code> adapter, and check each pull request for breaking
   public API changes against the latest release.</li>
@@ -3623,6 +3656,13 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   and the genomics tutorial simulates a dosage matrix.</li>
 <li>Execute every Python block on every documentation page in the test suite,
   not only the quickstart and two tutorials.</li>
+</ul>
+<h3 id="deprecated">Deprecated<a class="headerlink" href="#deprecated" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Accessing the typing aliases <code>Float64Array</code>, <code>IndexArray</code>, <code>NumericTraceKey</code>
+  and <code>PhaseTimingKey</code> from the package root emits a <code>FutureWarning</code>; import
+  them from <code>vbpca_py.results</code>. Root access will be removed in 0.7. Named imports, star imports and static
+  typing remain supported during the deprecation period.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -4409,7 +4449,7 @@ preprocessing intentionally change the CV methodology for mixed encodings.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
