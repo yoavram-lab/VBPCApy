@@ -32,9 +32,9 @@
               known[alias] = true;
             });
           });
-          if (first && !known[first] && known.latest) {
+          if (first && !known[first] && (known.latest || known.dev)) {
             window.location.replace(
-              base + "latest/" + rest + window.location.search + window.location.hash
+              base + (known.latest ? "latest/" : "dev/") + rest + window.location.search + window.location.hash
             );
           } else {
             show();

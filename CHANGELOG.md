@@ -12,8 +12,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 ### Added
 
 - Publish versioned documentation with a version selector: `latest` for the
-  newest release, one entry per minor release, `dev` for the development
-  branch and backfilled 0.4 documentation. Links to the earlier unversioned
+  newest release, one immutable entry per exact release, `dev` for the development
+  branch and explicitly backfilled release documentation. Links to the earlier unversioned
   pages redirect to the latest release.
 - Document the API stability and deprecation policy and the supported status
   of the `vbpca_py.legacy` adapter, and check each pull request for breaking

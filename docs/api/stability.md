@@ -7,7 +7,7 @@ installed.
 ## Documentation for each release
 
 Use the version selector at the top of each page to choose a release. `latest`
-is the newest release, each `major.minor` entry documents that release line,
+is the newest release, each `major.minor.patch` entry documents an exact release,
 and `dev` follows the development branch. Pages for any version other than
 `latest` show a banner that links to the latest documentation. Check your
 installed version with:

@@ -3,11 +3,11 @@ name: Deploy docs
 # Versioned documentation built with mike.
 #
 #   push to main                     -> "dev"
-#   successful release publication   -> "<major>.<minor>", moving "latest" unless
-#                                       it already points at a newer release line;
+#   successful release publication   -> "<major>.<minor>.<patch>", moving "latest" unless
+#                                       it already points at a newer release;
 #                                       pre-releases are not published
 #   workflow_dispatch                -> any ref, version label and optional alias,
-#                                       for backfilling (v0.4.12 as 0.4) or rollback
+#                                       for backfilling (v0.4.12 as 0.4.12) or rollback
 #
 # Jobs:
 #   resolve  decides what to build
@@ -50,7 +50,7 @@ on:
         required: true
         default: main
       version:
-        description: Version label, for example 0.4 or dev
+        description: Version label, for example 0.5.0 or dev
         required: true
         default: dev
       alias:
@@ -80,6 +80,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_TAG: ${{ github.event.workflow_run.head_branch }}
           INPUT_REF: ${{ inputs.ref }}
           INPUT_VERSION: ${{ inputs.version }}
@@ -102,8 +103,10 @@ jobs:
                 echo "$RUN_TAG is a pre-release; its documentation is not published."
                 skip=true
               else
-                ref="$RUN_TAG"
-                version="$(echo "${RUN_TAG#v}" | cut -d. -f1,2)"
+                ref="$RUN_SHA"
+                version="${RUN_TAG#v}"
+                tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RUN_TAG" --jq .sha)"
+                test "$tag_sha" = "$RUN_SHA"
                 alias=latest
               fi ;;
             workflow_dispatch)
@@ -112,8 +115,8 @@ jobs:
               echo "::error::Unsupported event $EVENT"; exit 1 ;;
           esac
           if [ "$skip" = false ]; then
-            if ! [[ "$version" =~ ^([0-9]+\.[0-9]+|dev)$ ]]; then
-              echo "::error::Version label must be major.minor or dev, not '$version'"
+            if ! [[ "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+|dev)$ ]]; then
+              echo "::error::Version label must be major.minor.patch or dev, not '$version'"
               exit 1
             fi
             if [ -n "$alias" ] && [ "$alias" != latest ]; then
@@ -123,6 +126,15 @@ jobs:
             if [ "$version" = dev ] && [ -n "$alias" ]; then
               echo "::error::The dev version cannot carry an alias"
               exit 1
+            fi
+          fi
+          if [ "$skip" = false ]; then
+            ref="$(gh api "repos/$GITHUB_REPOSITORY/commits/$ref" --jq .sha)"
+            if [ "$version" != dev ]; then
+              release_tag="v$version"
+              test "$(gh release view "$release_tag" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)" = false
+              release_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$release_tag" --jq .sha)"
+              test "$ref" = "$release_sha" || { echo "::error::Numeric docs require the exact release tag source"; exit 1; }
             fi
           fi
           {
@@ -165,15 +177,15 @@ jobs:
           fi
           git worktree add --detach docs-src "$target"
 
-      - name: Require the version label to match the documented release line
+      - name: Require the version label to match the documented release
         working-directory: docs-src
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           set -euo pipefail
-          line="$(grep -m1 '^version = ' pyproject.toml | sed -E 's/^version = "([0-9]+\.[0-9]+).*/\1/')"
+          line="$(grep -m1 '^version = ' pyproject.toml | sed -E 's/^version = "([^"]+)"/\1/')"
           if [ "$VERSION" != dev ] && [ "$line" != "$VERSION" ]; then
-            echo "::error::This ref is release line $line, not the requested label $VERSION"
+            echo "::error::This ref is release $line, not the requested label $VERSION"
             exit 1
           fi
 
@@ -255,7 +267,7 @@ jobs:
               'import json, sys; print(next((e["version"] for e in json.load(sys.stdin) if "latest" in e.get("aliases", [])), ""))'
           }
           alias="$ALIAS"
-          if [ "$alias" = latest ]; then
+          if [ "$alias" = latest ] && [ "$EVENT" != workflow_dispatch ]; then
             current="$(latest_version)"
             newest="$(printf '%s\n%s\n' "$current" "$VERSION" | sort -V | tail -n 1)"
             if [ -n "$current" ] && [ "$newest" != "$VERSION" ]; then
@@ -263,20 +275,26 @@ jobs:
               alias=""
             fi
           fi
-          if [ -n "$alias" ]; then
-            mike deploy --update-aliases "$VERSION" "$alias"
-            mike set-default "$alias"
+          source_sha="$(git rev-parse HEAD)"
+          if mike list "$VERSION" > /dev/null 2>&1 && [ "$VERSION" != dev ]; then
+            existing="$(git show "gh-pages:$VERSION/source.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["commit"])')"
+            test "$existing" = "$source_sha" || { echo "::error::Published version has different source"; exit 1; }
+            # Existing release content is immutable; only an explicitly requested alias may move.
+            if [ -n "$alias" ]; then
+              mike alias --update-aliases "$VERSION" "$alias"
+            fi
           else
-            mike deploy "$VERSION"
+            printf '{"commit":"%s"}\n' "$source_sha" > docs/source.json
+            if [ -n "$alias" ]; then
+              mike deploy --update-aliases "$VERSION" "$alias"
+            else
+              mike deploy "$VERSION"
+            fi
           fi
-          # Before the first release under the versioned site, a push to main
-          # also publishes its release line (for example 0.5) as latest, so the
-          # site root and redirected links resolve.
-          if [ "$EVENT" = push ] && [ -z "$(latest_version)" ]; then
-            line="$(grep -m1 '^version = ' pyproject.toml | sed -E 's/^version = "([0-9]+\.[0-9]+).*/\1/')"
-            echo "No latest version yet; also publishing this build as $line (latest)"
-            mike deploy --update-aliases "$line" latest
+          if mike list latest > /dev/null 2>&1; then
             mike set-default latest
+          else
+            mike set-default dev
           fi
           changed=true
           if [ "$base" = none ]; then
@@ -300,7 +318,7 @@ jobs:
           retention-days: 1
 
   publish:
-    needs: build
+    needs: [resolve, build]
     if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -315,6 +333,8 @@ jobs:
           path: ${{ runner.temp }}/bundle
       - name: Push the new gh-pages commit
         env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE: ${{ needs.resolve.outputs.ref }}
           BASE: ${{ needs.build.outputs.base }}
           BUNDLE: ${{ runner.temp }}/bundle/gh-pages.bundle
         run: |
@@ -327,6 +347,10 @@ jobs:
           if [ "$current" != "$BASE" ]; then
             echo "::error::gh-pages changed while this version was built ($BASE -> $current). Re-run this workflow."
             exit 1
+          fi
+          if [ "$VERSION" = dev ]; then
+            git fetch origin main
+            test "$(git rev-parse FETCH_HEAD)" = "$SOURCE" || { echo "::error::Stale development source; run current main"; exit 1; }
           fi
           git fetch "$BUNDLE" gh-pages:refs/heads/gh-pages-update
           # Never forced: a concurrent update makes this push fail visibly.
