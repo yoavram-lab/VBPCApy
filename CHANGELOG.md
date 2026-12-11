@@ -11,6 +11,9 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- Build all native extensions and run the default test suite on macOS arm64 and
+  Windows x64 for pull requests, including replay and stopping regressions.
+
 - Executed posterior-uncertainty tutorial showing reconstruction versus
   observation intervals, complete held-out counts, a larger-cap numerical
   comparison and conditional new-row latent covariance with retained arrays.
