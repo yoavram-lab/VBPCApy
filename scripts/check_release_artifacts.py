@@ -1,7 +1,7 @@
 """Verify that a release directory holds every advertised artifact.
 
 The package advertises CPython versions through its trove classifiers and is
-built for Linux x86_64, macOS arm64 and Windows amd64. Publishing must not
+built for Linux x86_64/aarch64, macOS arm64/x86_64 and Windows amd64. Publishing must not
 proceed when any (Python, platform) wheel or the source distribution is
 missing, as happened when the wheel builder silently skipped CPython 3.14.
 """
@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DISTRIBUTION = "vbpca_py"
 PLATFORMS = {
     "linux x86_64": re.compile(r"manylinux.*_x86_64"),
+    "linux aarch64": re.compile(r"manylinux.*_aarch64"),
     "macOS arm64": re.compile(r"macosx_.*_arm64"),
+    "macOS x86_64": re.compile(r"macosx_.*_x86_64"),
     "Windows amd64": re.compile(r"win_amd64"),
 }
 CLASSIFIER = re.compile(r"^Programming Language :: Python :: 3\.(\d+)$")
