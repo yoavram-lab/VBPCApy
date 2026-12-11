@@ -75,6 +75,20 @@ For a local documentation build, install the `docs` and `plot` extras and run
 
 ## Citation and license
 
+The current released software citation is:
+
+```bibtex
+@software{vbpca_py2026,
+  author = {Macdonald, Joshua and Naim, Shany and Ram, Yoav},
+  title = {{VBPCApy}: Variational Bayesian PCA with Missing Data Support},
+  year = {2026},
+  url = {https://github.com/yoavram-lab/VBPCApy},
+  version = {0.5.0},
+  doi = {10.5281/zenodo.23602828},
+}
+```
+
+
 VBPCApy implements the variational Bayesian PCA approach of
 [Ilin and Raiko (2010)](https://www.jmlr.org/papers/v11/ilin10a.html).
 Please cite both the algorithm and the version of the software used;
