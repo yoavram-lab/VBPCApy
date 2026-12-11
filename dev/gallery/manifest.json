@@ -6,6 +6,7 @@
     "figures": [
       "dense.png"
     ],
+    "artifacts": {},
     "summary": {
       "training_shape": [
         24,
@@ -34,6 +35,7 @@
     "figures": [
       "sparse.png"
     ],
+    "artifacts": {},
     "summary": {
       "shape": [
         24,
@@ -53,6 +55,7 @@
     "figures": [
       "pipeline.png"
     ],
+    "artifacts": {},
     "summary": {
       "training_shape": [
         36,
@@ -90,6 +93,7 @@
     "figures": [
       "selection.png"
     ],
+    "artifacts": {},
     "summary": {
       "selected_capacity": {
         "cost": 3,
@@ -122,6 +126,7 @@
     "figures": [
       "raw-cv.png"
     ],
+    "artifacts": {},
     "summary": {
       "selected_capacity": 1,
       "fold_training_offsets": [
@@ -164,6 +169,7 @@
       "scree.png",
       "variance.png"
     ],
+    "artifacts": {},
     "summary": {
       "capacity": 2,
       "explained_variance": [
@@ -180,6 +186,62 @@
         -0.2366101842431366,
         -0.35733076841477296,
         -0.2995063169617306
+      ]
+    }
+  },
+  {
+    "slug": "uncertainty",
+    "script": "gallery_uncertainty.py",
+    "source_sha256": "985d904abd3d8b5af07970462a006a3a2eef233ce5e4f7beafe430532b501af9",
+    "figures": [
+      "uncertainty.png"
+    ],
+    "artifacts": {
+      "arrays.npz": "5bf0d2f1e27201b686eb9010b692a3283ca1a961249eb982120b0fe7f0a985af",
+      "inputs.npz": "a73eff8f0b8310b3fab18ba96a30fa0df0b32cef733a1b1e36c67460fb55d449",
+      "new-rows.npz": "1a5f57438d2a583858f3cdc2217e3aac3dd1a8f68e9c754df2639b5bee61b423",
+      "primary-fit.npz": "f19226638b4aeee4b0370ba7f9a0fe97913d4bddd66bc79a7a310909a57eb4c4",
+      "reference-fit.npz": "ed552f2d36b5787cbbd41441bd2f7a53d1c5520f395749e6302e50bb094f0062",
+      "uncertainty.pdf": "89b7a94466c69d401e06ee4fe111aff30e443d0fb57eba55f5af5b9c296e61ee"
+    },
+    "summary": {
+      "training_shape": [
+        80,
+        6
+      ],
+      "heldout_cells": 80,
+      "convergence_reason": "rms_plateau",
+      "iterations": 205,
+      "reference_iterations": 4000,
+      "relative_mean_change": 2.401434465674078e-15,
+      "relative_predictive_variance_change": 5.353214578333905e-16,
+      "signal_interval_covered": 80,
+      "observation_interval_covered": 78,
+      "nominal_interval_mass": 0.95,
+      "fitted_noise_variance": 0.09474294708091265,
+      "maximum_joint_conditional_score_difference": 0.011236259135084303,
+      "new_mean_shape": [
+        3,
+        2
+      ],
+      "new_covariance_shape": [
+        3,
+        2,
+        2
+      ],
+      "empty_row_mean": [
+        0.0,
+        0.0
+      ],
+      "empty_row_covariance": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
       ]
     }
   }

@@ -1,0 +1,15 @@
+{
+  "iterations": 4000,
+  "converged": false,
+  "convergence_reason": "maxiters",
+  "noise_variance": 0.09474294708091267,
+  "noise_variance_status": "0.09474294708091267",
+  "retained_arrays": [
+    "reconstruction_",
+    "variance_",
+    "predictive_variance_",
+    "scores_",
+    "components_",
+    "mean_"
+  ]
+}

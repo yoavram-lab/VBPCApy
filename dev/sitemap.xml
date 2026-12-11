@@ -153,6 +153,10 @@
          <lastmod>2026-12-11</lastmod>
     </url>
     <url>
+         <loc>https://yoavram-lab.github.io/VBPCApy/latest/tutorials/posterior-uncertainty/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/tutorials/preprocessing-mixed-data/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
@@ -182,6 +186,10 @@
     </url>
     <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/gallery/sparse/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://yoavram-lab.github.io/VBPCApy/latest/gallery/uncertainty/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
 </urlset>

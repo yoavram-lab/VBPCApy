@@ -1,0 +1,15 @@
+{
+  "iterations": 205,
+  "converged": true,
+  "convergence_reason": "rms_plateau",
+  "noise_variance": 0.09474294708091265,
+  "noise_variance_status": "0.09474294708091265",
+  "retained_arrays": [
+    "reconstruction_",
+    "variance_",
+    "predictive_variance_",
+    "scores_",
+    "components_",
+    "mean_"
+  ]
+}

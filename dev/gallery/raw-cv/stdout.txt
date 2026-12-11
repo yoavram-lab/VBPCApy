@@ -1,0 +1,32 @@
+{
+  "selected_capacity": 1,
+  "fold_training_offsets": [
+    102.59898220281293,
+    99.55477372114109
+  ],
+  "schema_kinds": [
+    "categorical",
+    "continuous",
+    "ordinal"
+  ],
+  "records": [
+    {
+      "k": 0,
+      "mean_brier": 0.6990137366099558,
+      "mean_rmse_variable_1": 12.921986325138144,
+      "mean_rmse_variable_2": 0.7922926580758015
+    },
+    {
+      "k": 1,
+      "mean_brier": 0.6575917578399637,
+      "mean_rmse_variable_1": 13.204693444143139,
+      "mean_rmse_variable_2": 0.7687197149509035
+    },
+    {
+      "k": 2,
+      "mean_brier": 0.6253955409450982,
+      "mean_rmse_variable_1": 13.640160985268608,
+      "mean_rmse_variable_2": 0.754012842795904
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "training_shape": [
+    80,
+    6
+  ],
+  "heldout_cells": 80,
+  "convergence_reason": "rms_plateau",
+  "iterations": 205,
+  "reference_iterations": 4000,
+  "relative_mean_change": 2.401434465674078e-15,
+  "relative_predictive_variance_change": 5.353214578333905e-16,
+  "signal_interval_covered": 80,
+  "observation_interval_covered": 78,
+  "nominal_interval_mass": 0.95,
+  "fitted_noise_variance": 0.09474294708091265,
+  "maximum_joint_conditional_score_difference": 0.011236259135084303,
+  "new_mean_shape": [
+    3,
+    2
+  ],
+  "new_covariance_shape": [
+    3,
+    2,
+    2
+  ],
+  "empty_row_mean": [
+    0.0,
+    0.0
+  ],
+  "empty_row_covariance": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0
+    ]
+  ]
+}
