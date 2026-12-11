@@ -49,3 +49,5 @@ include docs/tutorials/preprocessing-mixed-data.md
 recursive-include analysis *.py
 recursive-include analysis/trade_study/manifests *.json
 prune analysis/results
+
+recursive-include examples/data/palmer-penguins *.csv *.json *.md

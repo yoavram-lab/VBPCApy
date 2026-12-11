@@ -2,7 +2,7 @@
 
 These standalone scripts run during each documentation build. Every page shows
 the executed source, its output and plots derived from the returned fitted
-state. All data are synthetic. The short fits demonstrate the API; they do not
+state. Most data are synthetic; the Palmer penguins example uses pinned public CC0 data. The short synthetic fits demonstrate the API; they do not
 establish posterior convergence, calibration or a recommended component count.
 
 All model inputs use samples × features. Numeric outputs use float64 arrays
@@ -31,3 +31,5 @@ The [migration guide](../api/migration-05.md) explains the explicit feature-firs
 legacy adapter and compatibility choices. The source-collected examples in
 the [estimator](../api/vbpca.md), [options](../api/options.md) and
 [preprocessing](../api/preprocessing.md) references are executed in CI too.
+
+[Palmer penguins](penguins/index.md) demonstrates a complete real-data workflow with natural missingness, explicit preprocessing, raw-cell validation and retained numerical checks.

@@ -1,0 +1,20 @@
+{
+  "dataset": "palmerpenguins penguins (simplified table)",
+  "source": "https://github.com/allisonhorst/palmerpenguins/blob/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv",
+  "source_commit": "8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+  "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "data_license": "CC0-1.0",
+  "license_statement": "https://allisonhorst.github.io/palmerpenguins/#license",
+  "license_text": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+  "data_creators": "Kristen Gorman and Palmer Station Antarctica LTER",
+  "package_creators": "Allison Marie Horst, Alison Presmanes Hill and Kristen B. Gorman (2020)",
+  "package_doi": "10.5281/zenodo.3960218",
+  "original_article": "10.1371/journal.pone.0090081",
+  "data_dois": [
+    "10.6073/pasta/98b16d7d563f265cb52372c8ca99e60f",
+    "10.6073/pasta/7fca67fb28d56ee2ffa3d9370ebda689",
+    "10.6073/pasta/c14dfcfada8ea13a17536e73eb6fbe9e"
+  ],
+  "transformations": "Exact upstream CSV bytes retained. Example uses four numerical morphometrics plus species/island/sex; year is retained in source but excluded from the fitted table. NA becomes missing. No rows are dropped from VBPCA fitting. An addressed, seeded subset of 80 observed numerical cells is withheld before preprocessing and capacity selection.",
+  "scope": "Software teaching example; no new biological inference, missingness-mechanism claim or evidence of predictive calibration. Naturally missing values have no known assessment truth. No upstream artwork is reproduced."
+}
