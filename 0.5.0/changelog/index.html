@@ -1,0 +1,4287 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Variational Bayesian PCA with missing data support">
+      
+      
+      
+        <link rel="canonical" href="https://yoavram-lab.github.io/VBPCApy/0.5.0/changelog/">
+      
+      
+        <link rel="prev" href="../limitations/">
+      
+      
+        <link rel="next" href="../releases/0.5.0/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Changelog - VBPCApy</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#changelog" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  You are not reading the documentation for the latest release.
+  <a href="../..">
+    <strong>Go to the latest documentation.</strong>
+  </a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="VBPCApy" class="md-header__button md-logo" aria-label="VBPCApy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            VBPCApy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Changelog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/yoavram-lab/VBPCApy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yoavram-lab/VBPCApy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="VBPCApy" class="md-nav__button md-logo" aria-label="VBPCApy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    VBPCApy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/yoavram-lab/VBPCApy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yoavram-lab/VBPCApy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/basic-dense-pca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basic Dense PCA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/missing-data-model-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missing Data & Model Selection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/preprocessing-mixed-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preprocessing Mixed Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/missing-aware-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missing-aware Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/examples/mixed-missing-table.ipynb" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mixed Missing Table Notebook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/genomics-dosage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Genomics Dosage Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/sparse-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Data Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/cv-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-Validation & Diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How-To Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How-To Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../howto/compatibility-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../howto/convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Convergence Tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../howto/runtime-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime & Threading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../howto/numerical-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../howto/plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../gallery/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Example Gallery
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Example Gallery
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/dense/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missing Dense Observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/sparse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mixed-data Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost versus Probe RMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/raw-cv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Original-variable Cell Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/algorithm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algorithm Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/data-convention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Convention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Convergence Criteria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/model-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Selection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/vbpca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VBPCA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/migration-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.5 migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/options/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solver Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fit Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/model-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Selection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/preprocessing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preprocessing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [Unreleased]
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#050-2026-10-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.5.0] - 2026-10-23
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.5.0] - 2026-10-23">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0412-2026-10-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.12] - 2026-10-21
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.12] - 2026-10-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0411-2026-10-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.11] - 2026-10-21
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.11] - 2026-10-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0410-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.10] - 2026-10-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.10] - 2026-10-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#049-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.9] - 2026-10-20
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#048-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.8] - 2026-10-20
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#047-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.7] - 2026-10-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.7] - 2026-10-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#046-2026-10-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.6] - 2026-10-10
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.6] - 2026-10-10">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#045-2026-10-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.5] - 2026-10-02
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.5] - 2026-10-02">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#044-2026-10-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.4] - 2026-10-02
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.4] - 2026-10-02">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#043-2026-09-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.3] - 2026-09-28
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.3] - 2026-09-28">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#042-2026-09-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.2] - 2026-09-27
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.2] - 2026-09-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#041-2026-09-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.1] - 2026-09-27
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.1] - 2026-09-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#040-2026-09-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.0] - 2026-09-25
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.0] - 2026-09-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#030-2026-08-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.3.0] - 2026-08-17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.3.0] - 2026-08-17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#020-2026-04-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.2.0] - 2026-04-15
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.2.0] - 2026-04-15">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#011-2026-04-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.1.1] - 2026-04-02
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.1.1] - 2026-04-02">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#010-2026-03-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.1.0] - 2026-03-31
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.1.0] - 2026-03-31">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Validation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Release Validation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/0.5.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.5.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/0.4.12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.4.12
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/0.4.11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.4.11
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/0.4.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.4.7
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/0.4.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.4.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../citation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [Unreleased]
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#050-2026-10-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.5.0] - 2026-10-23
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.5.0] - 2026-10-23">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0412-2026-10-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.12] - 2026-10-21
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.12] - 2026-10-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0411-2026-10-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.11] - 2026-10-21
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.11] - 2026-10-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0410-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.10] - 2026-10-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.10] - 2026-10-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#049-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.9] - 2026-10-20
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#048-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.8] - 2026-10-20
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#047-2026-10-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.7] - 2026-10-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.7] - 2026-10-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#046-2026-10-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.6] - 2026-10-10
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.6] - 2026-10-10">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#045-2026-10-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.5] - 2026-10-02
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.5] - 2026-10-02">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#044-2026-10-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.4] - 2026-10-02
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.4] - 2026-10-02">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#043-2026-09-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.3] - 2026-09-28
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.3] - 2026-09-28">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#042-2026-09-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.2] - 2026-09-27
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.2] - 2026-09-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#041-2026-09-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.1] - 2026-09-27
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.1] - 2026-09-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#040-2026-09-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.4.0] - 2026-09-25
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.4.0] - 2026-09-25">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#030-2026-08-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.3.0] - 2026-08-17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.3.0] - 2026-08-17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#020-2026-04-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.2.0] - 2026-04-15
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.2.0] - 2026-04-15">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#011-2026-04-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.1.1] - 2026-04-02
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.1.1] - 2026-04-02">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#010-2026-03-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.1.0] - 2026-03-31
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.1.0] - 2026-03-31">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<p>All notable changes to this project will be documented in this file.</p>
+<p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
+and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="050-2026-10-23">[0.5.0] - 2026-10-23<a class="headerlink" href="#050-2026-10-23" title="Permanent link">&para;</a></h2>
+<p>This release changes the public estimator and selection layout to samples x
+features and makes modern observations the native default. Existing 0.4
+applications should follow the migration guide or import the explicit legacy
+adapter. Python 3.11-3.14 and scikit-learn &gt;=1.8 are required.</p>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>Add a synthetic mixed-data notebook and execute maintained quickstart, dense
+  PCA and preprocessing tutorial blocks directly from their documentation.</p>
+</li>
+<li>
+<p>Execute six native gallery examples during strict documentation builds,
+  publishing their outputs, source downloads, candidate tables and fitted-state
+  plots. Execute public API docstrings and the actual quickstart/migration
+  blocks. Add installed-wheel documentation checks on minimum/current sklearn,
+  explicit plot/table dependencies and failures for broken examples or stale
+  rendered sources/results/figures. Include documentation build inputs in the
+  source archive and replace retired contributor commands.</p>
+</li>
+<li>
+<p>Document strict-legacy versus modern observation, epsilon and update-order
+  policies, their defaults at each entry point, and an executed migration
+  example. Clarify prior-variance versus observation-noise ordering.</p>
+</li>
+<li>
+<p>Complete the executed mixed-data Pipeline example with independent new rows,
+  inverse decoding through the fitted model/encoder portion, row validation,
+  GridSearchCV and default/pandas/Polars output. Document mask routing and
+  rowwise scoring; verify fold-specific scaling and reconstruction in input units.</p>
+</li>
+<li>
+<p>Add <code>get_feature_names_out</code> and native sklearn pandas/Polars output wrapping
+  for VBPCA and all ten preprocessing transformers. Preserve pandas indices,
+  row order and zero-column dense outputs; refuse sparse table conversion
+  without densification. Add an optional Polars 2.x extra and an executed
+  masked Pipeline example. Normalize Polars input nulls to missing observations;
+  keep raw object masking in pandas mode before Polars numerical output.</p>
+</li>
+<li>
+<p>Add native <code>ObservationMasker</code> to consume Boolean original-variable masks
+  before learned preprocessing. Route its dedicated <code>observation_mask</code> alias
+  through Pipeline fit/transform/scoring and CV/GridSearchCV row splits.
+  Preserve stored and mask-requested sparse zeros without densification,
+  reject malformed sparse buffers before conversion, and keep no training
+  mask/data payload. Include a runnable mixed-input Pipeline example.</p>
+</li>
+<li>
+<p>Add <code>EncodingSchema.validate(..., strict_numeric=True)</code> to require usable
+  single-column continuous/ordinal affine metadata. Apply the same checks in
+  numeric decoding and before raw-cell CV fits. Wholly missing numeric training
+  support cannot supply a finite fitted offset. Default categorical-only schema
+  validation retains its existing numeric-metadata compatibility.</p>
+</li>
+<li>
+<p>Frozen, slotted <code>PCAOptions</code> at the numerical solver boundary, with owned
+  stopping-policy containers and legacy keyword import/export. Separate
+  execution caches and tuning metadata from public requested settings.</p>
+</li>
+<li>
+<p>String-compatible enums for solver algorithms, numerical policies, runtime
+  modes and stopping-rule names, with explicit parsing and executable examples.
+  Existing string normalizers and numerical defaults remain unchanged.
+  Initialization continues to accept warm-start mappings and MAT filenames.</p>
+</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>Preserve unselected stored zeros in modern sparse automatic probes and
+  materialize legacy modern mask-requested zeros without sparse addition or
+  epsilon substitution. The public <code>make_xprobe_mask</code> helper defaults to modern
+  splitting, excludes stored NaNs from sampling and accepts an explicit
+  <code>compat_mode="strict_legacy"</code> for historical subtraction/sampling. Legacy
+  automatic fits and component selection pass their configured mode; the
+  native estimator's dedicated sparse split is unchanged.</p>
+</li>
+<li>
+<p>Preserve finite near-zero training/probe values in modern dense explicit-mask
+  fits, matching the equivalent NaN-observation fit. Keep historical epsilon
+  replacement in strict-legacy mode.</p>
+</li>
+<li>
+<p>Reject raw observed sparse infinity at native fit/projection/scoring and
+  component-selection boundaries before conversion can combine duplicates into
+  missing NaNs. Validate sparse data/mask buffers before conversion; preserve
+  explicit exclusions, stored zeros and mask-requested observed zeros.</p>
+</li>
+<li>
+<p>Move public component-selection inputs, masks and probes to samples x
+  features, default to modern observation semantics and return native
+  positive-rank selected estimators without refitting. Preserve the existing
+  cellwise metrics, rank-zero <code>None</code> model result and low-level warm-start axes.
+  Export explicit feature-first helpers from <code>vbpca_py.legacy</code>; keep historical
+  engineering/study scripts on that boundary. Prepared raw-CV training/probe
+  arrays and numeric prediction inputs now use samples x encoded features;
+  version their pickle layout and require old prepared folds to be rebuilt.
+  Reject invalid native capacities instead of truncating or dropping them.
+  Qualify grouped, weighted multi-metric sklearn CV/GridSearchCV with raw mask
+  routing and dense output containers. Masked inference after search uses its
+  fitted <code>best_estimator_</code> because search <code>transform</code> does not route metadata.
+  Preserve Polars 2 input names and reject changed/reordered columns on the
+  sklearn 1.8 dependency floor, including preprocessors, maskers and probes,
+  without requiring pandas.</p>
+</li>
+<li>
+<p>Name outputs from fitted categories, reference drops and original-variable
+  plans; unnamed encoders use <code>x0</code>, <code>x1</code>, ... and generated collisions receive
+  stable suffixes. Keep fitted display metadata consistent during transform.
+  Reject duplicate table columns even when their labels are not strings.
+  Default numerical transforms and NumPy/SciPy outputs are unchanged.</p>
+</li>
+<li>
+<p>Validate all nine preprocessors at their public boundaries: nonempty 2-D
+  input, numeric/category dtypes, feature counts/names, inverse output width,
+  masks and observed finite values. Declare tested sparse/NaN/category tags.
+  Generalize sparse one-hot encoding to independent blocks for multiple input
+  columns, retaining observed zeros, absent-entry missingness and the existing
+  flat category metadata. Accept dense numeric categorical input as well.
+  Reject sparse masks instead of silently ignoring them, and drop stored NaNs
+  from sparse observation structure. Mixed inverse masks describe original
+  variables and are applied after decoding. Pipeline mask routing and output
+  containers use the native contracts described above.</p>
+</li>
+<li>
+<p>Store only constructor parameters in all nine preprocessors. Create learned
+  fields during fitting, clear previous/partial state on refit failures or
+  cancellation, and raise scikit-learn's <code>NotFittedError</code> before inference.
+  Validate log offsets and winsorization quantiles during fit so invalid
+  requested settings remain cloneable. Numerical transforms are unchanged.</p>
+</li>
+<li>
+<p>Refuse low-level and legacy fits when training-axis removal would discard
+  observed probe entries, including stored zeros. This applies in both
+  compatibility modes and prevents silently incomplete PRMS diagnostics.
+  Unobserved axes without probe entries retain their existing handling.</p>
+</li>
+<li>
+<p>Introduce the native samples-by-features <code>VBPCA</code> estimator with components
+  <code>(q,p)</code>, joint training scores <code>(n,q)</code> and a flat feature mean. Default native
+  fits to modern observation semantics, as approved for 0.5. Retain the explicit
+  <code>vbpca_py.legacy.VBPCA</code> feature-first adapter and its historical default.</p>
+</li>
+<li>Add conditional <code>transform(X_new)</code> and <code>transform_posterior</code>, preserving full
+  VB loading second moments and latent priors for empty new rows. Keep joint
+  training means distinct from <code>fit_transform</code> projections. Add plug-in row
+  Gaussian scoring with scoring-only row weights and rank-sized solves.</li>
+<li>Require scikit-learn &gt;=1.8 at runtime and remove optional/no-op estimator
+  bases. Use native validation, transactional fitted-state cleanup and explicit
+  parameter signatures. Preprocessing accepts unsupervised <code>y</code> and keyword-only
+  masks. Qualify estimator and preprocessor contracts on sklearn 1.8.0 and
+  1.9.1, including selection, Pipeline and cross-validation composition.</li>
+<li>
+<p>Version native serialized layouts and explicitly reject unmarked pre-0.5
+  estimator pickles. Preserve old feature-first characterization tests and
+  versioned engineering runners through explicit legacy imports. See the
+  migration guide for axes, observations, scoring and serialization.</p>
+</li>
+<li>
+<p>Propagate numerical dtype contracts through solver state, covariance helpers,
+  bindings, encoding, preprocessing and selection. Keep raw inputs and dynamic
+  encoder dtypes distinct from float64 working parameters; preserve Boolean
+  observations and signed sparse indices. Slot state records while retaining
+  mutable training payloads. Snapshot immutable encoding metadata and retain
+  owned read-only noise coordinates through serialization; document borrowed
+  descriptors and covariance views. Split omitted-mean initialization from
+  initial centering without changing its arithmetic or update order.</p>
+</li>
+<li>
+<p>Expose every <code>VBPCA</code> solver control as an explicit constructor parameter and
+  use native sklearn parameter introspection, cloning and grid-search plumbing.
+  Store constructor inputs unchanged and validate at configuration/fit time.
+  Replace mutable <code>.opts</code> writes with <code>set_params</code>; <code>get_options()</code> exports
+  fresh public requests and retains <code>num_cpu=None</code> for inheritance. Pass probe
+  data to <code>fit(x, xprobe=...)</code>. Unknown
+  names now fail clearly, including the previously ignored MATLAB <code>autosave</code>.
+  Low-level recognized keyword calls remain supported; <code>options=PCAOptions</code>
+  cannot be mixed with solver keyword overrides. See the solver options guide
+  for ownership, thread precedence and migration examples.</p>
+</li>
+</ul>
+<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>Evaluate marginal variance with bounded covariance matrix products and avoid
+  full-shape scratch arrays.
+  Reuse sparse CSR/CSC views and remove observed-cell native heap allocations.</p>
+</li>
+<li>
+<p>Permit explicit endpoint-only cost diagnostics for PRMS selection while
+  retaining historical full cost traces by default. Endpoint mode refuses
+  requests that require cost history; it does not change stopping rules.</p>
+</li>
+<li>
+<p>Use screened complete-minus-missing full-covariance noise statistics for
+  eligible dense, nearly complete inputs at rank 8 or above. Preserve observed
+  zeros and all covariance cross terms, and fall back to observed accumulation
+  for ineligible or poorly scaled cases. Expose explicit execution modes and
+  plan/call metadata without changing priors, residuals or variance floors.</p>
+</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>Return correctly shaped empty score/loading factors and requested covariance
+  outputs at rank zero without a native decomposition solve. This avoids a
+  floating-point signal in Eigen 3.3's empty matrix solve on manylinux wheels.
+  Preserve noise, shape, covariance-bank and sparse-coordinate validation.</p>
+</li>
+<li>
+<p>Slice warm-start feature means/variances with retained loadings, and select
+  diagonal versus stacked score covariances on their declared sample axes.
+  Resolve source covariance-bank indices separately from destination pattern
+  sharing, preserving full covariance cross terms and rejecting malformed
+  layouts/indices. Normalize supported MAT and struct inputs before removing
+  empty axes, while retaining caller ownership and the mean-only model.</p>
+</li>
+<li>
+<p>Preserve standard and min-max normalization of small nonconstant columns
+  after positive changes of measurement units. Remove absolute near-zero
+  cutoffs, detect exact constants before moment reduction and compute sparse
+  variances from centered observations. Retain stored zeros, missing-column
+  metadata and inverse-transform behavior without densifying sparse inputs.</p>
+</li>
+<li>
+<p>Copy initialization payloads before preparation and numerical updates.
+  Fitting now accepts read-only warm-start arrays, retains caller-owned
+  mappings and nested covariance arrays, and starts repeated fits from the
+  values the caller supplied.</p>
+</li>
+<li>
+<p>Detect modern sparse empty axes from observations, retaining stored zeros
+  and observed constant-zero features while excluding stored NaNs. Boolean
+  masks now determine empty axes from their values in both compatibility
+  modes. Keep historical unmasked sparse sum-based handling explicit. Correct
+  and execute the sparse-construction documentation example.</p>
+</li>
+<li>
+<p>Return a valid empty eigensystem for rank-zero native rotation instead of
+  calling an unsupported Eigen decomposition and crashing the Python process.
+  Retain shape and normalizer validation and positive-rank calculations.</p>
+</li>
+<li>
+<p>Stop enabling relative cost-change and composite stopping in coarse
+  <code>recommend_config()</code> profiles, following the registered downstream audit.
+  Priors, probes, caps, angle and RMS controls remain as recommended. Explicit
+  fitter cost rules and independent cost recording remain available. This
+  scoped correction does not certify general posterior stability or migrate
+  pinned scientific policies.</p>
+</li>
+<li>
+<p>Fail Octave parity checks on interpreter evaluation errors, retaining exit
+  status, stdout and stderr. Interpreter absence remains an explicit local
+  skip. The selected CI parity job now propagates failures.</p>
+</li>
+<li>
+<p>Remove unconditional MATLAB covariance debug exports and restore the
+  reference covariance-pattern helper, including covariance-free paths.</p>
+</li>
+</ul>
+<h3 id="runtime">Runtime<a class="headerlink" href="#runtime" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Measure actual covariance/layout/statistics workloads with bounded cold/warm
+  probes and retain chosen counts through subsequent tuning stages. Deduplicate
+  covariance-writeback aliases and skip unrelated shared-pattern probes.</li>
+<li>Version opt-in execution profiles with machine/allocation/build/BLAS and
+  workload fingerprints, atomic replacement, bounded concurrent merge locks
+  and rule deduplication. Reject incompatible profiles without overwriting them.</li>
+<li>Report requested/effective native pools independently of loaded BLAS pools;
+  include discoverable cgroup quotas in allocation caps.</li>
+<li>Qualify sequential first-minimum execution as a separate component-selection
+  rule. It is distinct from exhaustive global-minimum and one-standard-error
+  selection; early execution is only available for the first-minimum rule.</li>
+<li>Add advisory interleaved performance CI with machine, build, allocation and
+  provenance metadata. Timing checks remain separate from numerical parity.</li>
+<li>Qualify installed source archives and all advertised platform wheels before
+  publishing. Include fixed MATLAB test fixtures in source archives and refuse
+  qualification when they are missing. Wheel-test dependencies include the
+  pandas and Polars containers exercised by the native contract suite; manual builds do not upload packages.</li>
+</ul>
+<h2 id="0412-2026-10-21">[0.4.12] - 2026-10-21<a class="headerlink" href="#0412-2026-10-21" title="Permanent link">&para;</a></h2>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>Enforce <code>max_dense_bytes</code> before fit diagnostics, selected-model diagnostics
+  and inverse reconstruction. Fit diagnostics count all three persistent
+  full-shape float64 outputs together using the original shape. Suppressed
+  diagnostics and explicit <code>None</code> retain their opt-out behavior. Byte estimates
+  use Python integers to avoid overflow; the limit excludes temporary storage,
+  factors, covariance stores and peak process memory.</p>
+</li>
+<li>
+<p>Retain boolean masks through dense updates and RMS calculations, skip
+  ineligible fully observed checks, and mask newly owned residuals in place.
+  Remove a duplicate preparation copy while retaining C layout, caller input
+  ownership, numeric-mask behavior and probe isolation.</p>
+</li>
+</ul>
+<h2 id="0411-2026-10-21">[0.4.11] - 2026-10-21<a class="headerlink" href="#0411-2026-10-21" title="Permanent link">&para;</a></h2>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Typed result and learning-curve mappings, float64/index array aliases and
+  executable docstring examples. Existing result keys and array ownership are
+  retained; learning-curve annotations now distinguish histories from metadata.</li>
+</ul>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Normalize dense and sparse observation index types independently for NumPy
+  2.4 static checking, with a pinned cross-platform typing regression check.</li>
+<li>Retain explicitly stored observed zeros in modern sparse noise-update
+  coordinates, probe exclusion and NaN cleanup. Dense and sparse observations
+  now use the same mask-defined set; strict-legacy handling is retained.</li>
+<li>Group sparse covariance patterns by sample column. Shared-pattern fits now
+  update each sample in its assigned group and pass complete column groups
+  to rotation, preserving sparse storage and observed zeros.</li>
+</ul>
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Correct the scope of <code>max_dense_bytes</code>, describe dense diagnostic outputs,
+  and distinguish native and BLAS thread limits. Document the current tuning
+  probe, profile and covariance-writeback limitations.</li>
+<li>Add a backend review with reproducible diagnostic probes, independent
+  numerical comparisons, and scoped Lean/SymPy algebra checks. The prototypes
+  are analysis tools; solver updates, defaults and publication pins are unchanged.</li>
+</ul>
+<h2 id="0410-2026-10-20">[0.4.10] - 2026-10-20<a class="headerlink" href="#0410-2026-10-20" title="Permanent link">&para;</a></h2>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Guarded offline convergence-policy replay from complete retained version 2
+  screen artifacts (#283). Verify input/source identities and selected stored
+  baselines, preserve named aliases and per-policy denominators, and write a
+  separate exploratory report without refitting or changing frozen results.</li>
+</ul>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Close replay report temporary files before publication and cleanup on Windows
+  (#287). Keep atomic refusal to overwrite, clean failed writes, record unavailable
+  Git metadata explicitly, and hash actual loaded core modules.</li>
+<li>Include analysis Python modules and fixed manifests needed by source-archive
+  tests (#286); check collection from the extracted archive and run Windows replay
+  and stopping-option regressions in PR CI.</li>
+<li>Remove inaccessible external audit citations from the convergence guides and
+  keep their examples scoped to public evidence.</li>
+<li>Disable the unavailable live <code>slowing_down</code> criterion in recommendations and
+  resolved fit options (#193). Explicit requests warn without mutating the caller's
+  dictionary. Record its unavailable event stream in learning-curve diagnostics;
+  no backtracking counter or new stopping policy is enabled. Removing this already
+  inert flag preserves fitted endpoints and supported numerical thresholds.</li>
+<li>Reject nonboolean convergence flags before fitting (#281). A string such as
+  <code>"False"</code> previously enabled its criterion through Python truthiness. Normalize
+  supported NumPy boolean scalars into a separate mapping; valid boolean controls
+  retain their meaning and caller-owned inputs remain unchanged.</li>
+</ul>
+<h2 id="049-2026-10-20">[0.4.9] - 2026-10-20<a class="headerlink" href="#049-2026-10-20" title="Permanent link">&para;</a></h2>
+<p>Withdrawn before PyPI publication after Windows report-writer validation failed.
+Superseded by 0.4.10.</p>
+<h2 id="048-2026-10-20">[0.4.8] - 2026-10-20<a class="headerlink" href="#048-2026-10-20" title="Permanent link">&para;</a></h2>
+<p>Withdrawn before PyPI publication. Superseded by 0.4.9.</p>
+<h2 id="047-2026-10-20">[0.4.7] - 2026-10-20<a class="headerlink" href="#047-2026-10-20" title="Permanent link">&para;</a></h2>
+<p>This patch repairs native failure handling and strengthens numerical reference
+checks. Valid-input update equations, numerical defaults and preprocessing/CV
+policies are unchanged from 0.4.6. Existing scientific studies retain their
+registered software pins until a separately recorded adoption decision.</p>
+<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Dense worker factorization errors propagate as Python exceptions after all
+  workers join, including safe unwinding after a thread-launch failure (#265).
+  Dense and sparse update kernels reject nonfinite/nonpositive noise variances.</li>
+<li>Sparse score/loading updates reject negative, out-of-range and descending
+  compressed pointers before reading data (#277).</li>
+</ul>
+<h3 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Require bounded independent dense/sparse update and noise-moment references
+  in local CI and every pull request. Fail unavailable/skipped references and
+  retain explicit modern/legacy comparison scopes (#268).</li>
+<li>Correct complement-update tests to forward their requested modes and check
+  the native path used by the trajectory fit (#275).</li>
+<li>Run Python cost-formula and validation tests without Octave; apply optional
+  Octave markers only to the three tests that need that runtime (#276).</li>
+</ul>
+<h3 id="documentation_1">Documentation<a class="headerlink" href="#documentation_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Replace issue and pull-request breadcrumbs in guides and API docstrings with
+  current behavior, named interfaces and explicit limitations.</li>
+</ul>
+<h2 id="046-2026-10-10">[0.4.6] - 2026-10-10<a class="headerlink" href="#046-2026-10-10" title="Permanent link">&para;</a></h2>
+<p>The numerical fitting implementation and recommended options for fixed encoded
+matrices are unchanged from 0.4.5. Encoding-aware scoring and training-only
+preprocessing intentionally change the CV methodology for mixed encodings.</p>
+<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Fitted <code>EncodingSchema</code> / <code>EncodedVariable</code> metadata for dense encoders and
+  <code>CVConfig.encoding_schema</code> for categorical scoring (#266, PR #271). Scores
+  restore centering, weights, dropped references and single-binary levels,
+  while keeping continuous/ordinal columns out of nominal metrics.</li>
+<li>Raw-table variable-cell component CV (#267): <code>cross_validate_raw_components</code>
+  holds out original cells before learning preprocessing, fits one fresh
+  <code>AutoEncoder</code> per fold, and reuses its schema across candidate capacities.
+  <code>prepare_raw_cv_folds</code> and <code>PreprocessedFold</code> expose masks and fitted metadata
+  for audit. Numeric errors are reported in continuous input or ordinal-index
+  units. External vocabularies/orders can be supplied with <code>column_levels</code>
+  (<code>categories</code> on <code>MissingAwareOneHotEncoder</code>); unknown held-out levels raise.</li>
+<li>A reproducible fitting-identity gate and release validation instructions in
+  <code>docs/releases/0.4.6.md</code> for the pp-eigentest #195 adoption decision.</li>
+</ul>
+<h3 id="fixed_5">Fixed<a class="headerlink" href="#fixed_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Dense one-hot transforms retain training-fitted means when centering new
+  observations (#266). Schema-free categorical selection rejects ambiguous
+  single-indicator and transformed targets with an actionable error.</li>
+<li>Trade-study installation recipes use the sibling checkout or the configurable
+  <code>TRADE_STUDY_PATH</code> instead of a workstation-specific absolute path (#269,
+  PR #270).</li>
+<li>Source distributions include release metadata, validation scripts and these
+  release instructions.</li>
+</ul>
+<h2 id="045-2026-10-02">[0.4.5] - 2026-10-02<a class="headerlink" href="#045-2026-10-02" title="Permanent link">&para;</a></h2>
+<p>Preprocessing and diagnostics only: model fitting is unchanged from 0.4.4.</p>
+<h3 id="added_4">Added<a class="headerlink" href="#added_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>check_data</code> reports missingness and scale (#249): <code>DataReport.missingness</code>
+  gives the overall and per-row missing fractions, complete rows, the number
+  of missingness patterns and the rows above <code>missing_fraction_warn</code> (which
+  are also flagged). Continuous features whose standard deviations differ by
+  more than tenfold, or whose median is far from one (VBPCA's default priors
+  assume unit scale), are flagged. <code>check_data(..., mcar_test=True)</code> adds a
+  Bonferroni-corrected Welch screen for missingness that depends on observed
+  values. The one-hot block message now points to <code>drop="first"</code>.</li>
+<li>One-hot encoders can drop a reference level and weight variable blocks
+  (#249). <code>MissingAwareOneHotEncoder</code> and <code>AutoEncoder</code> accept
+  <code>drop="first"</code>, which drops each variable's first level so a complete block
+  no longer sums to one, and <code>block_weighting="equal_variance"</code>, which scales
+  each variable's block to unit total variance on the fitting data (weights in
+  <code>block_weights_</code>) so variables with many levels do not dominate.
+  <code>feature_groups_</code> and <code>inverse_transform</code> account for both.</li>
+<li>Ordinal column type (#249): <code>MissingAwareOrdinalEncoder</code> codes ordered
+  categories as equally spaced scores (sorted, or in a given <code>levels</code> order),
+  scaled like a continuous column, and rounds back to the nearest level in
+  <code>inverse_transform</code>. <code>AutoEncoder(column_types=[..., "ordinal", ...])</code> routes
+  listed columns to it and reports them as <code>"ordinal"</code> in <code>feature_kinds_</code>.</li>
+</ul>
+<h2 id="044-2026-10-02">[0.4.4] - 2026-10-02<a class="headerlink" href="#044-2026-10-02" title="Permanent link">&para;</a></h2>
+<h3 id="added_5">Added<a class="headerlink" href="#added_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>check_data</code> detects categorical encodings (#250): runs of 0/1 columns with
+  shared missingness whose rows sum to one are reported as one-hot blocks, and
+  <code>DataReport.suggested_feature_groups</code> gives the labels to pass to
+  <code>CVConfig(feature_groups=...)</code>. Rare levels, binary variables coded as one
+  indicator, and integer codes that look ordinal are flagged.</li>
+<li>Categorical held-out scores (#250): with <code>CVConfig(feature_groups=...)</code>,
+  cross-validation results report the Brier score, log score and accuracy of
+  held-out (variable, sample) cells, reading the reconstructed block as level
+  probabilities, and <code>CVConfig(metric="brier" | "log_score")</code> selects on them.</li>
+<li>Variable-cell cross-validation (#250): <code>CVConfig(feature_groups=...)</code> folds
+  over (variable, sample) cells so every indicator of a one-hot encoded
+  variable is held out together. <code>CVConfig(selection_rule="first_minimum")</code>
+  selects the smallest capacity whose successor does not improve the mean
+  held-out metric by more than its standard error, and <code>early_stop=True</code>
+  stops the sweep as soon as that rule triggers (#248).</li>
+<li>One-hot encoders report their variable structure: <code>feature_groups_</code> (the
+  input column of every output column) and <code>feature_kinds_</code> (the kind of every
+  input column) on <code>MissingAwareOneHotEncoder</code>,
+  <code>MissingAwareSparseOneHotEncoder</code> and <code>AutoEncoder</code>, so model selection can
+  hold out whole variables. <code>MissingAwareOneHotEncoder</code> and <code>AutoEncoder</code>
+  accept <code>binary="single" | "both"</code>: <code>"both"</code> codes two-level variables with
+  one indicator per level, as the v1/EHS analyses did; <code>"single"</code> (default,
+  unchanged) keeps one indicator for the second level (#250).</li>
+<li><code>variance_update_order={"auto", "legacy", "post_rotation"}</code> controls when
+  the ARD prior variances are updated relative to the per-iteration PCA
+  rotation. <code>post_rotation</code> re-estimates <code>Va</code>/<code>Vmu</code> after the rotation and
+  once more from the returned loadings, so <code>Va</code> matches the returned
+  components; <code>legacy</code> keeps the MATLAB order. <code>auto</code> resolves to <code>legacy</code>
+  under <code>compat_mode="strict_legacy"</code> and to <code>post_rotation</code> under
+  <code>compat_mode="modern"</code>; the resolved order is in the runtime report (#253).</li>
+<li><code>VBPCA</code> exposes its automatic relevance determination state:
+  <code>prior_variances_</code>, <code>bias_prior_variance_</code>, <code>component_relevance_</code>,
+  <code>effective_rank(threshold=0.01)</code>, and a per-iteration <code>prior_trace_</code> when
+  fitted with <code>record_prior_trace=True</code> (#251).</li>
+</ul>
+<h3 id="fixed_6">Fixed<a class="headerlink" href="#fixed_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The ARD documentation described <span class="arithmatex">\(V_a\)</span> as precisions; it is a prior variance,
+  and small values prune. The <code>hp_va</code>, <code>hp_vb</code>, <code>hp_v</code>, <code>niter_broadprior</code> and
+  <code>va_init</code> docstrings now state how each enters the updates (#251).</li>
+<li>Release wheels for CPython 3.14: the publish workflow pinned a wheel builder
+  that silently skipped the advertised 3.14 builds, so no release so far has
+  shipped 3.14 wheels. It now uses cibuildwheel 4.2.1, and publishing is
+  blocked unless the source distribution and a wheel for every advertised
+  CPython version on Linux x86_64, macOS arm64 and Windows amd64 are present
+  (#177).</li>
+</ul>
+<h2 id="043-2026-09-28">[0.4.3] - 2026-09-28<a class="headerlink" href="#043-2026-09-28" title="Permanent link">&para;</a></h2>
+<h3 id="added_6">Added<a class="headerlink" href="#added_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Dense masked score and loading updates can use exact
+  complete-minus-missing sufficient statistics. A conservative density- and
+  rank-aware policy selects the formulation automatically and records the
+  resolved modes in the runtime report (#210).</li>
+<li><code>bias_update_order</code> selects the MATLAB-compatible mean-first iteration or a
+  post-factor mean update that evaluates mean, RMS, and noise from one current
+  factor state. Modern mode selects the post-factor order automatically (#222).</li>
+<li>Fitted estimators expose the resolved runtime policy through
+  <code>runtime_policy_report_</code>, including worker limits and dense-kernel choices
+  used by the fit (#211).</li>
+<li><code>check_data()</code> accepts an explicit observation mask, so preprocessing
+  diagnostics use the same missing-data contract as model fitting (#213).</li>
+<li>New genomics-dosage and sparse-CSR tutorials document missing-value semantics,
+  filtering, scaling, and memory-aware workflows (#181, #213).</li>
+</ul>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>recommend_config()</code> now selects post-factor mean/RMS ordering after the
+  registered modern-defaults study found equal or lower rank error with
+  effectively unchanged prediction and calibration. The estimator's
+  strict-legacy default remains unchanged (#214, #226, #237).</li>
+<li>Explained-variance diagnostics use fitted low-rank factors instead of forming
+  a dense reconstruction, reducing peak memory and work while preserving the
+  reported quantity (#212).</li>
+<li>Runtime tuning respects scheduler CPU allocations and reuses one resolved
+  policy across compatible component candidates, avoiding oversubscription and
+  repeated calibration during rank sweeps (#211).</li>
+<li>Dense masked updates reuse compact masks and workspaces, write covariance
+  results directly into NumPy buffers, and select exact
+  complete-minus-missing sufficient statistics when density and rank make that
+  formulation favorable (#208, #209, #210).</li>
+</ul>
+<h3 id="fixed_7">Fixed<a class="headerlink" href="#fixed_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Bias and centered-data state now persist across iterations, absent means are
+  initialized from observed row means, and explicit dense masks exclude masked
+  values from that initialization (#222).</li>
+<li>Native extension worker limits now follow the resolved scheduler allocation
+  consistently across dense, sparse, rotation, noise, and subtraction kernels
+  (#211).</li>
+<li>Registered study manifests retain LF line endings on every platform, keeping
+  their byte-level provenance hashes stable in Windows wheel builds (#241).</li>
+<li>CPU-allocation tests isolate every host CPU-count source, including
+  <code>os.process_cpu_count()</code>, so wheel validation is portable across runners
+  (#243).</li>
+<li>RMS autotune threshold tests now isolate the effective CPU-count helper so
+  host process limits cannot alter their synthetic cap (#245).</li>
+</ul>
+<h2 id="042-2026-09-27">[0.4.2] - 2026-09-27<a class="headerlink" href="#042-2026-09-27" title="Permanent link">&para;</a></h2>
+<h3 id="fixed_8">Fixed<a class="headerlink" href="#fixed_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Dense masked runtime autotuning now falls back to the already resolved thread
+  policy when an optional benchmark probe encounters a numerical factorization
+  failure. The fit continues, the runtime report records the fallback, and no
+  failed profile rule is saved (#203).</li>
+</ul>
+<h2 id="041-2026-09-27">[0.4.1] - 2026-09-27<a class="headerlink" href="#041-2026-09-27" title="Permanent link">&para;</a></h2>
+<h3 id="added_7">Added<a class="headerlink" href="#added_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The package exports <code>RANK_ZERO_SELECTION_SUPPORTED</code> so downstream tools can
+  require the explicit mean-only model-selection contract without inspecting
+  private APIs (#201).</li>
+<li>Component sweeps and entry-wise cross-validation accept an explicit rank-zero
+  candidate, evaluated as a dense mean-only model with held-out predictive RMS.
+  Existing defaults remain positive-rank only; variational-cost selection rejects
+  rank zero because the objectives are not comparable (#199).</li>
+<li>Convergence-validation manifests now include the exact policy resolved by
+  <code>recommend_config()</code> and leave-one-criterion-out ablations, while shards
+  retain compact versioned learning curves for offline policy replay. Legacy
+  version 1 manifests remain readable (#192).</li>
+</ul>
+<h3 id="fixed_9">Fixed<a class="headerlink" href="#fixed_9" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Entry-wise component cross-validation now reserves a minimum bipartite edge
+  cover as permanent training support, then partitions the remaining entries
+  across folds. This guarantees that every non-empty row and column remains
+  estimable even for large masks with many degree-two samples, where random
+  retry-based fold assignment could fail deterministically. Entries in the
+  support backbone are not used as validation targets (#187).</li>
+</ul>
+<h2 id="040-2026-09-25">[0.4.0] - 2026-09-25<a class="headerlink" href="#040-2026-09-25" title="Permanent link">&para;</a></h2>
+<h3 id="added_8">Added<a class="headerlink" href="#added_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>random_state</code> constructor kwarg on <code>VBPCA</code>: seeds parameter initialization and any auto-generated xprobe mask (<code>int</code>, <code>np.random.Generator</code>, or <code>None</code>, following the sklearn convention). Surfaced via <code>get_params()</code>/<code>set_params()</code>/<code>get_options()</code> (#109).</li>
+<li><code>cross_validate_components()</code> results now retain per-fold iteration counts,
+  convergence flags/reasons, and candidate-level convergence summaries so
+  callers can audit CV fit quality and iteration-budget saturation (#159).</li>
+</ul>
+<h3 id="fixed_10">Fixed<a class="headerlink" href="#fixed_10" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Convergence-margin confidence intervals now use a paired, regime-stratified
+  bootstrap that preserves the fixed validation design instead of allowing
+  pooled bootstrap draws to change the regime composition (#172).</li>
+<li>Dense probe generation now copies an explicit observation mask before
+  intersecting it with finite data, so caller-owned and read-only masks are
+  preserved (#157).</li>
+<li>Recommendation routing now evaluates both aspect-ratio directions before the
+  absolute feature-count guard, so large-but-tall matrices no longer receive a
+  wide-data configuration. Large balanced matrices have a distinct
+  <code>large_scale</code> routing label tied to the single-cell validation regime (#142).</li>
+<li>Warmup/cap warnings now use resolved options, so an explicit <code>maxiters</code> that
+  is no larger than the default <code>niter_broadprior</code> can no longer fail silently
+  (#133).</li>
+<li>Convergence plateaus and relative-change rules now reject worsening RMS or
+  variational-free-energy trajectories. Curvature stopping additionally
+  requires a small first-order slope, so constant steep improvement cannot be
+  mistaken for convergence (#141).</li>
+<li>Probe early stopping now restores the model state with the lowest observed
+  probe RMS and exposes its iteration and metric. Cost plateau, relative, and
+  curvature rules also record separate diagnostic traces (#141).</li>
+<li>Cross-validation now seeds both fold assignment and candidate fits, rejects
+  folds that would empty a training row or column, validates small observation
+  counts, and refuses to densify sparse inputs silently (#144).</li>
+<li>Component selection now evaluates the requested metric exactly, records cost
+  without silently enabling cost-based convergence, and stops after exactly
+  the configured number of consecutive non-improving candidates (#140).</li>
+<li>Probe holdouts now remain excluded from training when callers provide an
+  explicit observation mask. Sparse probe matrices are accepted without
+  densification, and mask-aware probe generation preserves explicitly observed
+  zero values (#145).</li>
+<li><code>select_n_components()</code> now respects a caller-supplied <code>xprobe_fraction</code> when auto-generating a held-out probe set for the <code>"prms"</code>/<code>"cost"</code> selection metrics. Previously <code>_ensure_metric_opts</code> ignored it entirely and always used a hardcoded 10% probe fraction, regardless of what <code>xprobe_fraction</code> (e.g. from <code>recommend_config()</code>) was passed in — silently training every model-selection candidate on less data than the caller configured (#122).</li>
+<li><code>select_n_components()</code> no longer invents a 10% probe holdout for <code>"cost"</code> or <code>"rms"</code> selection when the caller supplied neither <code>xprobe</code> nor a positive <code>xprobe_fraction</code>. Explicit probe settings are still honored for convergence diagnostics, while <code>"prms"</code> retains its historical 10% fallback (#125).</li>
+<li>Convergence-angle logging now handles complete ARD pruning without reducing an empty principal-angle array. Stable empty subspaces have angle zero; a transition to or from an empty subspace uses the maximal angle so it cannot trigger premature angle convergence (#128).</li>
+<li><code>select_n_components()</code> now passes its prepared probe mask explicitly into each candidate fit and seeds that mask from the caller's <code>random_state</code>. This prevents a second, differently seeded holdout inside <code>VBPCA.fit()</code> and makes a one-candidate sweep match the corresponding direct fit (#130).</li>
+</ul>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Four coarse <code>recommend_config()</code> buckets now use validated convergence
+  margins instead of suppressing every convergence stop through their full
+  iteration budget: <code>wide_moderate</code> uses zero warmup/1600 iterations,
+  <code>tall_moderate</code> zero/400, <code>tall_extreme</code> zero/800, and <code>large_scale</code>
+  zero/400. Across 120 preregistered paired fits, exact rank recovery improved
+  from 82.5% to 90.0%, rank MAE from 1.058 to 0.183, and selected-fit budget
+  hits fell from 100% to 5%; difficult wide and tall-extreme MNAR fits can
+  still reach the cap (#133, #166, #168).</li>
+<li><code>cross_validate_components()</code> now accepts held-out probe RMS (<code>"prms"</code>) as
+  its sole selection objective. Variational cost remains available in returned
+  diagnostics but is no longer mislabeled as a held-out CV metric (#144).</li>
+<li>The inert <code>VBPCA(tol=...)</code> compatibility parameter is deprecated and warns
+  on <code>fit()</code>. Configure <code>rmsstop</code>, <code>cfstop_rel</code>, or <code>minangle</code> explicitly
+  instead (#140).</li>
+<li><strong>Behavior change:</strong> the default (<code>random_state=None</code>) now draws fresh entropy on every <code>fit()</code> call. Previously, default initialization was silently seeded with a fixed value regardless of configuration, so repeated fits produced identical results without any way to request a different draw. Pass <code>random_state=&lt;int&gt;</code> for reproducible runs (#109).</li>
+<li><code>recommend_config()</code>'s <code>missingness</code> parameter now warns (<code>UserWarning</code>)
+  when passed anything other than the default <code>"auto"</code>, instead of silently
+  ignoring it. Recommendations currently use matrix shape, not missingness;
+  the trade-study design is too sparse within missingness-by-shape cells to
+  branch on responsibly (#110, see also #111).</li>
+<li><code>defaults.py</code>'s docstring corrected the unsupported "<code>hp_va</code> is the dominant lever" claim (the trade study's own marginal sensitivity data doesn't support it) and now documents a real validation: replicated (n_reps=8, seeded) rank_mae for the shipped bucket configs is 28-58% lower than the library default across all three p-buckets, at a 0.4-3.8% cost in holdout RMSE (#111).</li>
+<li><code>recommend_config()</code> now warns when a requested matrix shape falls outside
+  the dense Option A validation grid instead of silently extrapolating a
+  feature-count bucket (#116).</li>
+<li><code>recommend_config()</code> now routes out-of-grid shapes to five coarse buckets:
+  <code>wide_moderate</code>, <code>wide_extreme</code>, <code>tall_moderate</code>, <code>tall_extreme</code>, and
+  <code>large_scale</code>. Each is derived from adaptive search at one representative
+  regime, so the function warns that these are coarser than the replicated
+  <code>smallp</code>/<code>trans</code>/<code>large</code> recommendations (#120, #142).</li>
+</ul>
+<h2 id="030-2026-08-17">[0.3.0] - 2026-08-17<a class="headerlink" href="#030-2026-08-17" title="Permanent link">&para;</a></h2>
+<h3 id="added_9">Added<a class="headerlink" href="#added_9" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>recommend_config(n, p, missingness="auto", priority="balanced")</code>:
+  regime-aware <code>VBPCA</code> configurations distilled from the Option A
+  regime-surrogate trade study. Exposed as <code>vbpca_py.recommend_config</code>.</li>
+<li><code>predictive_variance_</code> fitted attribute: reconstruction variance including observation noise (<code>variance_ + noise_variance_</code>). Prediction intervals built from <code>variance_</code> alone under-covered noisy held-out entries (~48-65% at nominal 95%); <code>predictive_variance_</code> restores coverage to ~94-96% (#104).</li>
+<li>scikit-learn estimator compatibility for <code>VBPCA</code> (<code>get_params</code>/<code>set_params</code>, cloning) (#103, closes #34).</li>
+<li>Configurable convergence-criterion ordering and per-criterion enable/disable via <code>criterion_order</code> and <code>convergence_criteria</code> constructor kwargs (#102, closes #101).</li>
+<li>Convergence diagnostics exposed as fitted attributes: <code>n_iter_</code>, <code>convergence_reason_</code>, <code>learning_curve_</code> on <code>VBPCA</code>, plus per-trial <code>n_iter</code>/<code>convergence_reason</code> in <code>select_n_components</code> traces (#100, closes #99).</li>
+<li>Public documentation site (MkDocs + GitHub Pages).</li>
+</ul>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>scikit-learn is now an optional dependency rather than a hard import (#105).</li>
+</ul>
+<h3 id="fixed_11">Fixed<a class="headerlink" href="#fixed_11" title="Permanent link">&para;</a></h3>
+<ul>
+<li>mypy 2.3.0 strict-mode compatibility.</li>
+</ul>
+<h2 id="020-2026-04-15">[0.2.0] - 2026-04-15<a class="headerlink" href="#020-2026-04-15" title="Permanent link">&para;</a></h2>
+<h3 id="added_10">Added<a class="headerlink" href="#added_10" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Convergence overhaul: relative ELBO stopping, curvature stopping, composite convergence criteria, and configurable patience windows (#95).</li>
+<li>K-fold cross-validated model selection via <code>cross_validate_components</code> and <code>CVConfig</code> (#79).</li>
+<li>Preprocessing transforms: <code>MissingAwareLogTransformer</code>, <code>MissingAwarePowerTransformer</code>, <code>MissingAwareWinsorizer</code> (#82).</li>
+<li>Preflight data diagnostics via <code>DataReport</code> and <code>check_data()</code> (#82).</li>
+<li>Expose prior hyperparameters <code>hp_va</code>, <code>hp_vb</code>, <code>hp_v</code> as VBPCA constructor parameters (#87).</li>
+<li>Expose <code>niter_broadprior</code> on VBPCA constructor (#96).</li>
+<li>Expose <code>va_init</code> (initial broad prior value) on VBPCA constructor (#97).</li>
+<li>Expose <code>xprobe_fraction</code> for auto-generated holdout probe masks, and <code>make_xprobe_mask</code> utility (#98).</li>
+<li>Expose <code>xprobe</code> parameter in <code>VBPCA.fit()</code> for explicit probe data (#86).</li>
+<li>Store subspace angle in learning curves (<code>lc["angle"]</code>) (#90).</li>
+<li>GitHub issue templates for bugs, features, and documentation (#83).</li>
+</ul>
+<h3 id="fixed_12">Fixed<a class="headerlink" href="#fixed_12" title="Permanent link">&para;</a></h3>
+<ul>
+<li>ARD stability with missing data: clamp per-iteration Va shrinkage rate and scale ARD denominator by observed-entry fraction (#86).</li>
+<li><code>_marginal_variance</code> crash when <code>rmempty</code> drops columns (#74).</li>
+<li><code>variance_</code> attribute now available on best model returned by <code>select_n_components</code> (#85).</li>
+<li><code>'rms'</code> added to <code>_Metric</code> type hint in model selection (#57).</li>
+</ul>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Skip octave-parity CI job when only irrelevant files changed (#88).</li>
+<li>Document RMS oscillation workaround (center data before fitting) in Known Limitations.</li>
+</ul>
+<h2 id="011-2026-04-02">[0.1.1] - 2026-04-02<a class="headerlink" href="#011-2026-04-02" title="Permanent link">&para;</a></h2>
+<h3 id="added_11">Added<a class="headerlink" href="#added_11" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Python 3.14 wheels and CI coverage.</li>
+</ul>
+<h3 id="fixed_13">Fixed<a class="headerlink" href="#fixed_13" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Package <code>__version__</code> is now read from distribution metadata instead of a
+  separately maintained constant.</li>
+</ul>
+<h2 id="010-2026-03-31">[0.1.0] - 2026-03-31<a class="headerlink" href="#010-2026-03-31" title="Permanent link">&para;</a></h2>
+<h3 id="added_12">Added<a class="headerlink" href="#added_12" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Core <code>VBPCA</code> estimator with sklearn-like <code>fit</code>/<code>transform</code>/<code>inverse_transform</code> API.</li>
+<li>Support for dense and sparse (CSR/CSC) data with explicit missing-entry masks.</li>
+<li>Optional bias estimation and orthogonal post-rotation to PCA basis.</li>
+<li>Posterior covariances for scores and loadings; probe-set RMS for held-out validation.</li>
+<li>C++ extensions via pybind11/Eigen for performance-critical dense, sparse, noise, and rotate kernels.</li>
+<li>Runtime autotuning: thread counts, buffered accessors, and covariance writeback mode selection.</li>
+<li><code>select_n_components</code> model selection with configurable metric, patience, and early stopping.</li>
+<li><code>SelectionConfig</code> dataclass for sweep control.</li>
+<li>Missing-aware preprocessing: <code>AutoEncoder</code>, <code>MissingAwareOneHotEncoder</code>, <code>MissingAwareStandardScaler</code>, <code>MissingAwareMinMaxScaler</code>.</li>
+<li><code>MissingAwareSparseOneHotEncoder</code> for sparse categorical encoding preserving CSR structure.</li>
+<li>Optional plotting utilities (<code>vbpca_py.plotting</code>): <code>scree_plot</code>, <code>loadings_barplot</code>, <code>variance_explained_plot</code>.</li>
+<li>Property-based tests (hypothesis), integration round-trip tests, and missing-data edge-case tests.</li>
+<li>GitHub Actions CI: lint, format check, mypy --strict, pytest with coverage across Python 3.11–3.13.</li>
+<li><code>justfile</code> command runner with recipes for dev, test, benchmark, and CI workflows.</li>
+<li>CITATION.cff for machine-readable citation metadata.</li>
+<li>CONTRIBUTING.md with developer guidelines.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

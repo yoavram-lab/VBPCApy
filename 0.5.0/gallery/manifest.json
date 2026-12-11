@@ -1,0 +1,186 @@
+[
+  {
+    "slug": "dense",
+    "script": "gallery_dense.py",
+    "source_sha256": "e369dc7409f5ed9477abbbcef7dd8b73ac28c76787943d1bba9a79e8b5c85978",
+    "figures": [
+      "dense.png"
+    ],
+    "summary": {
+      "training_shape": [
+        24,
+        5
+      ],
+      "new_row_shape": [
+        3,
+        5
+      ],
+      "conditional_shape": [
+        3,
+        2
+      ],
+      "latent_covariance_shape": [
+        3,
+        2,
+        2
+      ],
+      "iterations": 8
+    }
+  },
+  {
+    "slug": "sparse",
+    "script": "gallery_sparse.py",
+    "source_sha256": "aff9405e504abb164097ab8f1a63bcd610c56774389b12d26f12d3cecccc7f78",
+    "figures": [
+      "sparse.png"
+    ],
+    "summary": {
+      "shape": [
+        24,
+        5
+      ],
+      "input_observations": 108,
+      "training_observations": 103,
+      "probe_observations": 5,
+      "stored_observed_zeros": 1,
+      "dense_reference_agrees": true
+    }
+  },
+  {
+    "slug": "pipeline",
+    "script": "example_masked_pipeline.py",
+    "source_sha256": "d671c2b1be20290ecf2cab21c768fa45bf102888cbc6d80e1784c5656b0b8a82",
+    "figures": [
+      "pipeline.png"
+    ],
+    "summary": {
+      "training_shape": [
+        36,
+        2
+      ],
+      "new_rows": 4,
+      "encoded_features": [
+        "x0_west",
+        "x0_east",
+        "x0_north",
+        "x1"
+      ],
+      "schema_kinds": [
+        "categorical",
+        "continuous"
+      ],
+      "fold_training_offsets": [
+        99.50583575751293,
+        101.23357961846101,
+        99.4790837575278
+      ],
+      "selected_capacity": 1,
+      "decoded_size_input_units": [
+        92.56492855143397,
+        100.09085971813084,
+        100.20145841262064,
+        111.0313567297694
+      ]
+    }
+  },
+  {
+    "slug": "selection",
+    "script": "gallery_selection.py",
+    "source_sha256": "c1ebbdf812e755c67d27bb1fa5faa23447c02317fcabae54f60462bf82297107",
+    "figures": [
+      "selection.png"
+    ],
+    "summary": {
+      "selected_capacity": {
+        "cost": 3,
+        "prms": 3
+      },
+      "common_probe_cells": 5,
+      "records": [
+        {
+          "k": 1,
+          "cost": 189.03411532522344,
+          "prms": 0.7860246936967983
+        },
+        {
+          "k": 2,
+          "cost": 171.58608968771244,
+          "prms": 0.5051694580924304
+        },
+        {
+          "k": 3,
+          "cost": 156.9719601432978,
+          "prms": 0.41122587681948575
+        }
+      ]
+    }
+  },
+  {
+    "slug": "raw-cv",
+    "script": "gallery_raw_cv.py",
+    "source_sha256": "4bcc92077af2cd525965f9fbadb8bc58ad9d73dd0f4b44c7f5e13519a8447faa",
+    "figures": [
+      "raw-cv.png"
+    ],
+    "summary": {
+      "selected_capacity": 1,
+      "fold_training_offsets": [
+        102.59898220281293,
+        99.55477372114109
+      ],
+      "schema_kinds": [
+        "categorical",
+        "continuous",
+        "ordinal"
+      ],
+      "records": [
+        {
+          "k": 0,
+          "mean_brier": 0.6990137366099558,
+          "mean_rmse_variable_1": 12.921986325138144,
+          "mean_rmse_variable_2": 0.7922926580758015
+        },
+        {
+          "k": 1,
+          "mean_brier": 0.6575917578399637,
+          "mean_rmse_variable_1": 13.204693444143139,
+          "mean_rmse_variable_2": 0.7687197149509035
+        },
+        {
+          "k": 2,
+          "mean_brier": 0.6253955409450982,
+          "mean_rmse_variable_1": 13.640160985268608,
+          "mean_rmse_variable_2": 0.754012842795904
+        }
+      ]
+    }
+  },
+  {
+    "slug": "plots",
+    "script": "gallery_plots.py",
+    "source_sha256": "ed581a86de33d6274d31ee07d46dd44741d5ade8f75bc96d6db03410b9dca7de",
+    "figures": [
+      "loadings.png",
+      "scree.png",
+      "variance.png"
+    ],
+    "summary": {
+      "capacity": 2,
+      "explained_variance": [
+        0.19873847650835003,
+        1.8750941514774902e-10
+      ],
+      "explained_variance_ratio": [
+        0.9999999990565016,
+        9.434983012107167e-10
+      ],
+      "component_zero_loadings": [
+        -0.3979645321418955,
+        -0.13705029753808093,
+        -0.2366101842431366,
+        -0.35733076841477296,
+        -0.2995063169617306
+      ]
+    }
+  }
+]
