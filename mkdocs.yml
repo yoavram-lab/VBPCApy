@@ -91,6 +91,7 @@ nav:
     - Quick Start: getting-started/quickstart.md
   - Tutorials:
     - Basic Dense PCA: tutorials/basic-dense-pca.md
+    - Posterior uncertainty: tutorials/posterior-uncertainty.md
     - Missing Data & Model Selection: tutorials/missing-data-model-selection.md
     - Preprocessing Mixed Data: tutorials/preprocessing-mixed-data.md
     - Missing-aware Pipeline: tutorials/missing-aware-pipeline.md
@@ -108,6 +109,7 @@ nav:
   - Example Gallery:
     - Overview: gallery/index.md
     - Missing Dense Observations: gallery/dense/index.md
+    - Posterior Uncertainty: gallery/uncertainty/index.md
     - Sparse Observations: gallery/sparse/index.md
     - Mixed-data Pipeline: gallery/pipeline/index.md
     - Cost versus Probe RMS: gallery/selection/index.md

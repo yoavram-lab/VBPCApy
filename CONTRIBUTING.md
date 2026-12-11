@@ -198,10 +198,12 @@ If your changes affect the public API or usage:
 ### Execute documentation
 
 `just docs` installs the documentation and plotting extras and executes all
-six bounded gallery scripts during the strict MkDocs build. `just docs-check`
+registered gallery scripts during the strict MkDocs build. `just docs-check`
 also executes public API doctests collected from their source, runs the actual
 quickstart/migration Python blocks and verifies rendered/downloaded source,
-result summaries and generated figures.
+result summaries, native artifact hashes and generated figures. Failed gallery
+attempts retain copied source, process logs and partial results under
+`results/gallery-failures/`; documentation CI uploads them for inspection.
 
 `tests/test_markdown_examples.py` runs every Python block on every page under
 `docs/`, in order and in one namespace per page, so each page must define the

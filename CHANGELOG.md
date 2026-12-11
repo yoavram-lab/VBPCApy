@@ -11,6 +11,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- Executed posterior-uncertainty tutorial showing reconstruction versus
+  observation intervals, complete held-out counts, a larger-cap numerical
+  comparison and conditional new-row latent covariance with retained arrays.
+
 - Executed scikit-learn recipes for supervised feature extraction,
   ColumnTransformer, row-based capacity search, cloning, pandas output and
   observation-mask routing. The Pipeline tutorial shows generated output inline.

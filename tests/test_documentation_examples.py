@@ -124,6 +124,12 @@ def test_reused_builder_cannot_accept_old_summary_or_old_figures(
         builder(root, destination)
     assert (destination / "manifest.json").read_bytes() == original_manifest
     assert (destination / "demo/demo.py").read_bytes() == original_source
+    failures = list((root / "results/gallery-failures").iterdir())
+    assert len(failures) == 1
+    assert (failures[0] / "demo/demo.py").read_text() == script.read_text()
+    assert (failures[0] / "demo/stdout.txt").is_file()
+    assert (failures[0] / "demo/stderr.txt").is_file()
+    assert (failures[0] / "failure.txt").is_file()
 
 
 @pytest.fixture(scope="module")
@@ -157,7 +163,16 @@ def test_actual_strict_site_matches_executed_sources_and_figures(built_site):
 
 @pytest.mark.docs
 @pytest.mark.parametrize(
-    "target", ["download", "html", "summary", "figure", "manifest", "version-selector"]
+    "target",
+    [
+        "download",
+        "html",
+        "summary",
+        "figure",
+        "manifest",
+        "version-selector",
+        "artifact",
+    ],
 )
 def test_site_verifier_refuses_stale_sources_results_or_figures(
     built_site, tmp_path, target
@@ -173,6 +188,8 @@ def test_site_verifier_refuses_stale_sources_results_or_figures(
         (dense / "summary.json").write_text("{}")
     elif target == "figure":
         (dense / "dense.png").write_bytes(b"broken PNG")
+    elif target == "artifact":
+        (site / "gallery/uncertainty/arrays.npz").write_bytes(b"stale native arrays")
     elif target == "version-selector":
         page = site / "index.html"
         html = page.read_text()
@@ -227,6 +244,12 @@ def test_example_failure_fails_the_actual_strict_documentation_build(tmp_path):
     )
     assert completed.returncode != 0
     assert "intentional gallery failure" in completed.stdout + completed.stderr
+    failures = list((tmp_path / "results/gallery-failures").iterdir())
+    assert len(failures) == 1
+    assert (
+        "intentional gallery failure" in (failures[0] / "dense/stderr.txt").read_text()
+    )
+    assert (failures[0] / "dense/gallery_dense.py").is_file()
 
 
 def test_reference_checker_refuses_an_export_without_examples(monkeypatch):

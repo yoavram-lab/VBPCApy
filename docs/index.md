@@ -39,3 +39,9 @@ recon = model.inverse_transform(scores)
 - [Missing-aware Pipeline](tutorials/missing-aware-pipeline.md) — row validation, capacity search, projection and inverse reconstruction.
 - [Tutorials](tutorials/basic-dense-pca.md) — narrative walkthroughs for common workflows.
 - [API Reference](api/vbpca.md) — complete public API documentation.
+
+## Inspect posterior uncertainty
+
+The [uncertainty tutorial](tutorials/posterior-uncertainty.md) separates
+reconstruction variance from observation noise, retains held-out coverage
+counts and projects new rows with latent covariance.

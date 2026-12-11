@@ -125,6 +125,12 @@ def check_site(root, site):
             json.loads((directory / "summary.json").read_text()) == record["summary"],
             "Rendered result summary differs",
         )
+        for filename, expected_hash in record.get("artifacts", {}).items():
+            _require(
+                hashlib.sha256((directory / filename).read_bytes()).hexdigest()
+                == expected_hash,
+                f"Native artifact differs: {filename}",
+            )
         for filename in record["figures"]:
             pixels = mpimg.imread(directory / filename)
             _require(

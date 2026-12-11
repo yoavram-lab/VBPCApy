@@ -266,6 +266,14 @@ jobs:
           name: documentation-sklearn-${{ matrix.sklearn-version }}
           path: site
 
+      - name: Retain failed gallery attempts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-failures-sklearn-${{ matrix.sklearn-version }}
+          path: results/gallery-failures
+          if-no-files-found: ignore
+
   octave-parity:
     needs: changes
     if: needs.changes.outputs.octave == 'true'
