@@ -208,3 +208,13 @@ def test_development_rejects_stale_but_internally_consistent_citation(
     )
     with pytest.raises(ValueError, match="most recent stable"):
         check_release_metadata(tmp_path)
+
+
+@pytest.mark.parametrize("argument", [None, ""])
+def test_development_manual_dispatch_accepts_empty_release_tag(
+    tmp_path, monkeypatch, argument
+):
+    _write_development_metadata(tmp_path)
+    monkeypatch.setenv("RELEASE_TAG", "")
+
+    check_release_metadata(tmp_path, argument)
