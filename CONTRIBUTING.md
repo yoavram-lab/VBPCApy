@@ -105,6 +105,18 @@ pytest tests/test_estimators.py
 pytest tests/test_estimators.py::test_vbpca_fit_transform_shapes
 ```
 
+### Platform coverage
+
+Pull requests run the default test suite on Linux with Python 3.11–3.14 and on
+macOS arm64 and Windows x64 with Python 3.12. The native-platform jobs rebuild
+this checkout and require all six compiled extension modules before testing;
+they also include the replay and stopping-option regressions. Windows uses
+checksum-verified Eigen 3.4.0 headers, while macOS records the installed Homebrew
+Eigen version in its build log. JUnit results are retained even after a test
+failure. Tests with explicit platform or optional-dependency restrictions keep
+those restrictions; performance, Octave and documentation suites retain their
+separate jobs. The coverage threshold remains in the Linux matrix.
+
 ### Writing Tests
 
 - Place tests in the `tests/` directory

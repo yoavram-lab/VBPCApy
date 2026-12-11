@@ -128,24 +128,62 @@ jobs:
               --cache-dir ".mypy_cache/numpy24-$platform" src tests/typing_results.py
           done
 
-  replay-windows:
-    runs-on: windows-latest
+  native-platform:
+    name: native (${{ matrix.os }}, Python 3.12)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            architecture: arm64
+          - os: windows-latest
+            architecture: AMD64
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
         with:
           enable-cache: true
           cache-dependency-glob: "**/pyproject.toml"
-      - name: Install Eigen
+      - name: Install Eigen (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install eigen
+          echo "EIGEN_INCLUDE_DIR=$(brew --prefix eigen)/include/eigen3" >> "$GITHUB_ENV"
+      - name: Install verified Eigen headers (Windows)
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.zip" -OutFile eigen.zip
-          Expand-Archive eigen.zip -DestinationPath C:\eigen
-          echo "EIGEN_INCLUDE_DIR=C:\eigen\eigen-3.4.0" >> $env:GITHUB_ENV
-      - name: Sync environment
-        run: uv sync --extra dev --extra plot --python 3.12
-      - name: Replay and stopping-option regressions
-        run: uv run pytest -q tests/test_convergence_replay.py tests/test_unavailable_slowing_down.py
+          $eigenArchive = Join-Path $env:RUNNER_TEMP "eigen-3.4.0.zip"
+          $eigenRoot = Join-Path $env:RUNNER_TEMP "eigen"
+          Invoke-WebRequest -Uri "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.zip" -OutFile $eigenArchive
+          if ((Get-FileHash -Algorithm SHA256 -Path $eigenArchive).Hash.ToLowerInvariant() -ne "eba3f3d414d2f8cba2919c78ec6daab08fc71ba2ba4ae502b7e5d4d99fc02cda") {
+            throw "Eigen 3.4.0 archive checksum mismatch"
+          }
+          Expand-Archive -LiteralPath $eigenArchive -DestinationPath $eigenRoot
+          "EIGEN_INCLUDE_DIR=$(Join-Path $eigenRoot 'eigen-3.4.0')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build native extensions from this source
+        run: uv sync --extra dev --extra plot --python 3.12 --reinstall-package vbpca-py
+      - name: Require the requested architecture and all native extensions
+        run: >-
+          uv run --no-sync python -c 'import importlib, platform;
+          from importlib.machinery import EXTENSION_SUFFIXES;
+          assert platform.machine().lower() == "${{ matrix.architecture }}".lower();
+          modules = [importlib.import_module("vbpca_py." + name) for name in
+          ("errpca_pt", "subtract_mu_from_sparse", "sparse_update_kernels",
+          "dense_update_kernels", "noise_update_kernels", "rotate_update_kernels")];
+          assert all(any(module.__file__.endswith(suffix) for suffix in EXTENSION_SUFFIXES) for module in modules);
+          print(platform.platform()); print([module.__file__ for module in modules])'
+      - name: Record dependency versions
+        run: uv pip freeze
+      - name: Run the default suite including replay and stopping regressions
+        run: uv run --no-sync python -m pytest -q --junitxml=native-tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-tests-${{ matrix.os }}-3.12
+          path: native-tests.xml
 
   test:
     runs-on: ubuntu-latest
