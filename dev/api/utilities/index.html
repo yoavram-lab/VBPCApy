@@ -2129,7 +2129,7 @@
 
 
 <a href="#vbpca_py.make_xprobe_mask" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">make_xprobe_mask</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">InputMatrix</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">InputMask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">compat_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">CompatMode</span> <span class="o">=</span> <span class="n">CompatMode</span><span class="o">.</span><span class="n">MODERN</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">,</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">make_xprobe_mask</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">InputMatrix</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">InputMask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">compat_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">CompatMode</span> <span class="o">=</span> <span class="n">CompatMode</span><span class="o">.</span><span class="n">MODERN</span><span class="p">,</span> <span class="n">preserve_training_support</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">,</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -2240,6 +2240,28 @@ zeros and sample NaNs. Dense sampling is the same in both modes.</p>
             </td>
             <td>
                   <code><span title="vbpca_py.options.CompatMode.MODERN">MODERN</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>preserve_training_support</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If True, reserve a minimum edge cover of
+the eligible observed rows and columns before sampling probes.
+The holdout count is capped by the remaining observations; this is
+not uniform sampling over all feasible holdout sets. Raises if none
+remain. Defaults to False, preserving historical random draws.
+Sparse input requires modern mode. This does not create training
+support for originally empty axes.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
       </tbody>
