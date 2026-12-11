@@ -1,6 +1,7 @@
 """Execute actual documentation sources and test build failure propagation."""
 
 import json
+import re
 import runpy
 import shutil
 import subprocess
@@ -156,7 +157,7 @@ def test_actual_strict_site_matches_executed_sources_and_figures(built_site):
 
 @pytest.mark.docs
 @pytest.mark.parametrize(
-    "target", ["download", "html", "summary", "figure", "manifest"]
+    "target", ["download", "html", "summary", "figure", "manifest", "version-selector"]
 )
 def test_site_verifier_refuses_stale_sources_results_or_figures(
     built_site, tmp_path, target
@@ -172,6 +173,20 @@ def test_site_verifier_refuses_stale_sources_results_or_figures(
         (dense / "summary.json").write_text("{}")
     elif target == "figure":
         (dense / "dense.png").write_bytes(b"broken PNG")
+    elif target == "version-selector":
+        page = site / "index.html"
+        html = page.read_text()
+        match = re.search(
+            r'<script id="__config" type="application/json">(.*?)</script>',
+            html,
+            re.DOTALL,
+        )
+        assert match is not None
+        config = json.loads(match.group(1))
+        config["version"] = None
+        page.write_text(
+            html[: match.start(1)] + json.dumps(config) + html[match.end(1) :]
+        )
     else:
         (site / "gallery/manifest.json").write_text("[]")
     completed = subprocess.run(

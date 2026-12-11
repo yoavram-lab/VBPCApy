@@ -33,7 +33,7 @@ plugins:
   # Canonical links point at /latest/; Material provides the version selector.
   - mike:
       canonical_version: latest
-      version_selector: false
+      version_selector: true
   - mkdocstrings:
       handlers:
         python:
