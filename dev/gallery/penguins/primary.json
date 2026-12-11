@@ -1,6 +1,6 @@
 {
-  "iterations": 130,
+  "iterations": 129,
   "converged": true,
   "reason": "rms_plateau",
-  "noise": "0.14112496636348656"
+  "noise": "0.1411249663634866"
 }
