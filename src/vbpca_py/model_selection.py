@@ -188,6 +188,25 @@ def select_n_components(
     Cellwise PRMS/cost selection retains its existing target and fold/probe
     definitions. Row-wise sklearn scoring evaluates a different target.
     ``vbpca_py.legacy.select_n_components`` preserves feature-first callers.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import select_n_components
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> selected, metrics, trace, model = select_n_components(
+        ...     values,
+        ...     components=[0, 1],
+        ...     xprobe_fraction=0.2,
+        ...     maxiters=2,
+        ...     niter_broadprior=0,
+        ...     random_state=7,
+        ...     num_cpu=1,
+        ...     runtime_tuning="off",
+        ...     verbose=0,
+        ... )
+        >>> selected in (0, 1), len(trace)
+        (True, 2)
     """
     _selection_core._validate_probe_support(  # noqa: SLF001 - shared selection policy
         opts, config, preserve_training_support=preserve_training_support
@@ -236,6 +255,25 @@ def cross_validate_components(
     This is cellwise capacity CV, separate from sklearn's row-wise CV and the
     estimator's marginal likelihood score. Use the explicit legacy helper for
     historical feature-first inputs and defaults.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import cross_validate_components, CVConfig
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> selected, trace = cross_validate_components(
+        ...     values,
+        ...     components=[0, 1],
+        ...     config=CVConfig(n_splits=2),
+        ...     maxiters=2,
+        ...     niter_broadprior=0,
+        ...     random_state=7,
+        ...     num_cpu=1,
+        ...     runtime_tuning="off",
+        ...     verbose=0,
+        ... )
+        >>> selected in (0, 1), len(trace)
+        (True, 2)
     """
     if "xprobe" in opts or cast("float", opts.get("xprobe_fraction", 0.0)) != 0:
         msg = "cellwise CV constructs its own probes; do not supply probe options"

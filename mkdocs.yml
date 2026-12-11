@@ -41,6 +41,7 @@ plugins:
           options:
             show_source: false
             members_order: source
+            filters: ["!^_"]
             show_root_heading: true
             show_root_full_path: false
             docstring_style: google
@@ -118,6 +119,7 @@ nav:
     - Model Selection: concepts/model-selection.md
   - API Reference:
     - VBPCA: api/vbpca.md
+    - Executed API examples: api/examples.md
     - 0.5 migration: api/migration-05.md
     - Stability & deprecations: api/stability.md
     - Solver Options: api/options.md

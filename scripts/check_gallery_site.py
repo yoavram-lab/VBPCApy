@@ -1,6 +1,7 @@
 """Verify rendered/downloaded source, results and figures after a strict build."""
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -37,12 +38,54 @@ class _CodeBlocks(HTMLParser):
             self.current.append(data)
 
 
+def _check_api_reference(root, site):
+    page = (site / "api/vbpca/index.html").read_text()
+    for module, filename, method in (
+        ("vbpca_py.VBPCA", "estimators.py", "_assign_result"),
+        ("vbpca_py.legacy.VBPCA", "legacy.py", "fit"),
+    ):
+        source = ast.parse((root / "src/vbpca_py" / filename).read_text())
+        cls = next(
+            n for n in source.body if isinstance(n, ast.ClassDef) and n.name == "VBPCA"
+        )
+        assignments = next(
+            n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == method
+        )
+        names = {
+            n.attr
+            for n in ast.walk(assignments)
+            if isinstance(n, ast.Attribute)
+            and isinstance(n.ctx, ast.Store)
+            and isinstance(n.value, ast.Name)
+            and n.value.id == "self"
+            and n.attr.endswith("_")
+            and not n.attr.startswith("_")
+        }
+        for name in names:
+            _require(
+                f'title="{module}.{name}"' in page,
+                f"Fitted attribute missing from reference: {module}.{name}",
+            )
+    for filename in ("vbpca", "preprocessing"):
+        rendered = (site / f"api/{filename}/index.html").read_text()
+        anchors = re.findall(r'id="(vbpca_py[^" ]+)"', rendered)
+        _require(
+            not any(
+                part.startswith("_")
+                for anchor in anchors
+                for part in anchor.split(".")[2:]
+            ),
+            f"Private member rendered on {filename} reference page",
+        )
+
+
 def check_site(root, site):
     """Check the output of the actual documentation build, including images.
 
     Returns:
         Number of executed gallery examples.
     """
+    _check_api_reference(root, site)
     if "provider: mike" in (root / "mkdocs.yml").read_text():
         for page in [site / "index.html", site / "gallery/dense/index.html"]:
             match = re.search(

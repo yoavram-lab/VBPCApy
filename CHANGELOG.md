@@ -11,6 +11,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- Complete the public API reference with fitted attributes, legacy and projection
+  records, preprocessing method documentation and executed export examples.
+  Private members are excluded from rendered reference pages.
+
 - Opt-in `preserve_training_support=True` for `make_xprobe_mask` and
   `select_n_components`. Automatic probes reserve row/column training support,
   cap the holdout count to the available entries and refuse impossible probes.

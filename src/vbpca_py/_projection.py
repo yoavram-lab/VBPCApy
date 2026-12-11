@@ -22,6 +22,14 @@ class ProjectionPosterior:
     at construction. Direct record construction borrows supplied arrays; the
     projection methods allocate owned outputs. Pickle/deepcopy use ordinary
     NumPy serialization.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import ProjectionPosterior
+        >>> posterior = ProjectionPosterior(np.zeros((2, 1)), np.ones((2, 1, 1)))
+        >>> posterior.mean.shape, posterior.covariance.shape
+        ((2, 1), (2, 1, 1))
     """
 
     mean: Float64Array

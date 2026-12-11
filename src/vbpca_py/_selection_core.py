@@ -80,6 +80,12 @@ class SelectionConfig:
     Opt-in ``'endpoint'`` evaluates only the returned iteration, provided the
     selection metric and enabled stopping events do not consume cost traces.
     Requested ``record_cost=True`` is incompatible with endpoint mode.
+
+
+    Examples:
+        >>> from vbpca_py import SelectionConfig
+        >>> SelectionConfig(metric="prms").metric
+        'prms'
     """
 
     metric: _Metric = "prms"
@@ -1008,6 +1014,25 @@ def select_n_components(
 
     Raises:
         ValueError: If ``metric`` is invalid or no valid ``components`` are provided.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import select_n_components
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> selected, metrics, trace, model = select_n_components(
+        ...     values,
+        ...     components=[0, 1],
+        ...     xprobe_fraction=0.2,
+        ...     maxiters=2,
+        ...     niter_broadprior=0,
+        ...     random_state=7,
+        ...     num_cpu=1,
+        ...     runtime_tuning="off",
+        ...     verbose=0,
+        ... )
+        >>> selected in (0, 1), len(trace)
+        (True, 2)
     """
     _validate_probe_support(
         opts, config, preserve_training_support=preserve_training_support
@@ -1144,6 +1169,12 @@ class CVConfig:
             Groups are derived from it unless explicitly supplied; an explicit
             group list must match. Learned preprocessing is still
             external to this encoded-array CV API.
+
+
+    Examples:
+        >>> from vbpca_py import CVConfig
+        >>> CVConfig(n_splits=2, seed=7).n_splits
+        2
     """
 
     metric: _CVMetric = "prms"
@@ -1651,6 +1682,25 @@ def cross_validate_components(
         >>> best_k, cv = cross_validate_components(
         ...     X, components=range(1, 6), config=CVConfig(n_splits=5)
         ... )
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import cross_validate_components, CVConfig
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> selected, trace = cross_validate_components(
+        ...     values,
+        ...     components=[0, 1],
+        ...     config=CVConfig(n_splits=2),
+        ...     maxiters=2,
+        ...     niter_broadprior=0,
+        ...     random_state=7,
+        ...     num_cpu=1,
+        ...     runtime_tuning="off",
+        ...     verbose=0,
+        ... )
+        >>> selected in (0, 1), len(trace)
+        (True, 2)
     """
     cv_cfg = config or CVConfig()
 

@@ -1,6 +1,7 @@
 """Execute docstrings and the actual quickstart/migration Python blocks."""
 
 import argparse
+import ast
 import doctest
 import importlib
 import inspect
@@ -11,18 +12,34 @@ from pathlib import Path
 
 import vbpca_py
 
+# Constants and typing aliases do not own an editable docstring. Their examples
+# are executed on the API examples page without changing shared typing objects.
+PAGE_ONLY_EXPORTS = {
+    "RANK_ZERO_SELECTION_SUPPORTED",
+    "Float64Array",
+    "IndexArray",
+    "NumericTraceKey",
+    "PhaseTimingKey",
+    "PosteriorCovariances",
+}
 PUBLIC_OBJECTS = (
-    vbpca_py.VBPCA,
-    vbpca_py.PCAOptions,
-    vbpca_py.ObservationMasker,
-    vbpca_py.AutoEncoder,
-    vbpca_py.MissingAwareStandardScaler,
+    *(
+        getattr(vbpca_py, name)
+        for name in vbpca_py.__all__
+        if name not in PAGE_ONLY_EXPORTS
+    ),
     importlib.import_module("vbpca_py.legacy").VBPCA,
+    importlib.import_module("vbpca_py.legacy").pca_full,
 )
-PAGES = ("docs/getting-started/quickstart.md", "docs/api/migration-05.md")
+
+PAGES = (
+    "docs/getting-started/quickstart.md",
+    "docs/api/migration-05.md",
+    "docs/api/examples.md",
+)
 
 
-def check_examples(root, *, require_wheel=False):
+def check_examples(root, *, require_wheel=False):  # noqa: PLR0912 - validate object and page examples together
     """Collect runnable examples from their real source and fail on any error.
 
     Returns:
@@ -60,6 +77,7 @@ def check_examples(root, *, require_wheel=False):
     result = runner.summarize()
     if result.failed:
         raise RuntimeError(f"Public API doctests failed: {result.failed}")
+    covered = set()
     for filename in PAGES:
         source = (root / filename).read_text()
         blocks = re.findall(r"^```python\n(.*?)^```", source, re.MULTILINE | re.DOTALL)
@@ -67,8 +85,28 @@ def check_examples(root, *, require_wheel=False):
             raise RuntimeError(f"Page has no Python examples: {filename}")
         namespace = {"__name__": "__documented_example__"}
         for index, block in enumerate(blocks):
+            if filename == "docs/api/examples.md":
+                declared = set(
+                    re.findall(r"^# API: (.+)$", block, re.MULTILINE)[0].split()
+                )
+                used = {
+                    node.id
+                    for node in ast.walk(ast.parse(block))
+                    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+                }
+                if missing := declared - used:
+                    raise RuntimeError(
+                        f"Example declares unused exports: {sorted(missing)}"
+                    )
+                covered.update(declared)
             exec(compile(block, f"{filename}:block-{index + 1}", "exec"), namespace)  # noqa: S102 - execute trusted repository documentation verbatim
         counts[filename] = len(blocks)
+    if covered != set(vbpca_py.__all__):
+        raise RuntimeError(
+            f"API example coverage differs from exports: "
+            f"missing={sorted(set(vbpca_py.__all__) - covered)}, "
+            f"unknown={sorted(covered - set(vbpca_py.__all__))}"
+        )
     print(
         f"Executed {result.attempted} public API doctests and {sum(counts[p] for p in PAGES)} actual documentation blocks"
     )

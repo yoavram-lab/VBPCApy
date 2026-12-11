@@ -364,6 +364,13 @@ def recommend_config(
             grid ``smallp``/``trans``/``large`` were tuned and replicated
             against. Still a real, validated recommendation for
             that specific matrix shape -- just a coarser one.
+
+
+    Examples:
+        >>> from vbpca_py import recommend_config
+        >>> configuration = recommend_config(n=200, p=100)
+        >>> isinstance(configuration, dict)
+        True
     """
     if n <= 0 or p <= 0:
         msg = f"n and p must be positive; got n={n}, p={p}"
@@ -386,9 +393,9 @@ def recommend_config(
         warnings.warn(
             f"recommend_config(n={n}, p={p}) uses the {bucket!r} bucket: "
             f"derived from adaptive search at a single representative "
-            f"example regime for this matrix shape (#120), not the dense "
+            f"example regime for this matrix shape, not the dense "
             f"factorial grid smallp/trans/large were tuned and replicated "
-            f"against (#111). Treat as a coarser approximation. See "
+            f"against. Treat as a coarser approximation. See "
             f"https://github.com/yoavram-lab/VBPCApy/issues/116.",
             UserWarning,
             stacklevel=2,
