@@ -311,6 +311,8 @@
       
         
       
+        
+      
     
     
     
@@ -401,6 +403,34 @@
     
   
     Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/choosing-a-tool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to use VBPCApy
   
 
     
@@ -642,14 +672,14 @@
   
   
     <li class="md-nav__item">
-      <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/examples/mixed-missing-table.ipynb" class="md-nav__link">
+      <a href="../../tutorials/mixed-missing-table/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Mixed Missing Table Notebook
+    A mixed, incomplete table from inspection to reconstruction
   
 
     
@@ -762,8 +792,6 @@
   
     
     
-      
-        
       
         
       
@@ -921,34 +949,6 @@
     
   
     Runtime & Threading
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../howto/numerical-validation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Numerical Validation
   
 
     
@@ -1904,6 +1904,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1927,7 +1931,7 @@
   <span class="md-ellipsis">
     
   
-    Release Validation
+    Development
   
 
     
@@ -1943,11 +1947,67 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Release Validation
+    Development
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../howto/numerical-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2275,6 +2335,8 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+  
                   
 
 
@@ -2309,7 +2371,7 @@ patch; <code>just --list</code> lists the available benchmark recipes.</p>
 <h2 id="reproduce-the-fitting-check">Reproduce the fitting check<a class="headerlink" href="#reproduce-the-fitting-check" title="Permanent link">&para;</a></h2>
 <p><code>scripts/check_fitting_identity.py</code> captures six seeded fits (tall, wide and
 square matrices, complete and 30% MCAR observations, ranks one and two) under
-the registered pp-eigentest policy. It also captures two legacy full-one-hot
+the fixed pp-eigentest comparison configuration. It also captures two legacy full-one-hot
 CV sweeps over capacities 0, 1 and 2. Each snapshot contains fitted posterior
 arrays, reconstruction, ARD state, noise/RMS, iteration/convergence state, CV
 decisions and score summaries. The paired check compares 94 arrays.</p>
@@ -2355,11 +2417,11 @@ publish workflow validates this, builds CPython 3.11–3.14 wheels for Linux
 x86_64, macOS arm64 and Windows amd64, checks the complete artifact matrix, and
 then publishes after a GitHub release event. Its manual dispatch builds and
 checks the artifacts without publishing them.</p>
-<p>The pp-eigentest study adoption record must retain the paired fitting evidence
-and define the scoring/preprocessing contract for each study arm before updating
-that study's pin. Ongoing registered studies continue with their existing
-0.4.5 source and policy. This release does not select the mixed-type tuning
-default or register the preprocessing study; those depend on the registered preprocessing-study results.</p>
+<p>The pp-eigentest comparison keeps its paired fitting evidence and explicit
+scoring/preprocessing settings before updating its software pin. Existing
+analyses retain their 0.4.5 source and settings. This release does not choose
+mixed-type tuning defaults or establish preprocessing performance; those need
+a separate comparison.</p>
 
 
 
@@ -2373,6 +2435,7 @@ default or register the preprocessing study; those depend on the registered prep
 
 
                 
+
               </article>
             </div>
           
@@ -2419,5 +2482,112 @@ default or register the preprocessing study; those depend on the registered prep
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
-  </body>
+  <script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+/* Shared by full pages and Material's instant navigation. */
+(() => {
+  const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);
+  if (window.mkdocsJupyterMathJax) return;
+
+  let loading;
+  let queue = Promise.resolve();
+  let previous = [];
+
+  const ready = async () => {
+    if (!loading) {
+      loading = (async () => {
+        let math = window.MathJax;
+        if (!math?.typesetPromise) {
+          const url = new URL(config.url, document.baseURI).href;
+          const existing = Array.from(document.scripts).find(script =>
+            script.src && (script.src === url || script.id === 'MathJax-script' ||
+              (/mathjax/i.test(script.src) &&
+               /\/(?:MathJax|latest|(?:tex|mml)(?:-mml)?-(?:chtml|svg))\.js(?:[?#]|$)/i.test(script.src))));
+          if (existing) {
+            if (!math?.startup?.promise) {
+              await new Promise((resolve, reject) => {
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+              });
+            }
+          } else {
+            // Keep site macros, delimiters and startup hooks when supplied.
+            const options = math || {};
+            window.MathJax = {
+              ...options,
+              loader: {
+                ...options.loader,
+                load: Array.from(new Set(['ui/safe', ...(options.loader?.load || [])]))
+              },
+              startup: { typeset: false, ...options.startup },
+              tex: {
+                tags: 'ams',
+                useLabelIds: true,
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true,
+                ...options.tex
+              }
+            };
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = config.url;
+              script.id = 'MathJax-script';
+              script.async = true;
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+        }
+        math = window.MathJax;
+        await math.startup.promise;
+        return math;
+      })();
+    }
+    const math = await loading;
+    // A site owner can extend the v3 queue again on each navigation.
+    await math.startup.promise;
+    return math;
+  };
+
+  const unrendered = node => {
+    if (node.matches('mjx-container')) return [];
+    if (!node.querySelector('mjx-container')) return [node];
+    // In v3, scanning generated assistive MathML again produces nested output.
+    return Array.from(node.children).flatMap(unrendered);
+  };
+
+  const refresh = () => {
+    // A separate chain also serializes v3, without changing v4's startup promise.
+    queue = queue.then(async () => {
+      const notebooks = Array.from(document.querySelectorAll('.jupyter-wrapper'));
+      if (!notebooks.length && !previous.length) return;
+      if (notebooks.length === previous.length &&
+          notebooks.every((node, index) => node === previous[index])) return;
+      const math = await ready();
+      if (previous.length) {
+        math.typesetClear(previous);
+        math.texReset();
+      }
+      previous = notebooks.filter(node => node.isConnected);
+      const pending = previous.flatMap(unrendered);
+      if (pending.length) await math.typesetPromise(pending);
+    }).catch(error => console.error('mkdocs-jupyter: MathJax rendering failed', error));
+    return queue;
+  };
+
+  window.mkdocsJupyterMathJax = { refresh };
+  const start = () => {
+    if (typeof document$ !== 'undefined') document$.subscribe(refresh);
+    else refresh();
+  };
+  // Theme bundles and user-provided MathJax scripts can follow notebook content.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else start();
+})();
+
+</script>
+</body>
 </html>

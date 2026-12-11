@@ -10,27 +10,31 @@
       
       
       
-        <link rel="canonical" href="https://yoavram-lab.github.io/VBPCApy/latest/IMPLEMENTATION_PLAN/">
+        <link rel="canonical" href="https://yoavram-lab.github.io/VBPCApy/latest/getting-started/choosing-a-tool/">
       
       
+        <link rel="prev" href="../quickstart/">
+      
+      
+        <link rel="next" href="../../tutorials/basic-dense-pca/">
       
       
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>MkDocs Documentation — Implementation Plan - VBPCApy</title>
+        <title>When to use VBPCApy - VBPCApy</title>
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -49,9 +53,9 @@
       
     
     
-      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -76,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mkdocs-documentation-implementation-plan" class="md-skip">
+        <a href="#when-to-use-vbpcapy" class="md-skip">
           Skip to content
         </a>
       
@@ -91,12 +95,12 @@
             <div class="md-banner__inner md-grid md-typeset">
               
   You are not reading the documentation for the latest release.
-  <a href="../..">
+  <a href="../../..">
     <strong>Go to the latest documentation.</strong>
   </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
           </aside>
         
       </div>
@@ -108,7 +112,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href=".." title="VBPCApy" class="md-header__button md-logo" aria-label="VBPCApy" data-md-component="logo">
+    <a href="../.." title="VBPCApy" class="md-header__button md-logo" aria-label="VBPCApy" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -128,7 +132,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MkDocs Documentation — Implementation Plan
+              When to use VBPCApy
             
           </span>
         </div>
@@ -244,7 +248,7 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href=".." title="VBPCApy" class="md-nav__button md-logo" aria-label="VBPCApy" data-md-component="logo">
+    <a href="../.." title="VBPCApy" class="md-nav__button md-logo" aria-label="VBPCApy" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -274,7 +278,7 @@
   
   
     <li class="md-nav__item">
-      <a href=".." class="md-nav__link">
+      <a href="../.." class="md-nav__link">
         
   
   
@@ -298,8 +302,10 @@
       
   
   
+    
   
   
+  
     
     
       
@@ -307,6 +313,8 @@
       
         
       
+        
+      
     
     
     
@@ -316,13 +324,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
         
           
           <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
@@ -343,7 +349,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -361,7 +367,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../getting-started/installation/" class="md-nav__link">
+      <a href="../installation/" class="md-nav__link">
         
   
   
@@ -389,7 +395,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../getting-started/quickstart/" class="md-nav__link">
+      <a href="../quickstart/" class="md-nav__link">
         
   
   
@@ -405,6 +411,92 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to use VBPCApy
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to use VBPCApy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start-with-an-existing-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start with an existing workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -498,7 +590,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/basic-dense-pca/" class="md-nav__link">
+      <a href="../../tutorials/basic-dense-pca/" class="md-nav__link">
         
   
   
@@ -526,7 +618,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/posterior-uncertainty/" class="md-nav__link">
+      <a href="../../tutorials/posterior-uncertainty/" class="md-nav__link">
         
   
   
@@ -554,7 +646,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/missing-data-model-selection/" class="md-nav__link">
+      <a href="../../tutorials/missing-data-model-selection/" class="md-nav__link">
         
   
   
@@ -582,7 +674,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/preprocessing-mixed-data/" class="md-nav__link">
+      <a href="../../tutorials/preprocessing-mixed-data/" class="md-nav__link">
         
   
   
@@ -610,7 +702,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/missing-aware-pipeline/" class="md-nav__link">
+      <a href="../../tutorials/missing-aware-pipeline/" class="md-nav__link">
         
   
   
@@ -638,14 +730,14 @@
   
   
     <li class="md-nav__item">
-      <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/examples/mixed-missing-table.ipynb" class="md-nav__link">
+      <a href="../../tutorials/mixed-missing-table/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Mixed Missing Table Notebook
+    A mixed, incomplete table from inspection to reconstruction
   
 
     
@@ -666,7 +758,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/genomics-dosage/" class="md-nav__link">
+      <a href="../../tutorials/genomics-dosage/" class="md-nav__link">
         
   
   
@@ -694,7 +786,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/sparse-data/" class="md-nav__link">
+      <a href="../../tutorials/sparse-data/" class="md-nav__link">
         
   
   
@@ -722,7 +814,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/cv-diagnostics/" class="md-nav__link">
+      <a href="../../tutorials/cv-diagnostics/" class="md-nav__link">
         
   
   
@@ -758,8 +850,6 @@
   
     
     
-      
-        
       
         
       
@@ -825,7 +915,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../howto/sklearn-recipes/" class="md-nav__link">
+      <a href="../../howto/sklearn-recipes/" class="md-nav__link">
         
   
   
@@ -853,7 +943,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../howto/compatibility-modes/" class="md-nav__link">
+      <a href="../../howto/compatibility-modes/" class="md-nav__link">
         
   
   
@@ -881,7 +971,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../howto/convergence/" class="md-nav__link">
+      <a href="../../howto/convergence/" class="md-nav__link">
         
   
   
@@ -909,7 +999,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../howto/runtime-tuning/" class="md-nav__link">
+      <a href="../../howto/runtime-tuning/" class="md-nav__link">
         
   
   
@@ -937,35 +1027,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../howto/numerical-validation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Numerical Validation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../howto/plotting/" class="md-nav__link">
+      <a href="../../howto/plotting/" class="md-nav__link">
         
   
   
@@ -1039,7 +1101,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../gallery/" class="md-nav__link ">
+            <a href="../../gallery/" class="md-nav__link ">
               
   
   
@@ -1083,7 +1145,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/dense/" class="md-nav__link">
+      <a href="../../gallery/dense/" class="md-nav__link">
         
   
   
@@ -1111,7 +1173,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/uncertainty/" class="md-nav__link">
+      <a href="../../gallery/uncertainty/" class="md-nav__link">
         
   
   
@@ -1139,7 +1201,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/sparse/" class="md-nav__link">
+      <a href="../../gallery/sparse/" class="md-nav__link">
         
   
   
@@ -1167,7 +1229,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/pipeline/" class="md-nav__link">
+      <a href="../../gallery/pipeline/" class="md-nav__link">
         
   
   
@@ -1195,7 +1257,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/selection/" class="md-nav__link">
+      <a href="../../gallery/selection/" class="md-nav__link">
         
   
   
@@ -1223,7 +1285,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/raw-cv/" class="md-nav__link">
+      <a href="../../gallery/raw-cv/" class="md-nav__link">
         
   
   
@@ -1251,7 +1313,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gallery/plots/" class="md-nav__link">
+      <a href="../../gallery/plots/" class="md-nav__link">
         
   
   
@@ -1350,7 +1412,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../concepts/algorithm/" class="md-nav__link">
+      <a href="../../concepts/algorithm/" class="md-nav__link">
         
   
   
@@ -1378,7 +1440,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../concepts/data-convention/" class="md-nav__link">
+      <a href="../../concepts/data-convention/" class="md-nav__link">
         
   
   
@@ -1406,7 +1468,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../concepts/convergence/" class="md-nav__link">
+      <a href="../../concepts/convergence/" class="md-nav__link">
         
   
   
@@ -1434,7 +1496,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../concepts/model-selection/" class="md-nav__link">
+      <a href="../../concepts/model-selection/" class="md-nav__link">
         
   
   
@@ -1545,7 +1607,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/vbpca/" class="md-nav__link">
+      <a href="../../api/vbpca/" class="md-nav__link">
         
   
   
@@ -1573,7 +1635,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/examples/" class="md-nav__link">
+      <a href="../../api/examples/" class="md-nav__link">
         
   
   
@@ -1601,7 +1663,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/migration-05/" class="md-nav__link">
+      <a href="../../api/migration-05/" class="md-nav__link">
         
   
   
@@ -1629,7 +1691,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/stability/" class="md-nav__link">
+      <a href="../../api/stability/" class="md-nav__link">
         
   
   
@@ -1657,7 +1719,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/options/" class="md-nav__link">
+      <a href="../../api/options/" class="md-nav__link">
         
   
   
@@ -1685,7 +1747,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/results/" class="md-nav__link">
+      <a href="../../api/results/" class="md-nav__link">
         
   
   
@@ -1713,7 +1775,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/model-selection/" class="md-nav__link">
+      <a href="../../api/model-selection/" class="md-nav__link">
         
   
   
@@ -1741,7 +1803,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/preprocessing/" class="md-nav__link">
+      <a href="../../api/preprocessing/" class="md-nav__link">
         
   
   
@@ -1769,7 +1831,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/utilities/" class="md-nav__link">
+      <a href="../../api/utilities/" class="md-nav__link">
         
   
   
@@ -1797,7 +1859,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/plotting/" class="md-nav__link">
+      <a href="../../api/plotting/" class="md-nav__link">
         
   
   
@@ -1832,7 +1894,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../limitations/" class="md-nav__link">
+      <a href="../../limitations/" class="md-nav__link">
         
   
   
@@ -1859,7 +1921,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../changelog/" class="md-nav__link">
+      <a href="../../changelog/" class="md-nav__link">
         
   
   
@@ -1898,6 +1960,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1923,7 +1989,7 @@
   <span class="md-ellipsis">
     
   
-    Release Validation
+    Development
   
 
     
@@ -1939,7 +2005,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Release Validation
+    Development
   
 
           </label>
@@ -1952,7 +2018,63 @@
   
   
     <li class="md-nav__item">
-      <a href="../releases/0.5.0/" class="md-nav__link">
+      <a href="../../howto/numerical-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/0.5.0/" class="md-nav__link">
         
   
   
@@ -1980,7 +2102,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../releases/0.4.12/" class="md-nav__link">
+      <a href="../../releases/0.4.12/" class="md-nav__link">
         
   
   
@@ -2008,7 +2130,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../releases/0.4.11/" class="md-nav__link">
+      <a href="../../releases/0.4.11/" class="md-nav__link">
         
   
   
@@ -2036,7 +2158,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../releases/0.4.7/" class="md-nav__link">
+      <a href="../../releases/0.4.7/" class="md-nav__link">
         
   
   
@@ -2064,7 +2186,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../releases/0.4.6/" class="md-nav__link">
+      <a href="../../releases/0.4.6/" class="md-nav__link">
         
   
   
@@ -2099,7 +2221,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../citation/" class="md-nav__link">
+      <a href="../../citation/" class="md-nav__link">
         
   
   
@@ -2146,87 +2268,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#phase-0-scaffold-tooling" class="md-nav__link">
+  <a href="#start-with-an-existing-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 0 — Scaffold &amp; tooling
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-1-landing-page-getting-started-2-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 1 — Landing page &amp; Getting Started (2 pages)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-2-api-reference-5-pages-auto-generated" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 2 — API Reference (5 pages, auto-generated)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-3-concept-pages-4-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 3 — Concept pages (4 pages)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-4-tutorials-5-narrative-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 4 — Tutorials (5 narrative pages)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-5-how-to-guides-3-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 5 — How-To Guides (3 pages)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-6-remaining-pages-polish" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 6 — Remaining pages &amp; polish
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#execution-order" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Execution order
+        Start with an existing workflow
       
     </span>
   </a>
@@ -2246,6 +2291,8 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+  
                   
 
 
@@ -2253,125 +2300,64 @@
   
 
 
-<h1 id="mkdocs-documentation-implementation-plan">MkDocs Documentation — Implementation Plan<a class="headerlink" href="#mkdocs-documentation-implementation-plan" title="Permanent link">&para;</a></h1>
-<h2 id="phase-0-scaffold-tooling">Phase 0 — Scaffold &amp; tooling<a class="headerlink" href="#phase-0-scaffold-tooling" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Add a <code>docs</code> optional-dependency group to <code>pyproject.toml</code> (<code>mkdocs-material</code>, <code>mkdocstrings[python]</code>, <code>pymdown-extensions</code>).</li>
-<li>Create <code>mkdocs.yml</code> with theme config, plugin config, full nav tree, and markdown extensions (admonitions, code highlighting, MathJax).</li>
-<li>Create the <code>docs/</code> directory tree with placeholder <code>index.md</code> stubs for every nav entry.</li>
-<li>Add <code>just docs</code> (build) and <code>just docs-serve</code> (live preview) recipes to the justfile.</li>
-<li>Verify <code>mkdocs serve</code> boots without errors.</li>
-</ol>
-<p><strong>Why first:</strong> everything else depends on the build pipeline working. No content risk — just plumbing.</p>
-<h2 id="phase-1-landing-page-getting-started-2-pages">Phase 1 — Landing page &amp; Getting Started (2 pages)<a class="headerlink" href="#phase-1-landing-page-getting-started-2-pages" title="Permanent link">&para;</a></h2>
-<ol>
-<li><code>docs/index.md</code> — badges, one-paragraph pitch, install one-liner, links into tutorials and API.</li>
-<li><code>docs/getting-started/installation.md</code> — consolidate all install paths from the README (PyPI wheels, source + Eigen, extras matrix, uv sync).</li>
-<li><code>docs/getting-started/quickstart.md</code> — the two README quick-start snippets (dense, sparse) with brief annotations.</li>
-</ol>
-<p><strong>Source material:</strong> README sections can be migrated almost verbatim.</p>
-<h2 id="phase-2-api-reference-5-pages-auto-generated">Phase 2 — API Reference (5 pages, auto-generated)<a class="headerlink" href="#phase-2-api-reference-5-pages-auto-generated" title="Permanent link">&para;</a></h2>
-<ol>
-<li><code>docs/api/vbpca.md</code> — <code>mkdocstrings</code> directive for <code>vbpca_py.VBPCA</code> (constructor, fit/transform/inverse_transform, all learned attributes, <code>get_options()</code>).</li>
-<li><code>docs/api/model-selection.md</code> — <code>select_n_components</code>, <code>cross_validate_components</code>, <code>SelectionConfig</code>, <code>CVConfig</code>.</li>
-<li><code>docs/api/preprocessing.md</code> — all 7 <code>MissingAware*</code> transformers + <code>AutoEncoder</code> + <code>check_data</code> + <code>DataReport</code>.</li>
-<li><code>docs/api/utilities.md</code> — <code>make_xprobe_mask</code>.</li>
-<li><code>docs/api/plotting.md</code> — <code>scree_plot</code>, <code>loadings_barplot</code>, <code>variance_explained_plot</code>.</li>
-</ol>
-<p><strong>Why before tutorials:</strong> tutorials will link into these pages, so they need to exist first (even if docstrings get polished later). Private modules (<code>_pca_full</code>, <code>_full_update</code>, etc.) are excluded per public API policy.</p>
-<p><strong>Validation gate:</strong> <code>mkdocs build --strict</code> must pass with zero mkdocstrings resolution errors.</p>
-<h2 id="phase-3-concept-pages-4-pages">Phase 3 — Concept pages (4 pages)<a class="headerlink" href="#phase-3-concept-pages-4-pages" title="Permanent link">&para;</a></h2>
-<ol>
-<li><code>docs/concepts/algorithm.md</code> — the Ilin &amp; Raiko generative model, E-step/M-step update structure, ARD hyperpriors (<code>hp_va</code>, <code>hp_vb</code>, <code>niter_broadprior</code>), the ELBO/cost, PCA rotation step. Cite the paper.</li>
-<li><code>docs/concepts/data-convention.md</code> — features×samples layout, dense+mask vs sparse implicit mask, <code>AutoEncoder</code> samples×features note, transpose requirement.</li>
-<li><code>docs/concepts/convergence.md</code> — enumerate all 7 criteria with option names, defaults, and an example composite rule (mostly migrated from README).</li>
-<li><code>docs/concepts/model-selection.md</code> — <code>select_n_components</code> sweep logic vs <code>cross_validate_components</code> K-fold, metrics (<code>prms</code>, <code>cost</code>), 1-SE rule, patience/max_trials.</li>
-</ol>
-<p><strong>Source material:</strong> README convergence section + paper Statement of Need. Original prose, not auto-generated.</p>
-<h2 id="phase-4-tutorials-5-narrative-pages">Phase 4 — Tutorials (5 narrative pages)<a class="headerlink" href="#phase-4-tutorials-5-narrative-pages" title="Permanent link">&para;</a></h2>
-<p>Each tutorial is a self-contained walkthrough with runnable code blocks and brief explanatory prose.</p>
-<ol>
-<li>
-<p><strong>Basic Dense PCA</strong> (<code>docs/tutorials/basic-dense-pca.md</code>) — generate rank-5 data, fit <code>VBPCA</code>, inspect <code>components_</code>, <code>scores_</code>, <code>explained_variance_ratio_</code>, <code>reconstruction_</code>. Introduces the features×samples convention. ~50 lines of code.</p>
-</li>
-<li>
-<p><strong>Missing Data &amp; Model Selection</strong> (<code>docs/tutorials/missing-data-model-selection.md</code>) — generate data, mask 20%, create probe set with <code>make_xprobe_mask</code>, sweep with <code>select_n_components(metric="cost")</code>, fit final model, evaluate held-out RMSE. Adapts <code>scripts/example_missing_pca.py</code>. Uses cost and/or prms (not rms) as the selection metric.</p>
-</li>
-<li>
-<p><strong>Preprocessing Mixed Tabular Data</strong> (<code>docs/tutorials/preprocessing-mixed-data.md</code>) — fabricate a dataset with categorical + continuous + missing columns. Run <code>check_data</code> for diagnostics, pipe through <code>AutoEncoder</code>, fit VBPCA, round-trip via <code>inverse_transform</code>. Highlights the samples×features → features×samples transpose.</p>
-</li>
-<li>
-<p><strong>Sparse Data Workflows</strong> (<code>docs/tutorials/sparse-data.md</code>) — build a <code>csr_matrix</code>, show how sparsity = observation mask, fit VBPCA, explain <code>compat_mode</code>. Contrast with the dense path.</p>
-</li>
-<li>
-<p><strong>Cross-Validation &amp; Diagnostics</strong> (<code>docs/tutorials/cv-diagnostics.md</code>) — <code>cross_validate_components</code> with <code>CVConfig(n_splits=5, one_se_rule=True)</code>, plot the CV trace, inspect convergence (<code>prms_</code>, <code>cost_</code>), use <code>scree_plot</code> / <code>loadings_barplot</code>.</p>
-</li>
-</ol>
-<p><strong>Dependency:</strong> tutorials link to API ref (Phase 2) and concepts (Phase 3).</p>
-<h2 id="phase-5-how-to-guides-3-pages">Phase 5 — How-To Guides (3 pages)<a class="headerlink" href="#phase-5-how-to-guides-3-pages" title="Permanent link">&para;</a></h2>
-<p>Task-oriented recipes for specific operational needs:</p>
-<ol>
-<li><code>docs/howto/convergence.md</code> — tune <code>rmsstop</code>, <code>cfstop</code>, <code>minangle</code>, <code>patience</code>, composite rules; includes a "my model won't converge" troubleshooting checklist.</li>
-<li><code>docs/howto/runtime-tuning.md</code> — <code>runtime_tuning</code> modes, <code>num_cpu</code>, env var overrides, <code>max_dense_bytes</code>, <code>compat_mode</code>.</li>
-<li><code>docs/howto/plotting.md</code> — install <code>[plot]</code> extra, call the three plotting functions, customize axes.</li>
-</ol>
-<h2 id="phase-6-remaining-pages-polish">Phase 6 — Remaining pages &amp; polish<a class="headerlink" href="#phase-6-remaining-pages-polish" title="Permanent link">&para;</a></h2>
-<ol>
-<li><code>docs/limitations.md</code> — migrate "Known limitations" from README.</li>
-<li><code>docs/changelog.md</code> — pull from <code>CHANGELOG.md</code>.</li>
-<li><code>docs/citation.md</code> — BibTeX + <code>CITATION.cff</code> content.</li>
-<li>Cross-link pass: tutorials reference API pages, concept pages reference tutorials, how-tos reference both.</li>
-<li>Final <code>mkdocs build --strict</code> gate — zero warnings.</li>
-</ol>
-<h2 id="execution-order">Execution order<a class="headerlink" href="#execution-order" title="Permanent link">&para;</a></h2>
+<h1 id="when-to-use-vbpcapy">When to use VBPCApy<a class="headerlink" href="#when-to-use-vbpcapy" title="Permanent link">&para;</a></h1>
+<p>Choose a method for the quantity you want to predict and the structure your
+model needs. VBPCApy fits one linear Gaussian factor model to an incomplete
+numeric or encoded table. Its variational factor and reconstruction variances
+are useful summaries when those assumptions are appropriate; native missing
+values do not guarantee unbiased estimates or calibrated intervals.</p>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Phases</th>
-<th>Effort</th>
-<th>Deliverable</th>
+<th>Need</th>
+<th>Nearby tools</th>
+<th>Relationship to VBPCApy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>0</td>
-<td>Small</td>
-<td>Working <code>mkdocs serve</code> with empty nav</td>
+<td>Linear dimension reduction of a complete numeric table</td>
+<td><a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">scikit-learn PCA</a></td>
+<td>SVD-based PCA is a direct baseline; compare held-out behavior if incomplete observations motivate another model.</td>
 </tr>
 <tr>
-<td>2</td>
-<td>1 + 6 (limitations/changelog/citation)</td>
-<td>Small</td>
-<td>All "migrate from README" pages done</td>
+<td>Predictive features after filling missing values</td>
+<td><a href="https://scikit-learn.org/stable/modules/impute.html">scikit-learn imputers</a>, optionally followed by PCA and a supervised estimator</td>
+<td>Fit all preprocessing inside training folds. VBPCApy offers a different unsupervised factor-model route, rather than a universal improvement over imputation.</td>
 </tr>
 <tr>
-<td>3</td>
-<td>2</td>
-<td>Medium</td>
-<td>All API ref pages rendering from docstrings</td>
+<td>Probabilistic PCA and interpolation with incomplete observations</td>
+<td><a href="https://github.com/allentran/pca-magic">pca-magic / ppca</a></td>
+<td>This implementation fits PPCA with missing data. VBPCApy instead supplies the Ilin–Raiko variational Bayesian treatment, approximate posterior variances and its documented estimator/preprocessing interfaces. This comparison does not establish equal targets or interchangeability.</td>
 </tr>
 <tr>
-<td>4</td>
-<td>3</td>
-<td>Medium</td>
-<td>All concept pages written</td>
+<td>A custom likelihood or hierarchical model with variational inference</td>
+<td><a href="https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.ADVI.html">PyMC and ADVI</a></td>
+<td>A general modelling framework lets you specify another probabilistic model. VBPCApy supplies a fixed factor-model implementation, not a general inference engine.</td>
 </tr>
 <tr>
-<td>5</td>
-<td>4</td>
-<td>Largest</td>
-<td>All 5 tutorials written and tested</td>
+<td>Multi-view, multi-omics or sample-group integration</td>
+<td><a href="https://biofam.github.io/MOFA2/">MOFA</a></td>
+<td>Specialized multi-view factor modelling addresses structure beyond a single encoded VBPCApy table.</td>
 </tr>
 <tr>
-<td>6</td>
-<td>5 + final polish</td>
-<td>Medium</td>
-<td>How-tos + cross-links + strict build</td>
+<td>Factor analysis of numerical and categorical variables</td>
+<td><a href="https://maxhalford.github.io/prince/famd/">Prince FAMD</a></td>
+<td>FAMD explicitly targets mixed-data factor analysis. VBPCApy applies its Gaussian model to encoded variables; its decoded category probabilities are approximate. The preprocessing, weighting and statistical targets are not interchangeable.</td>
 </tr>
 </tbody>
 </table>
+<p>These are scope comparisons based on the linked projects' documentation, not
+runtime benchmarks or recommendations based on comparative accuracy tests.
+Check each tool's current input, missingness and model assumptions before use.
+No additional package above is required to use VBPCApy.</p>
+<h2 id="start-with-an-existing-workflow">Start with an existing workflow<a class="headerlink" href="#start-with-an-existing-workflow" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Follow the <a href="../../#find-the-capability-you-need">capability index</a> to find an example for each interface.</li>
+<li>Use <a href="../../howto/sklearn-recipes/">row-wise validation</a> for new samples and <a href="../../concepts/model-selection/">raw-variable cell validation</a> for missing cells of the same samples.</li>
+<li>Read <a href="../../limitations/">assumptions and limitations</a> and compare relevant fit summaries with a longer fit as in the <a href="../../tutorials/posterior-uncertainty/">uncertainty tutorial</a>.</li>
+<li>The <a href="https://www.jmlr.org/papers/v11/ilin10a.html">algorithm reference</a> describes the missing-data PCA and variational Bayesian approach implemented here.</li>
+</ul>
 
 
 
@@ -2385,6 +2371,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -2421,15 +2408,122 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
-        <script src="../javascripts/mathjax.js"></script>
+        <script src="../../javascripts/mathjax.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
-  </body>
+  <script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+/* Shared by full pages and Material's instant navigation. */
+(() => {
+  const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);
+  if (window.mkdocsJupyterMathJax) return;
+
+  let loading;
+  let queue = Promise.resolve();
+  let previous = [];
+
+  const ready = async () => {
+    if (!loading) {
+      loading = (async () => {
+        let math = window.MathJax;
+        if (!math?.typesetPromise) {
+          const url = new URL(config.url, document.baseURI).href;
+          const existing = Array.from(document.scripts).find(script =>
+            script.src && (script.src === url || script.id === 'MathJax-script' ||
+              (/mathjax/i.test(script.src) &&
+               /\/(?:MathJax|latest|(?:tex|mml)(?:-mml)?-(?:chtml|svg))\.js(?:[?#]|$)/i.test(script.src))));
+          if (existing) {
+            if (!math?.startup?.promise) {
+              await new Promise((resolve, reject) => {
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+              });
+            }
+          } else {
+            // Keep site macros, delimiters and startup hooks when supplied.
+            const options = math || {};
+            window.MathJax = {
+              ...options,
+              loader: {
+                ...options.loader,
+                load: Array.from(new Set(['ui/safe', ...(options.loader?.load || [])]))
+              },
+              startup: { typeset: false, ...options.startup },
+              tex: {
+                tags: 'ams',
+                useLabelIds: true,
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true,
+                ...options.tex
+              }
+            };
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = config.url;
+              script.id = 'MathJax-script';
+              script.async = true;
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+        }
+        math = window.MathJax;
+        await math.startup.promise;
+        return math;
+      })();
+    }
+    const math = await loading;
+    // A site owner can extend the v3 queue again on each navigation.
+    await math.startup.promise;
+    return math;
+  };
+
+  const unrendered = node => {
+    if (node.matches('mjx-container')) return [];
+    if (!node.querySelector('mjx-container')) return [node];
+    // In v3, scanning generated assistive MathML again produces nested output.
+    return Array.from(node.children).flatMap(unrendered);
+  };
+
+  const refresh = () => {
+    // A separate chain also serializes v3, without changing v4's startup promise.
+    queue = queue.then(async () => {
+      const notebooks = Array.from(document.querySelectorAll('.jupyter-wrapper'));
+      if (!notebooks.length && !previous.length) return;
+      if (notebooks.length === previous.length &&
+          notebooks.every((node, index) => node === previous[index])) return;
+      const math = await ready();
+      if (previous.length) {
+        math.typesetClear(previous);
+        math.texReset();
+      }
+      previous = notebooks.filter(node => node.isConnected);
+      const pending = previous.flatMap(unrendered);
+      if (pending.length) await math.typesetPromise(pending);
+    }).catch(error => console.error('mkdocs-jupyter: MathJax rendering failed', error));
+    return queue;
+  };
+
+  window.mkdocsJupyterMathJax = { refresh };
+  const start = () => {
+    if (typeof document$ !== 'undefined') document$.subscribe(refresh);
+    else refresh();
+  };
+  // Theme bundles and user-provided MathJax scripts can follow notebook content.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else start();
+})();
+
+</script>
+</body>
 </html>

@@ -202,7 +202,7 @@
       "new-rows.npz": "1a5f57438d2a583858f3cdc2217e3aac3dd1a8f68e9c754df2639b5bee61b423",
       "primary-fit.npz": "f19226638b4aeee4b0370ba7f9a0fe97913d4bddd66bc79a7a310909a57eb4c4",
       "reference-fit.npz": "ed552f2d36b5787cbbd41441bd2f7a53d1c5520f395749e6302e50bb094f0062",
-      "uncertainty.pdf": "89b7a94466c69d401e06ee4fe111aff30e443d0fb57eba55f5af5b9c296e61ee"
+      "uncertainty.pdf": "ca91ebefa125f1871b1818f5e1c762f720757cc388dfd7718b7ab49a4e924b55"
     },
     "summary": {
       "training_shape": [

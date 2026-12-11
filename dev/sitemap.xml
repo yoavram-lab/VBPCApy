@@ -5,10 +5,6 @@
          <lastmod>2026-12-11</lastmod>
     </url>
     <url>
-         <loc>https://yoavram-lab.github.io/VBPCApy/latest/IMPLEMENTATION_PLAN/</loc>
-         <lastmod>2026-12-11</lastmod>
-    </url>
-    <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/changelog/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
@@ -78,6 +74,10 @@
     </url>
     <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/gallery/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://yoavram-lab.github.io/VBPCApy/latest/getting-started/choosing-a-tool/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
     <url>
@@ -162,6 +162,10 @@
     </url>
     <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/tutorials/sparse-data/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://yoavram-lab.github.io/VBPCApy/latest/tutorials/mixed-missing-table/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
     <url>
