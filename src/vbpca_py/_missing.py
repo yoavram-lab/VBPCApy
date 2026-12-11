@@ -15,6 +15,7 @@ import logging
 import numpy as np
 import scipy.sparse as sp
 
+from ._probe_support import _training_support_backbone
 from ._types import Float64Array, IndexArray, InputArray, InputMask, InputMatrix
 from .options import CompatMode
 
@@ -111,13 +112,44 @@ def _missing_patterns(
     return n_patterns, pattern_columns, column_pattern_index
 
 
-def _xprobe_sparse(
+def _probe_indices(  # noqa: PLR0913 - coordinates, sampling and support policy
+    rows: IndexArray,
+    cols: IndexArray,
+    shape: tuple[int, int],
+    fraction: float,
+    rng: np.random.Generator,
+    *,
+    preserve_training_support: bool,
+) -> IndexArray:
+    """Sample outside a reserved minimum edge cover when requested.
+
+    Returns:
+        Indices into the observed coordinate arrays.
+
+    Raises:
+        ValueError: No observation can be held out while retaining support.
+    """
+    count = max(1, round(len(rows) * fraction))
+    if not preserve_training_support:
+        return rng.choice(len(rows), size=count, replace=False)
+    support = _training_support_backbone(
+        rows, cols, n_rows=shape[0], n_cols=shape[1], rng=rng
+    )
+    eligible = np.flatnonzero(~support)
+    if not len(eligible):
+        msg = "no probe entries can be held out while preserving training support"
+        raise ValueError(msg)
+    return rng.choice(eligible, size=min(count, len(eligible)), replace=False)
+
+
+def _xprobe_sparse(  # noqa: PLR0913 - retain compatibility options
     x: sp.csr_matrix,
     fraction: float,
     rng: np.random.Generator,
     mask: InputMask | None = None,
     *,
     compat_mode: CompatMode = CompatMode.MODERN,
+    preserve_training_support: bool = False,
 ) -> tuple[sp.csr_matrix, sp.csr_matrix]:
     """Hold out probe entries from a sparse matrix.
 
@@ -154,12 +186,31 @@ def _xprobe_sparse(
         rows, cols = observed.nonzero()
         present = ~np.isnan(np.asarray(x_csr[rows, cols]).ravel())
         rows, cols = rows[present], cols[present]
+    if preserve_training_support and mask is not None:
+        # Mask-declared implicit zeros must remain explicit training observations.
+        original = x_csr.tocoo(copy=False)
+        x_csr = sp.coo_matrix(
+            (
+                np.concatenate((original.data, np.zeros(len(rows)))),
+                (
+                    np.concatenate((original.row, rows)),
+                    np.concatenate((original.col, cols)),
+                ),
+            ),
+            shape=x_csr.shape,
+        ).tocsr()
     n_observed = len(rows)
     if n_observed == 0:
         msg = "cannot create a probe set from data with no observed entries"
         raise ValueError(msg)
-    n_probe = min(n_observed, max(1, round(n_observed * fraction)))
-    probe_idx = rng.choice(n_observed, size=n_probe, replace=False)
+    probe_idx = _probe_indices(
+        np.asarray(rows, dtype=int),
+        np.asarray(cols, dtype=int),
+        x_csr.shape,
+        fraction,
+        rng,
+        preserve_training_support=preserve_training_support,
+    )
 
     rows, cols = rows[probe_idx], cols[probe_idx]
     sp_vals = np.array(x_csr[rows, cols]).ravel()
@@ -194,6 +245,8 @@ def _xprobe_dense(
     fraction: float,
     rng: np.random.Generator,
     mask: InputMask | None = None,
+    *,
+    preserve_training_support: bool = False,
 ) -> tuple[Float64Array, Float64Array]:
     """Hold out probe entries from a dense matrix.
 
@@ -220,8 +273,14 @@ def _xprobe_dense(
     if len(obs_rows) == 0:
         msg = "cannot create a probe set from data with no observed entries"
         raise ValueError(msg)
-    n_probe = max(1, round(len(obs_rows) * fraction))
-    probe_idx = rng.choice(len(obs_rows), size=n_probe, replace=False)
+    probe_idx = _probe_indices(
+        obs_rows,
+        obs_cols,
+        x_dense.shape,
+        fraction,
+        rng,
+        preserve_training_support=preserve_training_support,
+    )
 
     probe_rows = obs_rows[probe_idx]
     probe_cols = obs_cols[probe_idx]
@@ -232,13 +291,14 @@ def _xprobe_dense(
     return x_dense, xprobe
 
 
-def make_xprobe_mask(
+def make_xprobe_mask(  # noqa: PLR0913 - public compatibility and sampling options
     x: InputMatrix,
     fraction: float = 0.10,
     rng: np.random.Generator | None = None,
     *,
     mask: InputMask | None = None,
     compat_mode: str | CompatMode = CompatMode.MODERN,
+    preserve_training_support: bool = False,
 ) -> tuple[Float64Array | sp.csr_matrix, Float64Array | sp.csr_matrix]:
     """Hold out a fraction of observed entries as probe data.
 
@@ -264,6 +324,14 @@ def make_xprobe_mask(
             historical sparse sampling/subtraction, which can remove unselected
             zeros and sample NaNs. Dense sampling is the same in both modes.
 
+        preserve_training_support: If True, reserve a minimum edge cover of
+            the eligible observed rows and columns before sampling probes.
+            The holdout count is capped by the remaining observations; this is
+            not uniform sampling over all feasible holdout sets. Raises if none
+            remain. Defaults to False, preserving historical random draws.
+            Sparse input requires modern mode. This does not create training
+            support for originally empty axes.
+
     Returns:
         x_masked: Copy of *x* with probe entries set to NaN (dense) or
             removed (sparse).
@@ -275,7 +343,17 @@ def make_xprobe_mask(
         ValueError: If *fraction* is not in ``(0, 1)``, the mode is unknown,
             the mask is invalid, or there are no eligible observations.
         TypeError: If the mode is not a string.
-    """  # noqa: DOC502 - TypeError is raised by CompatMode.parse.
+    """
+    if not isinstance(preserve_training_support, bool):
+        msg = "preserve_training_support must be a boolean"
+        raise TypeError(msg)
+    if (
+        preserve_training_support
+        and sp.issparse(x)
+        and CompatMode.parse(compat_mode) != CompatMode.MODERN
+    ):
+        msg = "support-preserving sparse probes require compat_mode='modern'"
+        raise ValueError(msg)
     if not 0.0 < fraction < 1.0:
         msg = f"fraction must be in (0, 1), got {fraction}"
         raise ValueError(msg)
@@ -286,5 +364,18 @@ def make_xprobe_mask(
     mode = CompatMode.parse(compat_mode)
 
     if sp.issparse(x):
-        return _xprobe_sparse(sp.csr_matrix(x), fraction, rng, mask, compat_mode=mode)
-    return _xprobe_dense(np.asarray(x), fraction, rng, mask)
+        return _xprobe_sparse(
+            sp.csr_matrix(x),
+            fraction,
+            rng,
+            mask,
+            compat_mode=mode,
+            preserve_training_support=preserve_training_support,
+        )
+    return _xprobe_dense(
+        np.asarray(x),
+        fraction,
+        rng,
+        mask,
+        preserve_training_support=preserve_training_support,
+    )

@@ -701,6 +701,7 @@ class VBPCA(TypedEstimator):
         mask: InputMask | None = None,
         components: list[int] | range | None = None,
         config: SelectionConfig | None = None,
+        preserve_training_support: bool = False,
         **opts: object,
     ) -> tuple[int, dict[str, object], list[dict[str, object]], VBPCA | None]:
         """Delegate to model selection helper using this estimator's defaults.
@@ -719,6 +720,7 @@ class VBPCA(TypedEstimator):
             mask=mask,
             components=components,
             config=cfg,
+            preserve_training_support=preserve_training_support,
             **merged_opts,
         )
 
