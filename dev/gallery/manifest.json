@@ -113,8 +113,8 @@
         },
         {
           "k": 3,
-          "cost": 156.9719601432978,
-          "prms": 0.41122587681948575
+          "cost": 156.97196014329774,
+          "prms": 0.4112258768194858
         }
       ]
     }
@@ -197,12 +197,12 @@
       "uncertainty.png"
     ],
     "artifacts": {
-      "arrays.npz": "5bf0d2f1e27201b686eb9010b692a3283ca1a961249eb982120b0fe7f0a985af",
+      "arrays.npz": "f7ad7455a10a73515d3e28a8fc18b0ed1382fef587d5986ac0c557e7f118517f",
       "inputs.npz": "a73eff8f0b8310b3fab18ba96a30fa0df0b32cef733a1b1e36c67460fb55d449",
-      "new-rows.npz": "1a5f57438d2a583858f3cdc2217e3aac3dd1a8f68e9c754df2639b5bee61b423",
-      "primary-fit.npz": "f19226638b4aeee4b0370ba7f9a0fe97913d4bddd66bc79a7a310909a57eb4c4",
-      "reference-fit.npz": "ed552f2d36b5787cbbd41441bd2f7a53d1c5520f395749e6302e50bb094f0062",
-      "uncertainty.pdf": "ca91ebefa125f1871b1818f5e1c762f720757cc388dfd7718b7ab49a4e924b55"
+      "new-rows.npz": "79622da5f40e4a9bec3d77960885aab82f5857422938ef6bc9af403784ea0533",
+      "primary-fit.npz": "7f0d191eccf93633d70d99adef8207d91c5d6081baa34117015b394faab8547a",
+      "reference-fit.npz": "ca264be8f07b7ae4444d16c21ca35f99931d71b4d893d7553504f71d2112a643",
+      "uncertainty.pdf": "9dd42bceb844c7d511eb620bbdee1f46c7b64574e3203dfe48fddce06d9d95c6"
     },
     "summary": {
       "training_shape": [
@@ -211,15 +211,15 @@
       ],
       "heldout_cells": 80,
       "convergence_reason": "rms_plateau",
-      "iterations": 205,
+      "iterations": 184,
       "reference_iterations": 4000,
-      "relative_mean_change": 2.401434465674078e-15,
-      "relative_predictive_variance_change": 5.353214578333905e-16,
+      "relative_mean_change": 1.76367317865415e-15,
+      "relative_predictive_variance_change": 1.6704043222234406e-15,
       "signal_interval_covered": 80,
       "observation_interval_covered": 78,
       "nominal_interval_mass": 0.95,
       "fitted_noise_variance": 0.09474294708091265,
-      "maximum_joint_conditional_score_difference": 0.011236259135084303,
+      "maximum_joint_conditional_score_difference": 0.011236259135082083,
       "new_mean_shape": [
         3,
         2
@@ -242,6 +242,103 @@
           0.0,
           1.0
         ]
+      ]
+    }
+  },
+  {
+    "slug": "penguins",
+    "script": "gallery_penguins.py",
+    "source_sha256": "098e8193d95dd385d15069aca2cb9b240cad44c5cbf18472c5cffd734b21a27a",
+    "figures": [
+      "penguins.png"
+    ],
+    "artifacts": {
+      "comparison.npz": "9bc6f1950ae00532316cf25c1a2b21a2a019a856f8f5ae2a02f66d5e35140ad8",
+      "endpoint-changes.txt": "727f1f6492182f4cfa5e986b27c38f5f079842df49ca08af73e5711eb78ccc9f",
+      "fold-0.npz": "e7f516b30681513fad29f534934d65b8c8a5e658aded2e3c607343669514da92",
+      "fold-1.npz": "6a25aadeb759208925e46beae0b93b4ce5709dcc0c3247cf4953e04a1f4e37aa",
+      "inputs.npz": "fcab1989802df0ae212dba5ff01c2fa8fb7e9bcbe5879ff2ed64ac73cc877906",
+      "penguins.csv": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+      "penguins.pdf": "988339cc0cfa587d3a867f2235a013052885a605117d536a1e4c163f453bc0c7",
+      "primary.npz": "43c387fe2e9ccc0c9c28c177fe499acf13e0387c7f853923d9cae9101c976078",
+      "raw-cv-records.txt": "6b780112710b18b02937e91ae6f913fd60be7e686d40ce8cbf477d4e75bfc5f7",
+      "reference.npz": "3e838b9a0916b774cf88515b4afdbe102606765d6ec590fe3abe70abe6002eb8"
+    },
+    "summary": {
+      "data_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+      "rows": 344,
+      "raw_variables": 7,
+      "natural_missing_by_variable": {
+        "bill_length_mm": 2,
+        "bill_depth_mm": 2,
+        "flipper_length_mm": 2,
+        "body_mass_g": 2,
+        "species": 0,
+        "island": 0,
+        "sex": 11
+      },
+      "assessment_cells": 80,
+      "selected_capacity": 3,
+      "primary_iterations": 129,
+      "primary_stop": "rms_plateau",
+      "reference_iterations": 4000,
+      "relative_endpoint_changes": [
+        7.850136210175791e-15,
+        1.8642885646182225e-15
+      ],
+      "complete_case_training_rows": 262,
+      "complete_case_assessment_score": null,
+      "complete_case_score_reason": "PCA cannot project missing-valued assessment rows without another missing-data rule; no score is fabricated.",
+      "data_report_warnings": [
+        "2 of 344 rows have more than 50% of their values missing; they carry little information and may destabilize the fit"
+      ],
+      "cv_records": [
+        {
+          "k": 0,
+          "mean_prms": 0.8871411842039754,
+          "se_prms": 0.02294073474468722
+        },
+        {
+          "k": 1,
+          "mean_prms": 0.7214816110813098,
+          "se_prms": 0.007792855602775705
+        },
+        {
+          "k": 2,
+          "mean_prms": 0.6565897732073848,
+          "se_prms": 0.00517260553497545
+        },
+        {
+          "k": 3,
+          "mean_prms": 0.5872885610682571,
+          "se_prms": 0.0054392262187605836
+        }
+      ],
+      "numeric_assessment": [
+        {
+          "variable": "bill_length_mm",
+          "n": 21,
+          "vb_rmse": 3.327374985051631,
+          "imputation_pca_rmse": 3.7307112364591775
+        },
+        {
+          "variable": "bill_depth_mm",
+          "n": 22,
+          "vb_rmse": 1.0478334232603408,
+          "imputation_pca_rmse": 1.0312137494596638
+        },
+        {
+          "variable": "flipper_length_mm",
+          "n": 19,
+          "vb_rmse": 6.298983538940905,
+          "imputation_pca_rmse": 6.455229216121201
+        },
+        {
+          "variable": "body_mass_g",
+          "n": 18,
+          "vb_rmse": 306.7316066793639,
+          "imputation_pca_rmse": 380.1250775246799
+        }
       ]
     }
   }

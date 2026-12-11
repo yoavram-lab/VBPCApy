@@ -1,0 +1,75 @@
+{
+  "warnings": [
+    "2 of 344 rows have more than 50% of their values missing; they carry little information and may destabilize the fit"
+  ],
+  "summary": {
+    "x0": {
+      "n_obs": 321.0,
+      "missing_fraction": 0.06686046511627908,
+      "variance": 1.0000000000000004,
+      "skewness": 0.05805237354270676,
+      "outlier_fraction": 0.0
+    },
+    "x1": {
+      "n_obs": 320.0,
+      "missing_fraction": 0.06976744186046513,
+      "variance": 1.0000000000000002,
+      "skewness": -0.11678056909042259,
+      "outlier_fraction": 0.0
+    },
+    "x2": {
+      "n_obs": 323.0,
+      "missing_fraction": 0.061046511627906974,
+      "variance": 1.0,
+      "skewness": 0.3197954340401133,
+      "outlier_fraction": 0.0
+    },
+    "x3": {
+      "n_obs": 324.0,
+      "missing_fraction": 0.05813953488372092,
+      "variance": 0.9999999999999998,
+      "skewness": 0.45793324450965095,
+      "outlier_fraction": 0.0
+    },
+    "x4_Chinstrap": {
+      "n_obs": 344.0,
+      "missing_fraction": 0.0,
+      "variance": 0.40757470465601014,
+      "skewness": 1.5182886224318382
+    },
+    "x4_Gentoo": {
+      "n_obs": 344.0,
+      "missing_fraction": 0.0,
+      "variance": 0.5924252953439875,
+      "skewness": 0.5812313756357795
+    },
+    "x5_Dream": {
+      "n_obs": 344.0,
+      "missing_fraction": 0.0,
+      "variance": 0.6424265259984913,
+      "skewness": 0.5812313756357793
+    },
+    "x5_Torgersen": {
+      "n_obs": 344.0,
+      "missing_fraction": 0.0,
+      "variance": 0.3575734740015064,
+      "skewness": 1.9476824194835862
+    },
+    "x6_male": {
+      "n_obs": 333.0,
+      "missing_fraction": 0.03197674418604646,
+      "variance": 1.0,
+      "skewness": -0.018018749253911052
+    }
+  },
+  "suggested_pretransforms": {},
+  "passed": false,
+  "suggested_feature_groups": null,
+  "missingness": {
+    "fraction_missing": 0.03197674418604646,
+    "complete_rows": 262,
+    "n_patterns": 13,
+    "max_row_missing_fraction": 0.5555555555555556,
+    "rows_above_threshold": 2
+  }
+}
