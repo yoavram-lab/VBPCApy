@@ -177,6 +177,21 @@ jobs:
           fi
           git worktree add --detach docs-src "$target"
 
+      # This rendering-only exclusion also applies when backfilling older tags.
+      # The release commit, package source and metadata remain unchanged.
+      - name: Exclude the internal planning page from documentation artifacts
+        working-directory: docs-src
+        run: |
+          python - <<'PYTHON'
+          import hashlib
+          from pathlib import Path
+
+          page = Path("docs/IMPLEMENTATION_PLAN.md")
+          if page.is_file():
+              print("Excluding", page, "SHA256", hashlib.sha256(page.read_bytes()).hexdigest())
+              page.unlink()
+          PYTHON
+
       - name: Require the version label to match the documented release
         working-directory: docs-src
         env:
@@ -405,8 +420,18 @@ jobs:
             fi
           done
           test -f pages/versions.json
+          python scripts/filter_internal_pages.py pages --receipt "$RUNNER_TEMP/docs-filter-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-artifact-filter-receipt
+          path: ${{ runner.temp }}/docs-filter-receipt.json
+          if-no-files-found: error
+      # A failed-job rerun uploads again; give each attempt its own artifact.
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: pages
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
