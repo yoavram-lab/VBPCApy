@@ -21,6 +21,10 @@
          <lastmod>2026-12-11</lastmod>
     </url>
     <url>
+         <loc>https://yoavram-lab.github.io/VBPCApy/latest/api/examples/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/api/migration-05/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
@@ -102,6 +106,10 @@
     </url>
     <url>
          <loc>https://yoavram-lab.github.io/VBPCApy/latest/howto/runtime-tuning/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://yoavram-lab.github.io/VBPCApy/latest/howto/sklearn-recipes/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
     <url>

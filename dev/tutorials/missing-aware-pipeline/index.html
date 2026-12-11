@@ -677,6 +677,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#example-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#executed-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -834,6 +845,8 @@
       
         
       
+        
+      
     
     
     
@@ -880,6 +893,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../howto/sklearn-recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    scikit-learn recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1494,6 +1535,8 @@
       
         
       
+        
+      
     
     
     
@@ -1556,6 +1599,34 @@
     
   
     VBPCA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Executed API examples
   
 
     
@@ -2154,6 +2225,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#example-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#executed-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2205,8 +2287,11 @@ mask as <code>observation_mask=mask</code> for Pipeline/GridSearchCV fitting, or
 slices data and mask by sample, then learns categories and scaling on training
 rows alone. The search compares capacities zero and one and refits the selected
 Pipeline on all training rows.</p>
-<p>The default unsupervised scorer averages observed-entry Gaussian marginal
-log densities across validation rows; larger values are preferred. It uses
+<p>The default unsupervised scorer evaluates the Gaussian marginal log density
+of each validation row's observed subvector, then averages over rows; larger
+values are preferred. This is in the encoder's transformed feature coordinates,
+not an average over observed cells or an original-unit density with a
+preprocessing Jacobian. It uses
 fitted loading means and noise, integrating the latent scores. It does not
 integrate posterior loading uncertainty. This rowwise target differs from
 the cellwise PRMS/Brier targets in the <a href="../../concepts/model-selection/">component-selection guide</a>.</p>
@@ -2238,6 +2323,17 @@ masking step stays in pandas mode and subsequent numeric outputs use Polars.
 Use <code>get_feature_names_out()</code> to inspect encoded features and latent output
 names. Inverse reconstruction returns an array in original variable order,
 regardless of the configured transform output container.</p>
+<h2 id="example-output">Example output<a class="headerlink" href="#example-output" title="Permanent link">&para;</a></h2>
+<p>The executed example trains on 36 rows and two original variables, then
+projects four separate new rows. Its fitted schema contains a categorical
+region and continuous size; inverse reconstruction returns four rows by two
+original variables. The figure below is generated during the documentation
+build from the actual fold fits, showing that each fold learns its own size
+offset. The <a href="../../gallery/pipeline/">gallery result</a> includes the selected
+capacity, encoded names and reconstructed sizes from that same execution.</p>
+<p><img alt="Training-fold offsets in original size units" src="../../gallery/pipeline/pipeline.png" /></p>
+<p>For short copyable compositions, see the
+<a href="../../howto/sklearn-recipes/">scikit-learn recipes</a>.</p>
 <h2 id="executed-source">Executed source<a class="headerlink" href="#executed-source" title="Permanent link">&para;</a></h2>
 <p>The source below is the same standalone script exercised on the minimum and
 current supported sklearn versions, including both optional table modes.</p>
