@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-# ruff: noqa: D102, D107, DOC201, DOC501, TRY003, EM101, EM102, TC003
+# ruff: noqa: D107, DOC201, DOC501, TRY003, EM101, EM102, TC003
 import warnings as _warnings_mod
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
@@ -235,6 +235,15 @@ class MissingAwareOneHotEncoder(PreprocessorState):
     ``encoding_schema_`` also records category order, reference drop, fitted
     means and weights for categorical decoding and scoring. Centering
     is fitted once; transforming new data retains those means.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwareOneHotEncoder
+        >>> values = np.array([[0.0], [1.0], [np.nan], [0.0]])
+        >>> transformed = MissingAwareOneHotEncoder().fit_transform(values)
+        >>> transformed.shape[0]
+        4
     """
 
     _numeric_input = False
@@ -275,6 +284,18 @@ class MissingAwareOneHotEncoder(PreprocessorState):
         *,
         mask: Mask | None = None,
     ) -> MissingAwareOneHotEncoder:
+        """Learn preprocessing state from observed training entries.
+
+        Args:
+            x: Samples-by-features training table. NaNs are missing; sparse
+                support follows this transformer's documented storage convention.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional dense observation mask; True denotes observed data.
+                Sparse paths reject an extra mask.
+
+        Returns:
+            This fitted transformer. Inference reuses its training state.
+        """
         with self._fitting():
             x = cast("InputArray", self._validate_input(x, mask, reset=True))
             if self.binary not in {"single", "both"}:
@@ -473,6 +494,16 @@ class MissingAwareOneHotEncoder(PreprocessorState):
         return out, names, means
 
     def transform(self, x: object, mask: Mask | None = None) -> InputArray:
+        """Apply the fitted preprocessing state without estimating it again.
+
+        Args:
+            x: New rows with the fitted input feature count and order.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed rows; missing observations remain missing in the
+            transformer's dense or sparse output representation.
+        """
         self._check_fitted()
         x = cast("InputArray", self._validate_input(x, mask, reset=False))
         if self.n_features_in_ is None:
@@ -494,9 +525,29 @@ class MissingAwareOneHotEncoder(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> InputArray | sp.csr_matrix:
+        """Fit on the training table and return its transformed representation.
+
+        Args:
+            x: Samples-by-features training table.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed training data, with missing observations preserved.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask)
 
     def inverse_transform(self, z: object, mask: Mask | None = None) -> InputArray:
+        """Map transformed rows back using the fitted preprocessing state.
+
+        Args:
+            z: Rows with the fitted transformed feature count and order.
+            mask: Optional observation mask matching the encoded representation.
+
+        Returns:
+            Decoded rows in the original feature layout. Lossy encodings need
+            not reproduce the original input exactly.
+        """
         self._check_fitted()
         z = cast(
             "InputArray",
@@ -621,6 +672,15 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
     output-column category list; ``feature_groups_`` maps each output column
     to its input variable. Missing/ignored unknown values have no stored
     indicator. Centering adjusts stored indicators without densifying.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwareSparseOneHotEncoder
+        >>> values = np.array([[0.0], [1.0], [np.nan], [0.0]])
+        >>> transformed = MissingAwareSparseOneHotEncoder().fit_transform(values)
+        >>> transformed.shape[0]
+        4
     """
 
     _accept_sparse = True
@@ -677,6 +737,18 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         *,
         mask: Mask | None = None,
     ) -> MissingAwareSparseOneHotEncoder:
+        """Learn preprocessing state from observed training entries.
+
+        Args:
+            x: Samples-by-features training table. NaNs are missing; sparse
+                support follows this transformer's documented storage convention.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Must be None; this encoder infers observations from dense
+                NaNs or sparse stored entries.
+
+        Returns:
+            This fitted transformer. Inference reuses its training state.
+        """
         with self._fitting():
             x = self._validate_input(x, mask, reset=True)
             if mask is not None:
@@ -708,6 +780,16 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             return self
 
     def transform(self, x: object, mask: Mask | None = None) -> sp.csr_matrix:
+        """Apply the fitted preprocessing state without estimating it again.
+
+        Args:
+            x: New rows with the fitted input feature count and order.
+            mask: Must be None, as in ``fit``.
+
+        Returns:
+            Transformed rows; missing observations remain missing in the
+            transformer's dense or sparse output representation.
+        """
         self._check_fitted()
         x = self._validate_input(x, mask, reset=False)
         if mask is not None:
@@ -719,9 +801,29 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> sp.csr_matrix:
+        """Fit on the training table and return its transformed representation.
+
+        Args:
+            x: Samples-by-features training table.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Must be None, as in ``fit``.
+
+        Returns:
+            Transformed training data, with missing observations preserved.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask=mask)
 
     def inverse_transform(self, z: object, mask: Mask | None = None) -> sp.csr_matrix:
+        """Map transformed rows back using the fitted preprocessing state.
+
+        Args:
+            z: Rows with the fitted transformed feature count and order.
+            mask: Must be None; sparse indicator storage determines observations.
+
+        Returns:
+            Decoded rows in the original feature layout. Lossy encodings need
+            not reproduce the original input exactly.
+        """
         self._check_fitted()
         z = self._validate_inverse(z, mask, width=len(self.categories_))
         if mask is not None:
@@ -870,6 +972,18 @@ class MissingAwareStandardScaler(_BaseScaler):
         *,
         mask: Mask | None = None,
     ) -> MissingAwareStandardScaler:
+        """Learn preprocessing state from observed training entries.
+
+        Args:
+            x: Samples-by-features training table. NaNs are missing; sparse
+                support follows this transformer's documented storage convention.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional dense observation mask; True denotes observed data.
+                Sparse paths reject an extra mask.
+
+        Returns:
+            This fitted transformer. Inference reuses its training state.
+        """
         with self._fitting():
             x = self._validate_input(x, mask, reset=True)
             if _is_sparse(x):
@@ -903,6 +1017,16 @@ class MissingAwareStandardScaler(_BaseScaler):
     def transform(
         self, x: object, mask: Mask | None = None
     ) -> Float64Array | sp.csr_matrix:
+        """Apply the fitted preprocessing state without estimating it again.
+
+        Args:
+            x: New rows with the fitted input feature count and order.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed rows; missing observations remain missing in the
+            transformer's dense or sparse output representation.
+        """
         self._check_fitted()
         x = self._validate_input(x, mask, reset=False)
         if self.mean_ is None or self.scale_ is None:
@@ -925,6 +1049,16 @@ class MissingAwareStandardScaler(_BaseScaler):
     def inverse_transform(
         self, z: object, mask: Mask | None = None
     ) -> Float64Array | sp.csr_matrix:
+        """Map transformed rows back using the fitted preprocessing state.
+
+        Args:
+            z: Rows with the fitted transformed feature count and order.
+            mask: Optional observation mask matching the encoded representation.
+
+        Returns:
+            Decoded rows in the original feature layout. Lossy encodings need
+            not reproduce the original input exactly.
+        """
         self._check_fitted()
         z = self._validate_inverse(z, mask, width=cast("int", self.n_features_in_))
         if self.mean_ is None or self.scale_ is None:
@@ -949,6 +1083,15 @@ class MissingAwareMinMaxScaler(_BaseScaler):
     Use every finite, nonzero observed range without an absolute near-zero
     cutoff. Zero or nonfinite ranges use a unit denominator. Wholly missing
     columns retain NaN extrema.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwareMinMaxScaler
+        >>> values = np.array([[1.0], [2.0], [np.nan], [4.0]])
+        >>> transformed = MissingAwareMinMaxScaler().fit_transform(values)
+        >>> transformed.shape, bool(np.isnan(transformed[2, 0]))
+        ((4, 1), True)
     """
 
     _accept_sparse = True
@@ -967,6 +1110,18 @@ class MissingAwareMinMaxScaler(_BaseScaler):
         *,
         mask: Mask | None = None,
     ) -> MissingAwareMinMaxScaler:
+        """Learn preprocessing state from observed training entries.
+
+        Args:
+            x: Samples-by-features training table. NaNs are missing; sparse
+                support follows this transformer's documented storage convention.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional dense observation mask; True denotes observed data.
+                Sparse paths reject an extra mask.
+
+        Returns:
+            This fitted transformer. Inference reuses its training state.
+        """
         with self._fitting():
             x = self._validate_input(x, mask, reset=True)
             if _is_sparse(x):
@@ -1001,6 +1156,16 @@ class MissingAwareMinMaxScaler(_BaseScaler):
     def transform(
         self, x: object, mask: Mask | None = None
     ) -> Float64Array | sp.csr_matrix:
+        """Apply the fitted preprocessing state without estimating it again.
+
+        Args:
+            x: New rows with the fitted input feature count and order.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed rows; missing observations remain missing in the
+            transformer's dense or sparse output representation.
+        """
         self._check_fitted()
         x = self._validate_input(x, mask, reset=False)
         if self.data_min_ is None or self.data_range_ is None:
@@ -1023,6 +1188,16 @@ class MissingAwareMinMaxScaler(_BaseScaler):
     def inverse_transform(
         self, z: object, mask: Mask | None = None
     ) -> Float64Array | sp.csr_matrix:
+        """Map transformed rows back using the fitted preprocessing state.
+
+        Args:
+            z: Rows with the fitted transformed feature count and order.
+            mask: Optional observation mask matching the encoded representation.
+
+        Returns:
+            Decoded rows in the original feature layout. Lossy encodings need
+            not reproduce the original input exactly.
+        """
         self._check_fitted()
         z = self._validate_inverse(z, mask, width=cast("int", self.n_features_in_))
         if self.data_min_ is None or self.data_range_ is None:
@@ -1061,6 +1236,15 @@ class MissingAwareOrdinalEncoder(PreprocessorState):
     After fitting, ``levels_`` holds each column's level order,
     ``feature_groups_`` maps each output column to its input column and
     ``feature_kinds_`` is ``"ordinal"`` for every column.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwareOrdinalEncoder
+        >>> values = np.array([[0.0], [1.0], [np.nan], [0.0]])
+        >>> transformed = MissingAwareOrdinalEncoder().fit_transform(values)
+        >>> transformed.shape[0]
+        4
     """
 
     _numeric_input = False
@@ -1106,6 +1290,18 @@ class MissingAwareOrdinalEncoder(PreprocessorState):
         *,
         mask: Mask | None = None,
     ) -> MissingAwareOrdinalEncoder:
+        """Learn preprocessing state from observed training entries.
+
+        Args:
+            x: Samples-by-features training table. NaNs are missing; sparse
+                support follows this transformer's documented storage convention.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional dense observation mask; True denotes observed data.
+                Sparse paths reject an extra mask.
+
+        Returns:
+            This fitted transformer. Inference reuses its training state.
+        """
         with self._fitting():
             x = cast("InputArray", self._validate_input(x, mask, reset=True))
             if self.scaler not in {"standard", "minmax"}:
@@ -1149,6 +1345,16 @@ class MissingAwareOrdinalEncoder(PreprocessorState):
             return self
 
     def transform(self, x: object, mask: Mask | None = None) -> Float64Array:
+        """Apply the fitted preprocessing state without estimating it again.
+
+        Args:
+            x: New rows with the fitted input feature count and order.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed rows; missing observations remain missing in the
+            transformer's dense or sparse output representation.
+        """
         self._check_fitted()
         x = cast("InputArray", self._validate_input(x, mask, reset=False))
         if self._scaler is None:
@@ -1160,9 +1366,29 @@ class MissingAwareOrdinalEncoder(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> Float64Array:
+        """Fit on the training table and return its transformed representation.
+
+        Args:
+            x: Samples-by-features training table.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed training data, with missing observations preserved.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask)
 
     def inverse_transform(self, z: object, mask: Mask | None = None) -> ObjectArray:
+        """Map transformed rows back using the fitted preprocessing state.
+
+        Args:
+            z: Rows with the fitted transformed feature count and order.
+            mask: Optional observation mask matching the encoded representation.
+
+        Returns:
+            Decoded rows in the original feature layout. Lossy encodings need
+            not reproduce the original input exactly.
+        """
         self._check_fitted()
         z = cast(
             "InputArray",
@@ -1341,6 +1567,18 @@ class AutoEncoder(PreprocessorState):
         *,
         mask: Mask | None = None,
     ) -> AutoEncoder:
+        """Learn preprocessing state from observed training entries.
+
+        Args:
+            x: Samples-by-features training table. NaNs are missing; sparse
+                support follows this transformer's documented storage convention.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional dense observation mask; True denotes observed data.
+                Sparse paths reject an extra mask.
+
+        Returns:
+            This fitted transformer. Inference reuses its training state.
+        """
         with self._fitting():
             x = self._validate_input(x, mask, reset=True)
             is_sparse = _is_sparse(x)
@@ -1535,6 +1773,16 @@ class AutoEncoder(PreprocessorState):
     def transform(
         self, x: object, mask: Mask | None = None
     ) -> InputArray | sp.spmatrix:
+        """Apply the fitted preprocessing state without estimating it again.
+
+        Args:
+            x: New rows with the fitted input feature count and order.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed rows; missing observations remain missing in the
+            transformer's dense or sparse output representation.
+        """
         self._check_fitted()
         x = self._validate_input(x, mask, reset=False)
         if self.n_features_in_ is None:
@@ -1570,11 +1818,31 @@ class AutoEncoder(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> InputArray | sp.spmatrix:
+        """Fit on the training table and return its transformed representation.
+
+        Args:
+            x: Samples-by-features training table.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional observation mask, as in ``fit``.
+
+        Returns:
+            Transformed training data, with missing observations preserved.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask)
 
     def inverse_transform(
         self, z: object, mask: Mask | None = None
     ) -> InputArray | sp.csr_matrix:
+        """Map transformed rows back using the fitted preprocessing state.
+
+        Args:
+            z: Rows with the fitted transformed feature count and order.
+            mask: Optional observation mask matching the encoded representation.
+
+        Returns:
+            Decoded rows in the original feature layout. Lossy encodings need
+            not reproduce the original input exactly.
+        """
         self._check_fitted()
         z = self._validate_inverse(
             z,
@@ -1641,6 +1909,15 @@ class MissingAwareLogTransformer(PreprocessorState):
     Args:
         offset: Additive constant before taking the log.  The default
             ``1.0`` gives the standard ``log1p`` transform.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwareLogTransformer
+        >>> values = np.array([[1.0], [2.0], [np.nan], [4.0]])
+        >>> transformed = MissingAwareLogTransformer().fit_transform(values)
+        >>> transformed.shape, bool(np.isnan(transformed[2, 0]))
+        ((4, 1), True)
     """
 
     n_features_in_: int | None
@@ -1679,6 +1956,16 @@ class MissingAwareLogTransformer(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> Float64Array:
+        """Fit on observed training values, then transform the training rows.
+
+        Args:
+            x: Samples-by-features numeric table, with NaNs for missing entries.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional Boolean observation mask; True marks observed values.
+
+        Returns:
+            Transformed training rows, retaining NaN missing entries.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask)
 
     def inverse_transform(self, z: object, mask: Mask | None = None) -> Float64Array:
@@ -1711,6 +1998,15 @@ class MissingAwareWinsorizer(PreprocessorState):
         This transform is lossy — ``inverse_transform`` is a no-op
         (returns data unchanged) because the original tail values
         cannot be recovered.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwareWinsorizer
+        >>> values = np.array([[1.0], [2.0], [np.nan], [4.0]])
+        >>> transformed = MissingAwareWinsorizer().fit_transform(values)
+        >>> transformed.shape, bool(np.isnan(transformed[2, 0]))
+        ((4, 1), True)
     """
 
     n_features_in_: int | None
@@ -1772,6 +2068,16 @@ class MissingAwareWinsorizer(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> Float64Array:
+        """Fit on observed training values, then transform the training rows.
+
+        Args:
+            x: Samples-by-features numeric table, with NaNs for missing entries.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional Boolean observation mask; True marks observed values.
+
+        Returns:
+            Transformed training rows, retaining NaN missing entries.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask)
 
     def inverse_transform(
@@ -1801,6 +2107,15 @@ class MissingAwarePowerTransformer(PreprocessorState):
     Args:
         standardize: If ``True`` (default), z-score the transformed
             output so each feature has zero mean and unit variance.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import MissingAwarePowerTransformer
+        >>> values = np.array([[1.0], [2.0], [np.nan], [4.0]])
+        >>> transformed = MissingAwarePowerTransformer().fit_transform(values)
+        >>> transformed.shape, bool(np.isnan(transformed[2, 0]))
+        ((4, 1), True)
     """
 
     n_features_in_: int | None
@@ -1933,6 +2248,16 @@ class MissingAwarePowerTransformer(PreprocessorState):
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
     ) -> Float64Array:
+        """Fit on observed training values, then transform the training rows.
+
+        Args:
+            x: Samples-by-features numeric table, with NaNs for missing entries.
+            y: Ignored target, accepted for sklearn compatibility.
+            mask: Optional Boolean observation mask; True marks observed values.
+
+        Returns:
+            Transformed training rows, retaining NaN missing entries.
+        """
         return self.fit(x, y, mask=mask).transform(x, mask)
 
     def inverse_transform(self, z: object, mask: Mask | None = None) -> Float64Array:
@@ -1976,6 +2301,13 @@ class DataReport:
             the number of distinct missingness patterns, rows above the
             missing-fraction threshold and, with ``mcar_test=True``, the
             pairs tested and flagged by the MCAR screen.
+
+
+    Examples:
+        >>> from vbpca_py import DataReport
+        >>> report = DataReport()
+        >>> report.passed, report.warnings
+        (True, [])
     """
 
     warnings: list[str] = field(default_factory=list)
@@ -2139,6 +2471,14 @@ def check_data(  # noqa: PLR0913
     Returns:
         A :class:`DataReport` with warnings, per-feature summary, and
         suggested pre-transforms.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import check_data
+        >>> report = check_data(np.array([[1.0, 2.0], [2.0, 4.0], [4.0, 3.0]]))
+        >>> isinstance(report.warnings, list)
+        True
     """
     x_arr: Float64Array = np.asarray(x, dtype=float)
     n_samples, n_features = x_arr.shape

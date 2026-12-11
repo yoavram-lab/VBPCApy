@@ -58,8 +58,50 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
     conditional new-row means under the fixed fitted state; these need not equal
     the joint means. Use ``vbpca_py.legacy.VBPCA`` for the pre-0.5 layout/API.
 
+    Attributes:
+        components_: Loading means, shape (n_components, n_features).
+        scores_: Joint training score means, shape (n_samples, n_components).
+            Conditional projections from ``transform`` can differ.
+        mean_: Fitted feature offsets, shape (n_features,).
+        noise_variance_: Scalar fitted observation-noise variance.
+        rms_: Returned-state training root mean squared error in observed input units.
+        prms_: Probe root mean squared error, or NaN without a usable probe.
+        cost_: Returned-state variational cost when evaluated, otherwise NaN.
+        learning_curve_: Metric histories and stopping metadata. Histories include
+            initialization at index zero; optional keys can be absent.
+        n_iter_: Number of recorded updates after initialization.
+        convergence_reason_: Stopping reason reported by the solver.
+        converged_: Whether the reason differs from ``maxiters``, ``earlystop``
+            and ``slowing_down``. This is not a posterior-accuracy certificate.
+        best_probe_iteration_: Best recorded probe iteration, or None.
+        best_probe_rms_: Best recorded probe error, or None.
+        returned_iteration_: Iteration of the returned fitted state, or None.
+        runtime_report_: Runtime diagnostics when requested, otherwise None.
+        reconstruction_: Training reconstruction, shape (n_samples, n_features),
+            or None when reconstruction diagnostics are disabled.
+        variance_: Reconstruction variance with the same axes, or None.
+        predictive_variance_: Observation-predictive variance with the same axes,
+            or None; includes the observation-noise contribution.
+        explained_variance_: Per-component variance diagnostic, or None.
+        explained_variance_ratio_: Per-component variance fractions, or None.
+        prior_variances_: Loading-prior variances, shape (n_components,). Their
+            basis follows ``variance_update_order``; legacy pre-rotation updates
+            need not align with each returned rotated component.
+        bias_prior_variance_: Fitted bias-prior variance from the solver.
+        component_relevance_: Normalized products of loading and score norms;
+            use ``effective_rank`` with an explicit threshold for a rank count.
+        prior_trace_: Recorded prior-variance history, or None when absent.
+        n_features_in_: Number of validated input features.
+        feature_names_in_: Input column names when all supplied names are strings.
+
+    References:
+        Ilin, A. and Raiko, T. (2010). Practical Approaches to Principal
+        Component Analysis in the Presence of Missing Values. Journal of
+        Machine Learning Research, 11, 1957-2000.
+        https://jmlr.org/papers/v11/ilin10a.html
+
     Examples:
-        These bounded fits demonstrate contracts, not posterior convergence.
+        These short fits illustrate usage; assess convergence separately.
         Input rows are samples; output arrays use float64 by default.
 
         >>> import numpy as np
@@ -558,7 +600,17 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
         )
 
     def transform(self, X: object, *, mask: object | None = None) -> Float64Array:
-        """Return conditional latent means for new rows without refitting."""
+        """Return conditional latent means for new rows without refitting.
+
+        Args:
+            X: New samples-by-features table with the fitted feature order.
+            mask: Optional aligned Boolean observation mask. NaNs are missing;
+                sparse stored zeros remain observations.
+
+        Returns:
+            Float64 means of shape (n_samples, n_components). These condition on
+            fixed fitted parameters and can differ from joint training scores.
+        """
         data = self._projection_input(X, mask)
         means, _ = project_rows(
             data,
@@ -574,7 +626,18 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
     def transform_posterior(
         self, X: object, *, mask: object | None = None
     ) -> ProjectionPosterior:
-        """Return fresh conditional means and full latent covariance matrices."""
+        """Return fresh conditional means and full latent covariance matrices.
+
+        Args:
+            X: New samples-by-features table with the fitted feature order.
+            mask: Optional aligned Boolean observation mask, as in ``transform``.
+
+        Returns:
+            ProjectionPosterior with float64 means of shape (n_samples,
+            n_components) and covariances of shape (n_samples, n_components,
+            n_components). Its writable arrays are independent of fitted state.
+            Wholly missing rows retain the unit-normal latent prior.
+        """
         data = self._projection_input(X, mask)
         means, covariance = project_rows(
             data,

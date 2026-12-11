@@ -96,6 +96,13 @@ class LearningCurve(TypedDict, total=False):
     scalars, strings or mappings, rather than numeric histories. ``prior_trace``
     contains one vector per recorded update when prior tracing is requested.
     Fields beginning with an underscore support the live training loop.
+
+
+    Examples:
+        >>> from vbpca_py.results import LearningCurve
+        >>> history: LearningCurve = {"rms": [1.0, 0.5], "returned_iteration": 1}
+        >>> history["rms"][history["returned_iteration"]]
+        0.5
     """
 
     rms: list[float]
@@ -132,7 +139,20 @@ class LearningCurve(TypedDict, total=False):
 
 
 class CovarianceResult(TypedDict):
-    """Posterior covariance blocks and optional sample-to-pattern index."""
+    """Posterior covariance blocks and optional sample-to-pattern index.
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py.results import CovarianceResult
+        >>> covariances: CovarianceResult = {
+        ...     "A": [np.eye(1)],
+        ...     "S": [np.eye(1)],
+        ...     "Isv": None,
+        ...     "Mu": np.ones((1, 1)),
+        ... }
+        >>> covariances["A"][0].shape
+        (1, 1)
+    """
 
     A: PosteriorCovariances
     S: PosteriorCovariances
@@ -141,7 +161,15 @@ class CovarianceResult(TypedDict):
 
 
 class HyperparameterResult(TypedDict):
-    """Prior variances for loadings (``Va``) and the mean (``Vmu``)."""
+    """Prior variances for loadings (``Va``) and the mean (``Vmu``).
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py.results import HyperparameterResult
+        >>> priors: HyperparameterResult = {"Va": np.ones(1), "Vmu": 1.0}
+        >>> priors["Va"].shape
+        (1,)
+    """
 
     Va: Float64Array
     Vmu: float
@@ -165,6 +193,16 @@ class PCAResult(TypedDict):
     ``RMS``, ``PRMS`` and ``Cost`` describe the returned model, which may be an
     earlier probe-selected state. Missing metrics are NaN. Probe iteration and
     RMS fields are ``None`` when no finite probe optimum was recorded.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py.legacy import pca_full
+        >>> result = pca_full(
+        ...     np.ones((2, 4)), n_components=0, maxiters=1, niter_broadprior=0
+        ... )
+        >>> result["A"].shape, result["S"].shape
+        ((2, 0), (0, 4))
     """
 
     A: Float64Array

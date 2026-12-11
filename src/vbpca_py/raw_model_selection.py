@@ -45,6 +45,26 @@ class PreprocessedFold:
         training: Samples-by-encoded-features training matrix.
         held_out: Samples-by-encoded-features probe matrix.
         raw: Raw samples-by-variables values, with unobserved cells masked.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import (
+        ...     AutoEncoder,
+        ...     CVConfig,
+        ...     prepare_raw_cv_folds,
+        ...     cross_validate_raw_components,
+        ... )
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> def factory():
+        ...     return AutoEncoder(
+        ...         column_types=["continuous"] * 3, handle_unknown="raise"
+        ...     )
+        >>> folds = prepare_raw_cv_folds(
+        ...     values, encoder_factory=factory, config=CVConfig(n_splits=2)
+        ... )
+        >>> len(folds), folds[0].training.shape
+        (2, (8, 3))
     """
 
     encoder: AutoEncoder
@@ -193,6 +213,26 @@ def prepare_raw_cv_folds(
     Raises:
         ValueError: If inputs/configuration are invalid, an encoder is reused,
             a held-out level is unknown, or training support is insufficient.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import (
+        ...     AutoEncoder,
+        ...     CVConfig,
+        ...     prepare_raw_cv_folds,
+        ...     cross_validate_raw_components,
+        ... )
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> def factory():
+        ...     return AutoEncoder(
+        ...         column_types=["continuous"] * 3, handle_unknown="raise"
+        ...     )
+        >>> folds = prepare_raw_cv_folds(
+        ...     values, encoder_factory=factory, config=CVConfig(n_splits=2)
+        ... )
+        >>> len(folds), folds[0].training.shape
+        (2, (8, 3))
     """
     cfg = config or CVConfig()
     _validate_raw_config(x, mask, cfg)
@@ -300,6 +340,35 @@ def cross_validate_raw_components(
     Raises:
         ValueError: If raw folds cannot be prepared, capacities exceed a fold's
             dimensions, or an external probe conflicts with these holdouts.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import (
+        ...     AutoEncoder,
+        ...     CVConfig,
+        ...     prepare_raw_cv_folds,
+        ...     cross_validate_raw_components,
+        ... )
+        >>> values = np.random.default_rng(7).normal(size=(8, 3))
+        >>> def factory():
+        ...     return AutoEncoder(
+        ...         column_types=["continuous"] * 3, handle_unknown="raise"
+        ...     )
+        >>> selected, trace, folds = cross_validate_raw_components(
+        ...     values,
+        ...     encoder_factory=factory,
+        ...     components=[0, 1],
+        ...     config=CVConfig(n_splits=2),
+        ...     maxiters=2,
+        ...     niter_broadprior=0,
+        ...     random_state=7,
+        ...     num_cpu=1,
+        ...     runtime_tuning="off",
+        ...     verbose=0,
+        ... )
+        >>> selected in (0, 1), len(folds)
+        (True, 2)
     """
     cfg = config or CVConfig()
     rule = cfg.resolved_rule()

@@ -76,6 +76,47 @@ def _warn_deprecated_tol(tol: float | None) -> None:
 class VBPCA(TypedEstimator):
     """Explicit feature-first adapter for the pre-0.5 interface.
 
+    Attributes:
+        components_: Loading means, shape (n_features, n_components).
+        scores_: Joint training score means, shape (n_components, n_samples).
+            ``transform`` returns these fitted training scores.
+        mean_: Fitted feature offsets, shape (n_features, 1).
+        noise_variance_: Scalar fitted observation-noise variance.
+        rms_: Returned-state training root mean squared error in observed input units.
+        prms_: Probe root mean squared error, or NaN without a usable probe.
+        cost_: Returned-state variational cost when evaluated, otherwise NaN.
+        learning_curve_: Metric histories and stopping metadata. Histories include
+            initialization at index zero; optional keys can be absent.
+        n_iter_: Number of recorded updates after initialization.
+        convergence_reason_: Stopping reason reported by the solver.
+        converged_: Whether the reason differs from ``maxiters``, ``earlystop``
+            and ``slowing_down``. This is not a posterior-accuracy certificate.
+        best_probe_iteration_: Best recorded probe iteration, or None.
+        best_probe_rms_: Best recorded probe error, or None.
+        returned_iteration_: Iteration of the returned fitted state, or None.
+        runtime_report_: Runtime diagnostics when requested, otherwise None.
+        reconstruction_: Training reconstruction, shape (n_features, n_samples),
+            or None when reconstruction diagnostics are disabled.
+        variance_: Reconstruction variance with the same axes, or None.
+        predictive_variance_: Observation-predictive variance with the same axes,
+            or None; includes the observation-noise contribution.
+        explained_variance_: Per-component variance diagnostic, or None.
+        explained_variance_ratio_: Per-component variance fractions, or None.
+        prior_variances_: Loading-prior variances, shape (n_components,). Their
+            basis follows ``variance_update_order``; legacy pre-rotation updates
+            need not align with each returned rotated component.
+        bias_prior_variance_: Fitted bias-prior variance from the solver.
+        component_relevance_: Normalized products of loading and score norms;
+            use ``effective_rank`` with an explicit threshold for a rank count.
+        prior_trace_: Recorded prior-variance history, or None when absent.
+        n_features_in_: Number of validated input features.
+
+    References:
+        Ilin, A. and Raiko, T. (2010). Practical Approaches to Principal
+        Component Analysis in the Presence of Missing Values. Journal of
+        Machine Learning Research, 11, 1957-2000.
+        https://jmlr.org/papers/v11/ilin10a.html
+
     Examples:
         New native workflows use samples by features. Historical calls use
         this adapter explicitly; numerical compatibility is a separate choice.

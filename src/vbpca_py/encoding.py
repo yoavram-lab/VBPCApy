@@ -35,6 +35,15 @@ class EncodedVariable:
         reference: Index of an omitted category, or ``None`` for full coding.
         offset: Unweighted means (or numeric minima) subtracted before scaling.
         weight: Positive multiplier applied to the block or numeric column.
+
+
+    Examples:
+        >>> from vbpca_py import EncodedVariable
+        >>> variable = EncodedVariable(
+        ...     kind="continuous", columns=(0,), offset=(2.0,)
+        ... )
+        >>> variable.columns
+        (0,)
     """
 
     kind: Literal["categorical", "continuous", "ordinal"]
@@ -129,6 +138,16 @@ class EncodingSchema:
     Attributes:
         variables: One description per original variable, including numeric
             variables that are excluded from nominal categorical scoring.
+
+
+    Examples:
+        >>> from vbpca_py import EncodedVariable, EncodingSchema
+        >>> schema = EncodingSchema((
+        ...     EncodedVariable("continuous", (0,), offset=(2.0,)),
+        ... ))
+        >>> schema.validate(1, strict_numeric=True)
+        >>> schema.feature_groups
+        (0,)
     """
 
     variables: tuple[EncodedVariable, ...]

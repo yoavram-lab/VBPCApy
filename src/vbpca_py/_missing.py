@@ -343,6 +343,16 @@ def make_xprobe_mask(  # noqa: PLR0913 - public compatibility and sampling optio
         ValueError: If *fraction* is not in ``(0, 1)``, the mode is unknown,
             the mask is invalid, or there are no eligible observations.
         TypeError: If the mode is not a string.
+
+
+    Examples:
+        >>> import numpy as np
+        >>> from vbpca_py import make_xprobe_mask
+        >>> training, probe = make_xprobe_mask(
+        ...     np.ones((4, 3)), 0.25, np.random.default_rng(7)
+        ... )
+        >>> int(np.count_nonzero(~np.isnan(probe)))
+        3
     """
     if not isinstance(preserve_training_support, bool):
         msg = "preserve_training_support must be a boolean"
