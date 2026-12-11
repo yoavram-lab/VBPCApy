@@ -35,8 +35,8 @@ from ._pca_full import (
     _marginal_variance,
     _reconstruct_data,
 )
+from ._probe_support import _training_support_backbone
 from ._types import (  # noqa: TC001 - runtime annotation resolution
-    BoolArray,
     Float64Array,
     IndexArray,
     InputMask,
@@ -462,12 +462,14 @@ def _normalize_mask_for_selection(
     return np.asarray(mask, dtype=bool)
 
 
-def _ensure_metric_opts(
+def _ensure_metric_opts(  # noqa: PLR0913 - shared selection preparation
     fit_opts: dict[str, object],
     x_arr: InputMatrix,
     mask: InputMask | None,
     cfg: SelectionConfig,
     seed: int | np.random.Generator | None = None,
+    *,
+    preserve_training_support: bool = False,
 ) -> None:
     """Enable VBPCA options required by the chosen selection metric.
 
@@ -515,6 +517,7 @@ def _ensure_metric_opts(
         rng=np.random.default_rng(seed),
         mask=mask,
         compat_mode=str(fit_opts.get("compat_mode", "strict_legacy")),
+        preserve_training_support=preserve_training_support,
     )
     fit_opts["xprobe"] = xprobe
 
@@ -890,12 +893,89 @@ def _sweep_components(
     return state.best_k, state.best_metrics, trace, state.best_model, best_est
 
 
+def _record_probe_support(
+    trace: list[dict[str, object]],
+    fit_opts: dict[str, object],
+    x_arr: Matrix,
+    mask_arg: MaskMatrix | None,
+    *,
+    preserve_training_support: bool,
+) -> None:
+    """Record the actual automatic-probe denominator and fraction."""
+    if not preserve_training_support:
+        return
+    probe = cast("Matrix", fit_opts["xprobe"])
+    probe_count = _selection_observed_count(probe, None)
+    eligible_count = _selection_observed_count(x_arr, mask_arg)
+    if sp.issparse(x_arr):
+        observations = sp.csr_matrix(x_arr, copy=True)
+        observations.sum_duplicates()
+        if mask_arg is None:
+            eligible_count = int(np.count_nonzero(~np.isnan(observations.data)))
+        else:
+            rows, cols = (
+                mask_arg.nonzero()
+                if sp.issparse(mask_arg)
+                else np.nonzero(np.asarray(mask_arg, dtype=bool))
+            )
+            eligible_count = int(
+                np.count_nonzero(
+                    ~np.isnan(np.asarray(observations[rows, cols]).ravel())
+                )
+            )
+    requested = _to_float(fit_opts.get("xprobe_fraction"))
+    requested = (
+        requested if np.isfinite(requested) and requested > 0 else _PROBE_FRACTION
+    )
+    for entry in trace:
+        entry.update(
+            probe_preserve_training_support=True,
+            requested_probe_fraction=requested,
+            realized_probe_fraction=probe_count / eligible_count,
+            probe_count=probe_count,
+            probe_eligible_count=eligible_count,
+        )
+
+
+def _validate_probe_support(
+    opts: dict[str, object],
+    config: SelectionConfig | None,
+    *,
+    preserve_training_support: bool,
+) -> None:
+    """Validate the automatic probe option before preparing candidate fits.
+
+    Raises:
+        TypeError: The option is not a boolean.
+        ValueError: No automatic probe generation was requested.
+    """
+    if not isinstance(preserve_training_support, bool):
+        msg = "preserve_training_support must be a boolean"
+        raise TypeError(msg)
+    if not preserve_training_support:
+        return
+    fraction = _to_float(opts.get("xprobe_fraction", 0.0))
+    automatic = (config or SelectionConfig()).metric == "prms" or 0 < fraction < 1
+    if (
+        opts.get("xprobe") is not None
+        or not np.isfinite(fraction)
+        or not 0 <= fraction < 1
+        or not automatic
+    ):
+        msg = (
+            "preserve_training_support requires automatic probe generation "
+            "with a valid fraction"
+        )
+        raise ValueError(msg)
+
+
 def select_n_components(
     x: InputMatrix,
     *,
     mask: InputMask | None = None,
     components: Iterable[int] | None = None,
     config: SelectionConfig | None = None,
+    preserve_training_support: bool = False,
     **opts: object,
 ) -> tuple[int, dict[str, object], list[dict[str, object]], VBPCA | None]:
     """Select n_components by sweeping candidates and tracking end metrics.
@@ -912,6 +992,10 @@ def select_n_components(
             checked together against ``max_dense_bytes`` before the sweep.
             Set ``compute_explained_variance=False`` and omit candidate
             diagnostics for scalar-only selection.
+        preserve_training_support: Reserve an observed row/column edge cover
+            before sampling automatic probes. May reduce the realized fraction;
+            raises if no observation can be held out. Defaults to False for
+            reproducibility. Sparse input requires modern compatibility mode.
         **opts: Additional options forwarded to the ``VBPCA`` constructor and fit.
 
     Returns:
@@ -925,6 +1009,9 @@ def select_n_components(
     Raises:
         ValueError: If ``metric`` is invalid or no valid ``components`` are provided.
     """
+    _validate_probe_support(
+        opts, config, preserve_training_support=preserve_training_support
+    )
     cfg = config or SelectionConfig()
     if cfg.metric not in {"rms", "prms", "cost"}:
         msg = f"metric must be one of rms, prms, cost (got {cfg.metric!r})"
@@ -971,6 +1058,7 @@ def select_n_components(
         mask_arg,
         cfg,
         seed=cast("int | np.random.Generator | None", fit_opts.get("random_state")),
+        preserve_training_support=preserve_training_support,
     )
 
     sweep_inputs = SweepInputs(
@@ -1012,6 +1100,13 @@ def select_n_components(
         if cfg.return_best_model and best_model is None:
             best_model = best_est
 
+    _record_probe_support(
+        trace,
+        fit_opts,
+        x_arr,
+        mask_arg,
+        preserve_training_support=preserve_training_support,
+    )
     return best_k, best_metrics, trace, best_model
 
 
@@ -1216,73 +1311,6 @@ def _first_minimum_stops(
     mean_next = float(cast("float", following[f"mean_{metric}"]))
     se_next = float(cast("float", following[f"se_{metric}"]))
     return mean_next >= mean_now - se_next
-
-
-def _training_support_backbone(
-    obs_rows: IndexArray,
-    obs_cols: IndexArray,
-    *,
-    n_rows: int,
-    n_cols: int,
-    rng: np.random.Generator,
-) -> BoolArray:
-    """Reserve a minimum edge cover of non-empty rows and columns.
-
-    The returned boolean vector indexes the observed-entry arrays. Reserved
-    entries remain in every training fold. A maximum bipartite matching is
-    extended to an edge cover, which guarantees support without a retry loop
-    and leaves as many observations as possible eligible for validation.
-    Random row and column permutations avoid systematic tie preference.
-
-    Returns:
-        Boolean vector marking the permanent training-support backbone.
-
-    Raises:
-        ValueError: If the observed row and column index shapes differ.
-    """
-    if obs_rows.shape != obs_cols.shape:
-        msg = "observed row and column index arrays must have matching shapes"
-        raise ValueError(msg)
-    support = np.zeros(len(obs_rows), dtype=bool)
-    if len(obs_rows) == 0:
-        return support
-
-    row_order = rng.permutation(n_rows)
-    col_order = rng.permutation(n_cols)
-    row_position = np.empty(n_rows, dtype=int)
-    col_position = np.empty(n_cols, dtype=int)
-    row_position[row_order] = np.arange(n_rows)
-    col_position[col_order] = np.arange(n_cols)
-    graph = sp.csr_matrix(
-        (
-            np.ones(len(obs_rows), dtype=np.int8),
-            (row_position[obs_rows], col_position[obs_cols]),
-        ),
-        shape=(n_rows, n_cols),
-    )
-    matched_columns = sp.csgraph.maximum_bipartite_matching(graph, perm_type="column")
-    edge_index = {
-        (int(row), int(column)): index
-        for index, (row, column) in enumerate(zip(obs_rows, obs_cols, strict=True))
-    }
-    for permuted_row, permuted_column in enumerate(matched_columns):
-        if permuted_column >= 0:
-            row = int(row_order[permuted_row])
-            column = int(col_order[permuted_column])
-            support[edge_index[row, column]] = True
-
-    row_covered = np.bincount(obs_rows[support], minlength=n_rows) > 0
-    col_covered = np.bincount(obs_cols[support], minlength=n_cols) > 0
-    row_counts = np.bincount(obs_rows, minlength=n_rows)
-    col_counts = np.bincount(obs_cols, minlength=n_cols)
-    for row in rng.permutation(np.flatnonzero((row_counts > 0) & ~row_covered)):
-        candidates = np.flatnonzero(obs_rows == row)
-        support[int(rng.choice(candidates))] = True
-    col_covered = np.bincount(obs_cols[support], minlength=n_cols) > 0
-    for column in rng.permutation(np.flatnonzero((col_counts > 0) & ~col_covered)):
-        candidates = np.flatnonzero(obs_cols == column)
-        support[int(rng.choice(candidates))] = True
-    return support
 
 
 def _fold_preserves_training_coverage(

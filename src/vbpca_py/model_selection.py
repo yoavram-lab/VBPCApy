@@ -156,6 +156,7 @@ def select_n_components(
     mask: object | None = None,
     components: Iterable[int] | None = None,
     config: SelectionConfig | None = None,
+    preserve_training_support: bool = False,
     **opts: object,
 ) -> tuple[int, dict[str, object], list[dict[str, object]], VBPCA | None]:
     """Select capacity from samples-by-features observations and aligned probes.
@@ -168,6 +169,10 @@ def select_n_components(
             Omission retains the positive default grid; explicit zero is a
             closed-form mean-only candidate.
         config: Existing endpoint metric, stopping and diagnostic policy.
+        preserve_training_support: Opt into support-preserving automatic probes.
+            The trace records requested/realized fractions and observed/probe
+            counts. No holdout is possible for some observation patterns, which
+            raise instead of returning an empty probe. Defaults to False.
         **opts: Native fitting options. An explicit ``xprobe`` has the same
             samples-by-features layout and feature names as ``x``. Warm-start
             payloads retain their documented low-level axes. Modern mode is
@@ -184,6 +189,9 @@ def select_n_components(
     definitions. Row-wise sklearn scoring evaluates a different target.
     ``vbpca_py.legacy.select_n_components`` preserves feature-first callers.
     """
+    _selection_core._validate_probe_support(  # noqa: SLF001 - shared selection policy
+        opts, config, preserve_training_support=preserve_training_support
+    )
     data, template, fit_options = _selection_input(x, mask, opts)
     capacities = _native_capacities(components, data.shape)
     best, metrics, trace, selected = _selection_core.select_n_components(
@@ -191,6 +199,7 @@ def select_n_components(
         mask=None,
         components=capacities,
         config=config,
+        preserve_training_support=preserve_training_support,
         **fit_options,
     )
     model = _native_selected_model(selected, template) if selected is not None else None

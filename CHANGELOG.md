@@ -11,6 +11,12 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- Opt-in `preserve_training_support=True` for `make_xprobe_mask` and
+  `select_n_components`. Automatic probes reserve row/column training support,
+  cap the holdout count to the available entries and refuse impossible probes.
+  Selection traces retain requested/realized fractions and counts. Default
+  seeded sampling and explicit-probe refusal checks remain unchanged.
+
 - `vbpca_py.legacy.pca_full` is the public import path for the low-level
   feature-first solver, which the documentation previously imported from the
   private `vbpca_py._pca_full`.
