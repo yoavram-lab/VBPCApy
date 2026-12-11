@@ -5,7 +5,9 @@
 The [algorithm](concepts/algorithm.md) is a linear Gaussian factor model with
 isotropic observation noise. Loadings and sample scores receive Gaussian
 variational distributions; their factorization approximates the joint
-posterior. The returned variances are model-based approximations, not a
+posterior. This factorization omits posterior dependence between loading and
+score blocks even though each latent vector can retain a full covariance.
+The returned variances are model-based approximations, not a
 guarantee of calibrated intervals on a new dataset. Rotation and sign choices
 also limit the interpretation of individual latent coordinates.
 
@@ -17,7 +19,10 @@ those conditions are assumptions to assess for the application.
 Missing-not-at-random sampling can bias fitted structure and reconstructions.
 Native handling of NaNs does not resolve that problem.
 
-Categorical preprocessing produces numerical indicators that are fitted by
+Categorical preprocessing produces numerical indicators, and ordinal encoding
+uses the declared level-index scale. Their numerical spacing and weights enter
+the same Gaussian model; ordinal distances are not learned automatically.
+These encoded values are fitted by
 the same Gaussian factor model. Decoded category probabilities are clipped
 and normalized approximations, not a fitted categorical likelihood or an
 established calibration result. Use the original-variable validation target

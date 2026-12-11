@@ -42,6 +42,9 @@ from observation noise and projects new rows with conditional latent covariance.
 
 ## When to use VBPCApy
 
+The [tool comparison guide](getting-started/choosing-a-tool.md) includes PPCA,
+general variational inference and mixed-data factor-analysis alternatives.
+
 | Your task | Starting point | What to consider |
 | --- | --- | --- |
 | Linear dimension reduction on a complete numeric table | [scikit-learn PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) | SVD-based PCA is a direct baseline; VBPCApy adds an explicit variational factor posterior. |

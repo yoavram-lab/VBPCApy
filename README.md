@@ -47,6 +47,22 @@ Eight iterations demonstrate the API; they do not establish convergence.
 [executed uncertainty tutorial](https://yoavram-lab.github.io/VBPCApy/dev/tutorials/posterior-uncertainty/)
 for a longer fit, a refinement comparison and the limits of interval interpretation.
 
+The same missing-valued table can enter a scikit-learn Pipeline:
+
+```python
+from sklearn.pipeline import make_pipeline
+from vbpca_py import MissingAwareStandardScaler
+
+pipeline = make_pipeline(
+    MissingAwareStandardScaler(),
+    VBPCA(n_components=2, maxiters=8, niter_broadprior=0, random_state=19),
+)
+assert pipeline.fit_transform(x).shape == (40, 2)
+```
+
+Scaling is learned during `fit`; row-wise cross-validation refits it within
+training folds. These short fits still serve only as interface examples.
+
 ## Learn the workflow
 
 - [Quick start](https://yoavram-lab.github.io/VBPCApy/dev/getting-started/quickstart/): dense and sparse observations, masks and outputs.

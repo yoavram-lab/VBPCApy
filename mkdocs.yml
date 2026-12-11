@@ -94,6 +94,7 @@ nav:
   - Getting Started:
     - Installation: getting-started/installation.md
     - Quick Start: getting-started/quickstart.md
+    - When to use VBPCApy: getting-started/choosing-a-tool.md
   - Tutorials:
     - Basic Dense PCA: tutorials/basic-dense-pca.md
     - Posterior uncertainty: tutorials/posterior-uncertainty.md

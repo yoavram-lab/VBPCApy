@@ -106,11 +106,11 @@ rather than later parameter changes. Refit after changing encoding parameters.
 
 Use native sklearn `set_output(transform="pandas")` or global
 `config_context(transform_output="pandas")` for dense table output. Install
-`vbpca_py[data]` for pandas. Polars 2.x is qualified through
+`vbpca_py[data]` for pandas. Polars 2.x is tested through
 `vbpca_py[polars]` and `transform="polars"`. Pandas preserves the input index,
 including duplicate index labels; Polars preserves row order without adding
 an index column. Zero-column dense outputs retain their row count in both
-qualified containers. Default NumPy/SciPy outputs and all numerical operations
+supported containers. Default NumPy/SciPy outputs and all numerical operations
 remain unchanged. Type annotations describe the default numerical return;
 configured table output is applied by sklearn's wrapping layer. Inverse
 transforms and `transform_posterior` retain their existing array/record output.
