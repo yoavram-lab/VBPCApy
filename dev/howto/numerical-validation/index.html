@@ -2191,7 +2191,7 @@ cannot produce a passing reference run.</p>
 </ul>
 <p>The equation checks use <code>rtol=1e-12</code>, <code>atol=1e-13</code>. Modern trajectory comparisons
 use their documented tolerances in <code>tests/test_update_trajectory.py</code> (up to
-<code>rtol=5e-9</code>, <code>atol=5e-11</code>); the frozen legacy RMS uses <code>1e-12</code> relative and
+<code>rtol=5e-9</code>, <code>atol=5e-11</code>); the fixed legacy RMS reference uses <code>1e-12</code> relative and
 absolute tolerance. These are small float64 fixtures, not tolerances for all
 data, ill-conditioned inputs or arbitrary floating-point backends.</p>
 <p>The legacy scalar reference is a compatibility regression, not an independently

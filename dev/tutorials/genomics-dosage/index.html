@@ -700,10 +700,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prepare-and-inspect-the-matrix" class="md-nav__link">
+  <a href="#simulate-a-dosage-matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prepare and inspect the matrix
+        Simulate a dosage matrix
       
     </span>
   </a>
@@ -711,10 +711,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#scale-and-fit-a-production-model" class="md-nav__link">
+  <a href="#inspect-the-matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Scale and fit a production model
+        Inspect the matrix
       
     </span>
   </a>
@@ -722,10 +722,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#create-a-probe-set-without-preprocessing-leakage" class="md-nav__link">
+  <a href="#scale-and-fit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create a probe set without preprocessing leakage
+        Scale and fit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hold-out-probes-without-preprocessing-leakage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold out probes without preprocessing leakage
       
     </span>
   </a>
@@ -2121,10 +2132,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prepare-and-inspect-the-matrix" class="md-nav__link">
+  <a href="#simulate-a-dosage-matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prepare and inspect the matrix
+        Simulate a dosage matrix
       
     </span>
   </a>
@@ -2132,10 +2143,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#scale-and-fit-a-production-model" class="md-nav__link">
+  <a href="#inspect-the-matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Scale and fit a production model
+        Inspect the matrix
       
     </span>
   </a>
@@ -2143,10 +2154,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#create-a-probe-set-without-preprocessing-leakage" class="md-nav__link">
+  <a href="#scale-and-fit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create a probe set without preprocessing leakage
+        Scale and fit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hold-out-probes-without-preprocessing-leakage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold out probes without preprocessing leakage
       
     </span>
   </a>
@@ -2185,89 +2207,102 @@
 
 
 <h1 id="genomics-dosage-data">Genomics dosage data<a class="headerlink" href="#genomics-dosage-data" title="Permanent link">&para;</a></h1>
-<p>These feature-first examples use the explicit pre-0.5 compatibility adapter.
-For the native samples-first estimator, see the <a href="../../api/migration-05/">0.5 migration guide</a>.</p>
-<p>Genotype dosage matrices contain many zeros, but those zeros are measured
-values. VBPCApy's sparse solver assigns a different meaning to an unstored
-entry: it is missing. Use a dense floating-point array and an explicit
-observation mask for ordinary 0/1/2 dosage data.</p>
-<p>The preprocessing utilities and native estimator use the scikit-learn
-convention of samples by features. This tutorial deliberately uses the
-feature-first compatibility adapter, so it transposes only after preprocessing.</p>
-<h2 id="prepare-and-inspect-the-matrix">Prepare and inspect the matrix<a class="headerlink" href="#prepare-and-inspect-the-matrix" title="Permanent link">&para;</a></h2>
-<p>Convert every missing-value code to <code>np.nan</code> before constructing the mask.
-The mask remains the source of truth when additional entries are hidden for an
-evaluation.</p>
+<p>Genotype dosage matrices contain many zeros, and those zeros are measured
+values: a sample carries no copy of the alternate allele. VBPCApy's sparse
+input treats an unstored entry as missing, so ordinary 0/1/2 dosage data
+should be supplied as a dense floating-point array with <code>NaN</code> (or an explicit
+mask) for missing calls.</p>
+<h2 id="simulate-a-dosage-matrix">Simulate a dosage matrix<a class="headerlink" href="#simulate-a-dosage-matrix" title="Permanent link">&para;</a></h2>
+<p>The example has 300 samples (rows) from two populations and 400 variants
+(columns). Allele frequencies differ slightly between the populations, and 5%
+of genotype calls are missing.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingAwareStandardScaler</span><span class="p">,</span> <span class="n">check_data</span><span class="p">,</span> <span class="n">make_xprobe_mask</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># dosage has shape (n_samples, n_variants) and contains 0, 1, 2, or NaN.</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dosage</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dosage</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">observed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">dosage</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">report</span> <span class="o">=</span> <span class="n">check_data</span><span class="p">(</span><span class="n">dosage</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">observed</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">n_per_population</span><span class="p">,</span> <span class="n">n_variants</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">400</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">base</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_variants</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">shift</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_variants</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">frequencies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">base</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">base</span> <span class="o">-</span> <span class="n">shift</span><span class="p">]),</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">population</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">n_per_population</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">dosage</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">[</span><span class="n">population</span><span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dosage</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">dosage</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
 </code></pre></div>
-<p><code>check_data</code> and <code>MissingAwareStandardScaler</code> use observed entries only.
-An explicit mask is intersected with finite values, so a <code>NaN</code> is never used
-as an observed value even when its mask entry is accidentally true.</p>
-<h2 id="scale-and-fit-a-production-model">Scale and fit a production model<a class="headerlink" href="#scale-and-fit-a-production-model" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">scaler</span> <span class="o">=</span> <span class="n">MissingAwareStandardScaler</span><span class="p">()</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">dosage</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">observed</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># The explicit legacy adapter uses features by samples.</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asfortranarray</span><span class="p">(</span><span class="n">scaled</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asfortranarray</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<p>With real data, convert every missing-genotype code to <code>np.nan</code> first. The
+array has samples on rows and variants on columns.</p>
+<h2 id="inspect-the-matrix">Inspect the matrix<a class="headerlink" href="#inspect-the-matrix" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_data</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">observed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">dosage</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">report</span> <span class="o">=</span> <span class="n">check_data</span><span class="p">(</span><span class="n">dosage</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">observed</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span><span class="si">}</span><span class="s2"> warnings, for example:"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">warnings</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
 </code></pre></div>
-<p>C- and Fortran-contiguous dense inputs have the same statistical semantics.
-Fortran order can reduce layout conversion in some native operations, but it
-does not change the fitted model.</p>
-<h2 id="create-a-probe-set-without-preprocessing-leakage">Create a probe set without preprocessing leakage<a class="headerlink" href="#create-a-probe-set-without-preprocessing-leakage" title="Permanent link">&para;</a></h2>
-<p>When probe entries are used to assess prediction, choose them before estimating
-the scaling statistics. Fit the scaler on the remaining training entries, then
-apply those statistics to the probe values.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">train_raw_t</span><span class="p">,</span> <span class="n">probe_raw_t</span> <span class="o">=</span> <span class="n">make_xprobe_mask</span><span class="p">(</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">dosage</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">fraction</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">mask</span><span class="o">=</span><span class="n">observed</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
+<p><code>check_data</code> and the missing-aware scalers use observed entries only. An
+explicit mask is combined with the finite values, so a <code>NaN</code> is never treated
+as observed. Rare variants have skewed dosage distributions, so skewness
+warnings are expected here; they suggest a transform for continuous
+measurements but are not a reason to transform dosages.</p>
+<h2 id="scale-and-fit">Scale and fit<a class="headerlink" href="#scale-and-fit" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span><span class="p">,</span> <span class="n">MissingAwareStandardScaler</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">scaler</span> <span class="o">=</span> <span class="n">MissingAwareStandardScaler</span><span class="p">()</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">dosage</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">observed</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">scaled</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">observed</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">train_raw</span> <span class="o">=</span> <span class="n">train_raw_t</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">train_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">train_raw</span><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">probe_raw</span> <span class="o">=</span> <span class="n">probe_raw_t</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">probe_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">probe_raw</span><span class="p">)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">scaler</span> <span class="o">=</span> <span class="n">MissingAwareStandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_raw</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">train_mask</span><span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">x_train</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">train_raw</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">train_mask</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">x_probe</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">probe_raw</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">probe_mask</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x_train</span><span class="p">))</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Explained variance ratio:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">explained_variance_ratio_</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">first</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">scores_</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Mean first score by population:"</span><span class="p">,</span> <span class="p">[</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="n">population</span> <span class="o">==</span> <span class="n">group</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">])</span>
 </code></pre></div>
-<p>The finite entries of <code>x_probe</code> are the held-out targets. This construction
-keeps natural missingness, injected probe missingness, and scaling aligned.</p>
-<h2 id="why-ordinary-csr-conversion-is-unsafe">Why ordinary CSR conversion is unsafe<a class="headerlink" href="#why-ordinary-csr-conversion-is-unsafe" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">sparse</span>
+<p>The first component separates the two populations. The other components are
+shrunk to near zero by automatic relevance determination, because the
+simulation has a single population contrast.</p>
+<p>C- and Fortran-ordered dense arrays give the same fit; Fortran order can
+avoid a layout conversion in some native operations.</p>
+<h2 id="hold-out-probes-without-preprocessing-leakage">Hold out probes without preprocessing leakage<a class="headerlink" href="#hold-out-probes-without-preprocessing-leakage" title="Permanent link">&para;</a></h2>
+<p>To assess prediction of withheld genotypes, choose the probe entries <em>before</em>
+estimating the scaling statistics. Fit the scaler to the remaining training
+entries and apply it to the probe values.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_xprobe_mask</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">unsafe</span> <span class="o">=</span> <span class="n">sparse</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">(</span><span class="n">dosage</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">probe_rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">train_raw</span><span class="p">,</span> <span class="n">probe_raw</span> <span class="o">=</span> <span class="n">make_xprobe_mask</span><span class="p">(</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">dosage</span><span class="p">,</span> <span class="n">fraction</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">probe_rng</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">observed</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">train_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">train_raw</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">probe_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">probe_raw</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">probe_scaler</span> <span class="o">=</span> <span class="n">MissingAwareStandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_raw</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">train_mask</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">x_train</span> <span class="o">=</span> <span class="n">probe_scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">train_raw</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">train_mask</span><span class="p">)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">x_probe</span> <span class="o">=</span> <span class="n">probe_scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">probe_raw</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">probe_mask</span><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">probe_model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="n">probe_model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">xprobe</span><span class="o">=</span><span class="n">x_probe</span><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Held-out RMS error (scaled units): </span><span class="si">{</span><span class="n">probe_model</span><span class="o">.</span><span class="n">prms_</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<p>This conversion normally drops dosage zeros. VBPCApy would consequently treat
-those positions as unobserved. A sparse representation is valid only when
-every observed zero is explicitly stored, or when every unstored position
-really is missing. Explicitly storing the common zero genotype usually removes
-the memory advantage of CSR. The sparse kernels can still be faster, so an
-explicit-zero CSR representation is a reasonable measured opt-in. Dense data
-plus a mask remain the safer default because their meaning is unambiguous.</p>
-<p>The reproducible storage and runtime comparison is in the
-<a href="https://github.com/yoavram-lab/VBPCApy/blob/main/analysis/GENOMICS_STORAGE_REPORT.md"><code>genomics storage report</code></a>.</p>
+<p>The finite entries of <code>x_probe</code> are the held-out targets. Natural missingness,
+the withheld probes and the scaling statistics stay aligned, and no probe value
+influences the scaler or the fit.</p>
+<h2 id="why-ordinary-csr-conversion-is-unsafe">Why ordinary CSR conversion is unsafe<a class="headerlink" href="#why-ordinary-csr-conversion-is-unsafe" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">sparse</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">unsafe</span> <span class="o">=</span> <span class="n">sparse</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">dosage</span><span class="p">))</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Stored entries: </span><span class="si">{</span><span class="n">unsafe</span><span class="o">.</span><span class="n">nnz</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> observed calls"</span><span class="p">)</span>
+</code></pre></div>
+<p>Converting to CSR drops the zero dosages, and VBPCApy would then treat those
+calls as missing. Sparse input is valid only when every observed zero is
+stored explicitly, or when every unstored position really is missing. Storing
+the common zero genotype removes most of the memory advantage of CSR. The
+sparse kernels can still be faster, so explicit-zero CSR is a reasonable
+opt-in after measurement, but a dense array with a mask is the safer default.</p>
+<p>The <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/analysis/GENOMICS_STORAGE_REPORT.md">genomics storage report</a>
+compares storage and run time for the two representations.</p>
 
 
 

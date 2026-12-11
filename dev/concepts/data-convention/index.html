@@ -2204,7 +2204,8 @@ See the <a href="../../api/migration-05/">0.5 migration guide</a> for the transi
 <p>The native estimator defaults to <code>compat_mode="modern"</code>. The legacy adapter
 and low-level solver retain <code>strict_legacy</code> as their default. Selecting an
 explicit compatibility mode also selects its documented numerical and
-observation semantics. Frozen environments retain their registered versions.</p>
+observation semantics. To reproduce an earlier analysis, use the VBPCApy
+version and settings recorded with it.</p>
 <h2 id="dense-observations">Dense observations<a class="headerlink" href="#dense-observations" title="Permanent link">&para;</a></h2>
 <p>Under modern semantics, a finite numeric zero is observed and NaN is missing.
 An entry-wise mask passed as <code>mask=...</code> marks observations in the same layout

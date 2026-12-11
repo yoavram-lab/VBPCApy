@@ -2251,8 +2251,6 @@
 
 
 <h1 id="preprocessing-mixed-tabular-data">Preprocessing Mixed Tabular Data<a class="headerlink" href="#preprocessing-mixed-tabular-data" title="Permanent link">&para;</a></h1>
-<p>These feature-first examples use the explicit pre-0.5 compatibility adapter.
-For the native samples-first estimator, see the <a href="../../api/migration-05/">0.5 migration guide</a>.</p>
 <p>Real-world datasets often mix categorical and continuous columns, contain
 missing values, and have skewed or outlier-heavy distributions. This tutorial
 shows how to use VBPCApy's missing-aware preprocessing pipeline to handle all
@@ -2363,32 +2361,25 @@ are ordered.</p>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">column_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"ordinal"</span><span class="p">,</span> <span class="s2">"categorical"</span><span class="p">,</span> <span class="s2">"continuous"</span><span class="p">]</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span>
 </code></pre></div>
-<div class="admonition note">
-<p class="admonition-title">Legacy-adapter convention</p>
-<p><code>AutoEncoder</code> expects <strong>samples × features</strong> (scikit-learn convention).
-This example deliberately uses <code>vbpca_py.legacy.VBPCA</code>, which retains
-<strong>features × samples</strong>, so it transposes the encoded table. The native
-<code>vbpca_py.VBPCA</code> estimator uses samples × features without a transpose.</p>
-</div>
 <h2 id="fit-vb-pca">Fit VB-PCA<a class="headerlink" href="#fit-vb-pca" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
+<p><code>AutoEncoder</code> and <code>VBPCA</code> both use samples × features, so the encoded table is
+passed to the estimator directly. Missing entries stay <code>NaN</code> after encoding,
+and the estimator treats them as unobserved.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># The explicit legacy adapter uses features × samples.</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">Z_t</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">mask_t</span> <span class="o">=</span> <span class="p">(</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">Z_t</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">Z_t</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask_t</span><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RMS: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">rms_</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cost: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">cost_</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">record_cost</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training RMS: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">rms_</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cost: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">cost_</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="round-trip-reconstruction">Round-trip reconstruction<a class="headerlink" href="#round-trip-reconstruction" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">Z_recon_t</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">()</span>    <span class="c1"># features × samples</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">Z_recon</span> <span class="o">=</span> <span class="n">Z_recon_t</span><span class="o">.</span><span class="n">T</span>                     <span class="c1"># back to samples × features</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">X_recon</span> <span class="o">=</span> <span class="n">auto</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">Z_recon</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reconstructed shape: </span><span class="si">{</span><span class="n">X_recon</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<p>The model reconstructs every encoded entry, including the missing ones.
+<code>AutoEncoder.inverse_transform</code> maps that reconstruction back to the original
+variables:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">X_recon</span> <span class="o">=</span> <span class="n">auto</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">reconstruction_</span><span class="p">)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reconstructed shape: </span><span class="si">{</span><span class="n">X_recon</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <p>The <code>inverse_transform</code> of <code>AutoEncoder</code> decodes one-hot columns back to
 integer categories and inverts the scaling on continuous columns.</p>

@@ -2369,8 +2369,8 @@ not assign a publication date to unfinished work.</p>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>dev<span class="w"> </span>--extra<span class="w"> </span>data<span class="w"> </span>--extra<span class="w"> </span>benchmark<span class="w"> </span>--extra<span class="w"> </span>octave
 </code></pre></div>
 <h2 id="05-dependency-boundary">0.5 dependency boundary<a class="headerlink" href="#05-dependency-boundary" title="Permanent link">&para;</a></h2>
-<p>Native estimators require scikit-learn &gt;=1.8 at runtime. Minimum and current
-versions are qualified separately. Python remains &gt;=3.11,&lt;3.15. The optional
+<p>Native estimators require scikit-learn &gt;=1.8 at runtime. CI tests both the
+minimum supported and the current scikit-learn release. Python remains &gt;=3.11,&lt;3.15. The optional
 no-op estimator fallback has been removed. Low-level <code>pca_full</code> retains its
 feature-first numerical interface; importing the package requires the declared
 runtime dependencies. See the <a href="../../api/migration-05/">migration guide</a>.</p>

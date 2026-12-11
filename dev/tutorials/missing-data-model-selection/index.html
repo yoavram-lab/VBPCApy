@@ -599,10 +599,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#create-a-probe-set" class="md-nav__link">
+  <a href="#hold-out-probe-entries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create a probe set
+        Hold out probe entries
       
     </span>
   </a>
@@ -632,10 +632,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fit-the-final-model" class="md-nav__link">
+  <a href="#the-selected-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fit the final model
+        The selected model
       
     </span>
   </a>
@@ -643,10 +643,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#evaluate-on-held-out-entries" class="md-nav__link">
+  <a href="#compare-predictions-with-the-hidden-values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Evaluate on held-out entries
+        Compare predictions with the hidden values
       
     </span>
   </a>
@@ -2176,10 +2176,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#create-a-probe-set" class="md-nav__link">
+  <a href="#hold-out-probe-entries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create a probe set
+        Hold out probe entries
       
     </span>
   </a>
@@ -2209,10 +2209,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fit-the-final-model" class="md-nav__link">
+  <a href="#the-selected-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fit the final model
+        The selected model
       
     </span>
   </a>
@@ -2220,10 +2220,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#evaluate-on-held-out-entries" class="md-nav__link">
+  <a href="#compare-predictions-with-the-hidden-values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Evaluate on held-out entries
+        Compare predictions with the hidden values
       
     </span>
   </a>
@@ -2273,120 +2273,120 @@
 
 
 <h1 id="missing-data-model-selection">Missing Data &amp; Model Selection<a class="headerlink" href="#missing-data-model-selection" title="Permanent link">&para;</a></h1>
-<p>These feature-first examples use the explicit pre-0.5 compatibility adapter.
-For the native samples-first estimator, see the <a href="../../api/migration-05/">0.5 migration guide</a>.</p>
-<p>This tutorial demonstrates VBPCApy's core strength: fitting PCA directly on
-incomplete data and automatically selecting the number of components.</p>
+<p>This tutorial fits PCA directly to incomplete data and chooses the number of
+components by comparing candidate models on held-out entries.</p>
 <h2 id="generate-data-with-missing-entries">Generate data with missing entries<a class="headerlink" href="#generate-data-with-missing-entries" title="Permanent link">&para;</a></h2>
+<p>The matrix has 200 samples (rows) and 60 features (columns) with a rank-five
+signal. Twenty percent of entries are hidden at random and replaced by <code>NaN</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">n_features</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="n">true_rank</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">5</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">n_samples</span><span class="p">,</span> <span class="n">n_features</span><span class="p">,</span> <span class="n">true_rank</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">5</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">noise_std</span> <span class="o">=</span> <span class="mf">0.5</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">W_true</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">n_features</span><span class="p">,</span> <span class="n">true_rank</span><span class="p">))</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">S_true</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">true_rank</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">))</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">X_clean</span> <span class="o">=</span> <span class="n">W_true</span> <span class="o">@</span> <span class="n">S_true</span> <span class="o">+</span> <span class="n">noise_std</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">n_features</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">))</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Mask 20% of entries as missing</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">missing_rate</span> <span class="o">=</span> <span class="mf">0.20</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">mask</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="n">n_features</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">missing_rate</span>  <span class="c1"># True = observed</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">X_obs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">X_clean</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Data: </span><span class="si">{</span><span class="n">n_features</span><span class="si">}</span><span class="s2"> features × </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2"> samples"</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">mask</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">signal</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">true_rank</span><span class="p">))</span> <span class="o">@</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="p">(</span><span class="n">true_rank</span><span class="p">,</span> <span class="n">n_features</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">X_complete</span> <span class="o">=</span> <span class="n">signal</span> <span class="o">+</span> <span class="n">noise_std</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">n_features</span><span class="p">))</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">observed</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">n_features</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">0.20</span>  <span class="c1"># True = observed</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">X_obs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">X_complete</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Data: </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2"> samples x </span><span class="si">{</span><span class="n">n_features</span><span class="si">}</span><span class="s2"> features"</span><span class="p">)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">observed</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="create-a-probe-set">Create a probe set<a class="headerlink" href="#create-a-probe-set" title="Permanent link">&para;</a></h2>
-<p>A <strong>probe set</strong> holds out a small fraction of the observed entries. The model
-never sees these during fitting, so they provide an unbiased estimate of
-reconstruction quality.</p>
+<p>VBPCApy treats <code>NaN</code> entries as unobserved. Only observed entries enter the
+likelihood, so no values are imputed before fitting. This is appropriate when
+the values are missing at random given the model.</p>
+<h2 id="hold-out-probe-entries">Hold out probe entries<a class="headerlink" href="#hold-out-probe-entries" title="Permanent link">&para;</a></h2>
+<p>A <strong>probe set</strong> is a random subset of the observed entries that is removed
+before fitting. Because the model never sees these values, its error on them
+estimates how well it predicts entries it has not observed.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_xprobe_mask</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">X_train</span><span class="p">,</span> <span class="n">X_probe</span> <span class="o">=</span> <span class="n">make_xprobe_mask</span><span class="p">(</span><span class="n">X_obs</span><span class="p">,</span> <span class="n">fraction</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Probe entries:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">X_probe</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
 </code></pre></div>
-<p><code>make_xprobe_mask</code> returns two matrices:</p>
-<ul>
-<li><code>X_train</code> — the training data with probe entries set to NaN.</li>
-<li><code>X_probe</code> — a sparse matrix containing only the held-out probe entries.</li>
-</ul>
+<p>For dense input, <code>X_train</code> is a copy of <code>X_obs</code> with the probe entries set to
+<code>NaN</code>, and <code>X_probe</code> has the same shape with only the probe values filled in.</p>
 <h2 id="select-the-number-of-components">Select the number of components<a class="headerlink" href="#select-the-number-of-components" title="Permanent link">&para;</a></h2>
-<p>Use <code>select_n_components</code> to sweep over candidate values of <span class="arithmatex">\(k\)</span> and pick the
-best according to the variational cost:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">select_n_components</span><span class="p">,</span> <span class="n">SelectionConfig</span>
+<p><code>select_n_components</code> fits one model per candidate number of components and
+compares them with a chosen metric.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectionConfig</span><span class="p">,</span> <span class="n">select_n_components</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">SelectionConfig</span><span class="p">(</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">metric</span><span class="o">=</span><span class="s2">"cost"</span><span class="p">,</span>          <span class="c1"># select by variational free energy</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>             <span class="c1"># require 2 consecutive worsening trials to stop</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">max_trials</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>          <span class="c1"># try at most 12 values of k</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">return_best_model</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="c1"># keep the fitted model for the best k</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">config</span> <span class="o">=</span> <span class="n">SelectionConfig</span><span class="p">(</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">metric</span><span class="o">=</span><span class="s2">"prms"</span><span class="p">,</span>  <span class="c1"># held-out RMS error on the probe entries</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>  <span class="c1"># stop after two candidates without improvement</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">max_trials</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>  <span class="c1"># fit at most 12 candidates</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">return_best_model</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># keep the fitted model for the selected count</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">trace</span><span class="p">,</span> <span class="n">best_model</span> <span class="o">=</span> <span class="n">select_n_components</span><span class="p">(</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">X_train</span><span class="p">,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">mask</span><span class="o">=~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">X_train</span><span class="p">),</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">,</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">xprobe</span><span class="o">=</span><span class="n">X_probe</span><span class="p">,</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">xprobe</span><span class="o">=</span><span class="n">X_probe</span><span class="p">,</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">)</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected k = </span><span class="si">{</span><span class="n">best_k</span><span class="si">}</span><span class="s2">  (true rank = </span><span class="si">{</span><span class="n">true_rank</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  cost = </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'cost'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected k = </span><span class="si">{</span><span class="n">best_k</span><span class="si">}</span><span class="s2"> (generating rank </span><span class="si">{</span><span class="n">true_rank</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Held-out RMS error at k = </span><span class="si">{</span><span class="n">best_k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'prms'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Using probe RMS instead</p>
-<p>You can also select by held-out reconstruction error:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">SelectionConfig</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"prms"</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</code></pre></div>
-<p>This requires a probe set (via <code>xprobe</code> or <code>xprobe_fraction</code>).</p>
-</div>
+<p><code>prms</code> is the root mean squared error of the model's predictions for the probe
+entries. Selecting by <code>metric="cost"</code> instead uses the variational cost (the
+negative evidence lower bound) on the training entries and does not need a
+probe set. The <a href="../../concepts/model-selection/">model-selection concepts page</a>
+compares the two.</p>
 <h2 id="inspect-the-selection-trace">Inspect the selection trace<a class="headerlink" href="#inspect-the-selection-trace" title="Permanent link">&para;</a></h2>
-<p>The <code>trace</code> list contains per-<span class="arithmatex">\(k\)</span> endpoint metrics. You can plot the cost
-or probe RMS across candidates:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">ks</span> <span class="o">=</span> <span class="p">[</span><span class="n">entry</span><span class="p">[</span><span class="s2">"k"</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">trace</span><span class="p">]</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">costs</span> <span class="o">=</span> <span class="p">[</span><span class="n">entry</span><span class="p">[</span><span class="s2">"cost"</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">trace</span><span class="p">]</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Quick text summary</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">trace</span><span class="p">:</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">marker</span> <span class="o">=</span> <span class="s2">" &lt;-- best"</span> <span class="k">if</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"k"</span><span class="p">]</span> <span class="o">==</span> <span class="n">best_k</span> <span class="k">else</span> <span class="s2">""</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  k=</span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'k'</span><span class="p">]</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">  cost=</span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'cost'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}{</span><span class="n">marker</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<p><code>trace</code> has one entry per fitted candidate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">trace</span><span class="p">:</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">marker</span> <span class="o">=</span> <span class="s2">"  &lt;- selected"</span> <span class="k">if</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"k"</span><span class="p">]</span> <span class="o">==</span> <span class="n">best_k</span> <span class="k">else</span> <span class="s2">""</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="sa">f</span><span class="s2">"k=</span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'k'</span><span class="p">]</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">  probe RMS=</span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'prms'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  "</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="sa">f</span><span class="s2">"cost=</span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'cost'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}{</span><span class="n">marker</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="p">)</span>
 </code></pre></div>
-<h2 id="fit-the-final-model">Fit the final model<a class="headerlink" href="#fit-the-final-model" title="Permanent link">&para;</a></h2>
-<p>If you used <code>return_best_model=True</code>, the fitted model is already available:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">best_model</span>
+<p>The probe error falls until the generating rank is reached and then stays
+flat: additional components neither help nor hurt prediction here, because
+automatic relevance determination shrinks unneeded components towards zero.</p>
+<h2 id="the-selected-model">The selected model<a class="headerlink" href="#the-selected-model" title="Permanent link">&para;</a></h2>
+<p>With <code>return_best_model=True</code>, the model fitted at the selected count is
+returned. To refit on all observed entries, including the probes, construct
+the estimator directly:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="n">best_k</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_obs</span><span class="p">)</span>
 </code></pre></div>
-<p>Otherwise, fit manually at the selected rank:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="n">best_k</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_obs</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<h2 id="compare-predictions-with-the-hidden-values">Compare predictions with the hidden values<a class="headerlink" href="#compare-predictions-with-the-hidden-values" title="Permanent link">&para;</a></h2>
+<p>The data are simulated, so the values hidden by the missingness pattern are
+known. The fitted reconstruction predicts every entry, observed or not:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">X_hat</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">reconstruction_</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">missing</span> <span class="o">=</span> <span class="o">~</span><span class="n">observed</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">rmse_missing</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">X_hat</span><span class="p">[</span><span class="n">missing</span><span class="p">]</span> <span class="o">-</span> <span class="n">X_complete</span><span class="p">[</span><span class="n">missing</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)))</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">rmse_observed</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">X_hat</span><span class="p">[</span><span class="n">observed</span><span class="p">]</span> <span class="o">-</span> <span class="n">X_complete</span><span class="p">[</span><span class="n">observed</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)))</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RMSE on observed entries: </span><span class="si">{</span><span class="n">rmse_observed</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RMSE on missing entries:  </span><span class="si">{</span><span class="n">rmse_missing</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Noise standard deviation: </span><span class="si">{</span><span class="n">noise_std</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="evaluate-on-held-out-entries">Evaluate on held-out entries<a class="headerlink" href="#evaluate-on-held-out-entries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">X_hat</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">()</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">held_out</span> <span class="o">=</span> <span class="o">~</span><span class="n">mask</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">rmse_held</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">((</span><span class="n">X_hat</span><span class="p">[</span><span class="n">held_out</span><span class="p">]</span> <span class="o">-</span> <span class="n">X_clean</span><span class="p">[</span><span class="n">held_out</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)))</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">rmse_obs</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">((</span><span class="n">X_hat</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">-</span> <span class="n">X_clean</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)))</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reconstruction RMSE — observed: </span><span class="si">{</span><span class="n">rmse_obs</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reconstruction RMSE — held-out: </span><span class="si">{</span><span class="n">rmse_held</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Noise σ: </span><span class="si">{</span><span class="n">noise_std</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<p>If the model has selected the correct rank, both RMSE values should be close to
-the noise standard deviation.</p>
+<p>Both errors are close to the noise standard deviation. The error on missing
+entries is slightly larger, because those values did not inform the fit.</p>
 <h2 id="explained-variance">Explained variance<a class="headerlink" href="#explained-variance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">evr</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">explained_variance_ratio_</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">if</span> <span class="n">evr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">evr</span><span class="p">[:</span><span class="n">best_k</span><span class="p">]):</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  PC</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ratio</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">explained_variance_ratio_</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PC</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">ratio</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../preprocessing-mixed-data/">Preprocessing Mixed Data</a> — handle categorical +
-  continuous columns before fitting.</li>
-<li><a href="../../concepts/model-selection/">Model Selection concepts</a> — understand the sweep
-  logic, metrics, and 1-SE rule.</li>
+<li><a href="../preprocessing-mixed-data/">Preprocessing Mixed Data</a>: categorical and
+  continuous columns.</li>
+<li><a href="../cv-diagnostics/">Cross-Validation &amp; Diagnostics</a>: choose the number of
+  components with K-fold cross-validation.</li>
+<li><a href="../../concepts/model-selection/">Model Selection concepts</a>: metrics and
+  selection rules.</li>
 </ul>
 
 

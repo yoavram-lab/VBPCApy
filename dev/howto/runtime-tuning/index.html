@@ -2317,38 +2317,43 @@
 
 
 <h1 id="runtime-threading">Runtime &amp; Threading<a class="headerlink" href="#runtime-threading" title="Permanent link">&para;</a></h1>
-<p>These feature-first examples use the explicit pre-0.5 compatibility adapter.
-For the native samples-first estimator, see the <a href="../../api/migration-05/">0.5 migration guide</a>.</p>
 <p>VBPCApy includes C++ kernels for the most expensive operations (score updates,
 loading updates, noise updates, RMS computation). Thread counts and memory
-policies can be tuned for your hardware.</p>
+policies can be tuned for your hardware. The examples use this matrix of 500
+samples and 60 features:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">500</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span> <span class="o">@</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">X</span> <span class="o">+=</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div>
 <h2 id="runtime-tuning-modes">Runtime tuning modes<a class="headerlink" href="#runtime-tuning-modes" title="Permanent link">&para;</a></h2>
 <p>Control the autotuning policy via the <code>runtime_tuning</code> parameter:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Default: short probe to pick threads and accessor mode</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_tuning</span><span class="o">=</span><span class="s2">"safe"</span><span class="p">)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Wider search, slightly longer startup</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_tuning</span><span class="o">=</span><span class="s2">"aggressive"</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># No autotuning; request num_cpu for native kernels</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_tuning</span><span class="o">=</span><span class="s2">"off"</span><span class="p">,</span> <span class="n">num_cpu</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Default: short probe to pick threads and accessor mode</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_tuning</span><span class="o">=</span><span class="s2">"safe"</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Wider search, slightly longer startup</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_tuning</span><span class="o">=</span><span class="s2">"aggressive"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># No autotuning; request num_cpu for native kernels</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_tuning</span><span class="o">=</span><span class="s2">"off"</span><span class="p">,</span> <span class="n">num_cpu</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="pin-thread-counts">Pin thread counts<a class="headerlink" href="#pin-thread-counts" title="Permanent link">&para;</a></h2>
 <p>Set a global thread count:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">num_cpu</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">num_cpu</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 </code></pre></div>
 <p>Automatic tuning is capped by the CPUs available to the process. On Linux,
 VBPCApy respects process affinity; it also recognizes <code>SLURM_CPUS_PER_TASK</code>,
 <code>PBS_NP</code>, and <code>NSLOTS</code>, plus discoverable Linux cgroup v1/v2 CPU quotas. Set <code>VBPCA_NUM_THREADS=$SLURM_CPUS_PER_TASK</code> in Slurm
 launchers as an explicit native-kernel safeguard.</p>
 <p>Or use environment variables for per-kernel control:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_NUM_THREADS</span><span class="o">=</span><span class="m">8</span><span class="w">          </span><span class="c1"># global override</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_SCORE_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w">        </span><span class="c1"># score update kernel</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_LOADINGS_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w">     </span><span class="c1"># loadings update kernel</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_NOISE_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w">        </span><span class="c1"># noise update kernel</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_RMS_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w">          </span><span class="c1"># RMS computation kernel</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_NUM_THREADS</span><span class="o">=</span><span class="m">8</span><span class="w">          </span><span class="c1"># global override</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_SCORE_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w">        </span><span class="c1"># score update kernel</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_LOADINGS_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w">     </span><span class="c1"># loadings update kernel</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_NOISE_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w">        </span><span class="c1"># noise update kernel</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VBPCA_RMS_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w">          </span><span class="c1"># RMS computation kernel</span>
 </code></pre></div>
 <p>Kernel-specific options and an explicitly supplied <code>num_cpu</code> take precedence.
 Environment overrides apply when the corresponding Python option has not been
@@ -2356,8 +2361,8 @@ set.</p>
 <p><code>num_cpu</code> controls VBPCApy's native kernels. NumPy/SciPy linear algebra can use
 a separate BLAS thread pool. Set its limits before starting Python, then
 measure the combination on the allocated compute node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nv">VBPCA_NUM_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w"> </span>python<span class="w"> </span>fit.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nv">VBPCA_NUM_THREADS</span><span class="o">=</span><span class="m">4</span><span class="w"> </span>python<span class="w"> </span>fit.py
 </code></pre></div>
 <p>This is a starting configuration, not a recommendation for every matrix.
 Compare native and BLAS thread counts separately. When running several fits
@@ -2387,22 +2392,20 @@ diagnostic output budget below. Sparse automatic mode retains observed sums.</p>
 <h2 id="memory-budget">Memory budget<a class="headerlink" href="#memory-budget" title="Permanent link">&para;</a></h2>
 <p><code>max_dense_bytes</code> bounds the combined persistent storage of the three full-shape
 fit diagnostics: reconstruction, latent variance and predictive variance. These
-are float64 arrays with the original feature-by-sample shape, even when input
-is sparse or empty rows/columns are removed during fitting. The default limit
+are float64 arrays with the shape of the input (samples x features), even when
+the input is sparse or empty rows/columns are removed during fitting. The default limit
 is 2,000,000,000 bytes. A request above the limit raises <code>ValueError</code> before
 fitting; exactly the limit is allowed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Limit the three fit outputs together to 512 MiB.</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_dense_bytes</span><span class="o">=</span><span class="mi">512</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Retain fitted factors without materializing those three outputs.</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">model_without_outputs</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">return_diagnostics</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Explicitly disable the output limit when sufficient memory is available.</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">model_without_limit</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_dense_bytes</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Limit the three fit outputs together to 512 MiB.</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_dense_bytes</span><span class="o">=</span><span class="mi">512</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Retain fitted factors without materializing those three outputs.</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">model_without_outputs</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">return_diagnostics</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Explicitly disable the output limit when sufficient memory is available.</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">model_without_limit</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_dense_bytes</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<p>For 5,846 features and 2,504 samples, the three outputs alone need about
+<p>For 2,504 samples and 5,846 features, the three outputs alone need about
 335 MiB. Factors, covariance stores, input copies, temporary arrays and allocator
 behavior are outside this limit, so it is not a bound on peak process memory.
 <code>return_diagnostics=False</code> omits those fit outputs; it does not bound temporary
@@ -2421,14 +2424,18 @@ selection, set <code>compute_explained_variance=False</code> and leave candidate
 metrics and no fitted estimator, so it has no persistent diagnostic outputs
 to charge. Its temporary scoring arrays remain outside this output limit.</p>
 <h2 id="runtime-report">Runtime report<a class="headerlink" href="#runtime-report" title="Permanent link">&para;</a></h2>
-<p>Add <code>runtime_report=1</code> to the low-level <code>pca_full()</code> call to see which thread
+<p>Construct the estimator with <code>runtime_report=True</code> to record which thread
 counts and accessor modes were selected:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py._pca_full</span><span class="w"> </span><span class="kn">import</span> <span class="n">pca_full</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">result</span> <span class="o">=</span> <span class="n">pca_full</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_report</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">runtime_report</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">report</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">runtime_report_</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">report</span><span class="p">)[:</span><span class="mi">5</span><span class="p">])</span>
 </code></pre></div>
-<p>The estimator exposes the same dictionary as <code>model.runtime_report_</code> when
-constructed with <code>runtime_report=True</code>.</p>
+<p>The low-level <code>pca_full()</code> function, which takes features x samples, returns
+the same dictionary with <code>runtime_report=1</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py._pca_full</span><span class="w"> </span><span class="kn">import</span> <span class="n">pca_full</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">result</span> <span class="o">=</span> <span class="n">pca_full</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">runtime_report</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
 <p>Component sweeps reuse measured execution settings within compatible
 power-of-two rank ranges by default. This reduces repeated tuning during
 <code>select_n_components</code>; set <code>SelectionConfig(reuse_runtime_policy=False)</code> for an
@@ -2515,21 +2522,22 @@ different implementations or a universal speed ordering. The tuner benchmarks
 </ul>
 <p>Set <code>dense_sufficient_statistics="auto"</code> (the default) to use the
 current density and rank policy. The policy is conservative and keeps the
-observed-cell implementation for the genomics study workload:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">dense_sufficient_statistics</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+observed-cell implementation for genotype-shaped data (thousands of samples
+and features, few missing cells):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">dense_sufficient_statistics</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
 </code></pre></div>
 <p>The runtime report records the requested mode, resolved score/loading modes,
 observed fraction, and thresholds. Explicit modes are useful for benchmarking.</p>
 <h2 id="posterior-variance-diagnostics">Posterior variance diagnostics<a class="headerlink" href="#posterior-variance-diagnostics" title="Permanent link">&para;</a></h2>
 <p>Full diagnostic output retains the reconstruction mean, posterior variance and
-predictive variance at every feature/sample cell. Predictive variance adds the
+predictive variance at every sample/feature cell. Predictive variance adds the
 observation noise to posterior variance. The contraction retains all loading
 and score covariance entries, shared pattern covariances and bias uncertainty;
 PPCA/MAP omit their absent covariance terms.</p>
 <p>Uncertainty is evaluated in rectangular blocks of at most 128 features and
 128 samples using matrix products. Covariance packing and outer products use
 only those blocks; NumPy scratch storage scales as
-<code>O(128 * rank**2 + 128**2)</code> rather than additional full feature-by-sample
+<code>O(128 * rank**2 + 128**2)</code> rather than additional full samples-by-features
 matrices. This excludes BLAS workspace and the required output itself.
 <code>max_dense_bytes</code> still checks combined diagnostic output storage, rather than
 peak process memory. Use <code>return_diagnostics=False</code> to omit full outputs.</p>

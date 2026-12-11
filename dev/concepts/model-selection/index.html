@@ -1408,10 +1408,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#cost-diagnostic-modes" class="md-nav__link">
+  <a href="#example-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cost diagnostic modes
+        Example data
       
     </span>
   </a>
@@ -1422,12 +1422,12 @@
   <a href="#select_n_components-sequential-sweep" class="md-nav__link">
     <span class="md-ellipsis">
       
-        select_n_components — sequential sweep
+        select_n_components: sequential sweep
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="select_n_components — sequential sweep">
+    <nav class="md-nav" aria-label="select_n_components: sequential sweep">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1480,15 +1480,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross_validate_components-k-fold-cv" class="md-nav__link">
+  <a href="#cross_validate_components-k-fold-cross-validation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        cross_validate_components — K-fold CV
+        cross_validate_components: K-fold cross-validation
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="cross_validate_components — K-fold CV">
+    <nav class="md-nav" aria-label="cross_validate_components: K-fold cross-validation">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1552,10 +1552,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross_validate_raw_components-training-only-preprocessing" class="md-nav__link">
+  <a href="#cross_validate_raw_components-preprocessing-fitted-within-each-fold" class="md-nav__link">
     <span class="md-ellipsis">
       
-        cross_validate_raw_components — training-only preprocessing
+        cross_validate_raw_components: preprocessing fitted within each fold
       
     </span>
   </a>
@@ -1574,10 +1574,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#optional-sequential-first-minimum" class="md-nav__link">
+  <a href="#sequential-first-minimum-selection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Optional sequential first minimum
+        Sequential first-minimum selection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reducing-cost-trace-overhead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reducing cost-trace overhead
       
     </span>
   </a>
@@ -2254,10 +2265,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#cost-diagnostic-modes" class="md-nav__link">
+  <a href="#example-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cost diagnostic modes
+        Example data
       
     </span>
   </a>
@@ -2268,12 +2279,12 @@
   <a href="#select_n_components-sequential-sweep" class="md-nav__link">
     <span class="md-ellipsis">
       
-        select_n_components — sequential sweep
+        select_n_components: sequential sweep
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="select_n_components — sequential sweep">
+    <nav class="md-nav" aria-label="select_n_components: sequential sweep">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2326,15 +2337,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross_validate_components-k-fold-cv" class="md-nav__link">
+  <a href="#cross_validate_components-k-fold-cross-validation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        cross_validate_components — K-fold CV
+        cross_validate_components: K-fold cross-validation
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="cross_validate_components — K-fold CV">
+    <nav class="md-nav" aria-label="cross_validate_components: K-fold cross-validation">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2398,10 +2409,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross_validate_raw_components-training-only-preprocessing" class="md-nav__link">
+  <a href="#cross_validate_raw_components-preprocessing-fitted-within-each-fold" class="md-nav__link">
     <span class="md-ellipsis">
       
-        cross_validate_raw_components — training-only preprocessing
+        cross_validate_raw_components: preprocessing fitted within each fold
       
     </span>
   </a>
@@ -2420,10 +2431,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#optional-sequential-first-minimum" class="md-nav__link">
+  <a href="#sequential-first-minimum-selection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Optional sequential first minimum
+        Sequential first-minimum selection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reducing-cost-trace-overhead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reducing cost-trace overhead
       
     </span>
   </a>
@@ -2451,60 +2473,45 @@
 
 
 <h1 id="model-selection">Model Selection<a class="headerlink" href="#model-selection" title="Permanent link">&para;</a></h1>
-<p>Public selection inputs and masks use <strong>samples x features</strong>. Explicit
-<code>xprobe</code> tables supplied to <code>select_n_components</code> use those axes too; CV
-constructs its own probes. Modern observation semantics are the default. A
-requested positive-rank selected model is a native <code>VBPCA</code>: its public arrays,
-conditional new-data projection and names/containers follow the
-<a href="../../api/migration-05/">0.5 contract</a>. The numerical selection targets are
-unchanged. For feature-first inputs and historical defaults, import the helpers
-from <code>vbpca_py.legacy</code>; do not infer orientation from a matrix's dimensions.
-The <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/example_component_selection.py">native selection example</a>
-is executed in the test suite.</p>
-<h2 id="cost-diagnostic-modes">Cost diagnostic modes<a class="headerlink" href="#cost-diagnostic-modes" title="Permanent link">&para;</a></h2>
-<p>Selection preserves full per-iteration cost traces by default, including when
-the selection metric is PRMS. Cost-driven selection and stopping, and requested
-replay evidence, retain those traces.</p>
-<p>For an explicitly fixed PRMS stopping policy that does not consume cost, opt in
-to a single cost evaluation per fitted candidate:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectionConfig</span><span class="p">,</span> <span class="n">select_n_components</span>
+<p>VBPCApy offers three ways to choose the number of latent components <span class="arithmatex">\(k\)</span>:</p>
+<ul>
+<li><code>select_n_components</code> fits one model per candidate and compares them on
+  held-out probe entries or on the variational cost;</li>
+<li><code>cross_validate_components</code> repeats that comparison over K folds of the
+  observed entries;</li>
+<li><code>cross_validate_raw_components</code> does the same for a raw mixed-type table,
+  fitting the preprocessing again within each fold.</li>
+</ul>
+<p>All three take samples × features input, with <code>NaN</code> (or an explicit mask) for
+missing entries. The selected count is the number of components that best
+predicts withheld entries, or that minimizes the cost. It is not a test of how
+many components are statistically significant. A selected positive-rank model
+is a native <code>VBPCA</code> estimator. The feature-first versions of these helpers,
+with their historical defaults, remain in <code>vbpca_py.legacy</code> for reproducing
+pre-0.5 analyses. The
+<a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/example_component_selection.py">component-selection example</a>
+runs in the test suite.</p>
+<h2 id="example-data">Example data<a class="headerlink" href="#example-data" title="Permanent link">&para;</a></h2>
+<p>The examples on this page use an incomplete matrix of 150 samples and 20
+features with a rank-three signal:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">trace</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">select_n_components</span><span class="p">(</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">X</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">components</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">config</span><span class="o">=</span><span class="n">SelectionConfig</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"prms"</span><span class="p">,</span> <span class="n">cost_diagnostics</span><span class="o">=</span><span class="s2">"endpoint"</span><span class="p">),</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">record_cost</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">convergence_criteria</span><span class="o">=</span><span class="p">{</span><span class="s2">"cost"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"composite"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">signal</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">150</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">@</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">X</span> <span class="o">=</span> <span class="n">signal</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">X</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
 </code></pre></div>
-<p>Endpoint mode preserves fitted factors, the stopping policy, selected capacity
-and the historical returned-iteration cost. If probe stopping restores an
-earlier iteration, its cost is evaluated using that saved state. Earlier cost
-trace entries remain <code>NaN</code>; endpoint mode cannot supply a replay trace. An
-initialization-only return and the mean-only rank-zero candidate have no
-iterative variational cost, so their cost remains <code>NaN</code>.</p>
-<p>The fitter rejects endpoint mode with <code>record_cost=True</code> or any enabled
-cost-consuming event, including relative/curvature cost stops and composite
-<code>elbo_rel</code>. Cost-based capacity selection requires trace mode. No stopping
-criterion is silently disabled. <code>SelectionConfig.cost_diagnostics</code> controls
-the selection sweep; standalone <code>VBPCA</code>/<code>pca_full</code> also accept the fit option
-<code>cost_diagnostics="endpoint"</code>. Cross-validation accepts that fit option and
-records the mode in its result table. Candidate traces and requested runtime
-reports retain diagnostic-mode provenance.</p>
-<p>The <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/benchmark_study.md#selection-cost-diagnostics">paired sweep benchmark</a>
-compares total sweep time, endpoint metrics and cost-evaluation counts.</p>
-<p>VBPCApy provides two strategies for choosing the number of latent components <span class="arithmatex">\(k\)</span>:
-a sequential sweep and K-fold cross-validation.</p>
-<h2 id="select_n_components-sequential-sweep"><code>select_n_components</code> — sequential sweep<a class="headerlink" href="#select_n_components-sequential-sweep" title="Permanent link">&para;</a></h2>
+<h2 id="select_n_components-sequential-sweep"><code>select_n_components</code>: sequential sweep<a class="headerlink" href="#select_n_components-sequential-sweep" title="Permanent link">&para;</a></h2>
 <p>Fits VB-PCA for each positive candidate <span class="arithmatex">\(k\)</span> and selects the best according to a
 chosen metric. An explicitly requested rank zero is evaluated as a closed-form
 mean-only model.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">select_n_components</span><span class="p">,</span> <span class="n">SelectionConfig</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">SelectionConfig</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"cost"</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_trials</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">config</span> <span class="o">=</span> <span class="n">SelectionConfig</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"cost"</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_trials</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">trace</span><span class="p">,</span> <span class="n">best_model</span> <span class="o">=</span> <span class="n">select_n_components</span><span class="p">(</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span> <span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">X</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Selected k:"</span><span class="p">,</span> <span class="n">best_k</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="available-metrics">Available metrics<a class="headerlink" href="#available-metrics" title="Permanent link">&para;</a></h3>
 <table>
@@ -2521,7 +2528,7 @@ mean-only model.</p>
 </tr>
 <tr>
 <td><code>"prms"</code></td>
-<td>Probe-set RMS — reconstruction error on held-out entries. Requires a probe set via <code>xprobe</code> or <code>xprobe_fraction</code>.</td>
+<td>Held-out RMS error on the probe entries. Requires a probe set via <code>xprobe</code> or <code>xprobe_fraction</code>. Lower is better.</td>
 </tr>
 <tr>
 <td><code>"rms"</code></td>
@@ -2598,12 +2605,12 @@ entries report <code>runtime_policy_source</code>, <code>runtime_policy_regime</
 <h3 id="return-value">Return value<a class="headerlink" href="#return-value" title="Permanent link">&para;</a></h3>
 <p><code>select_n_components</code> returns a 4-tuple:</p>
 <ol>
-<li><code>best_k</code> — the selected number of components.</li>
-<li><code>best_metrics</code> — endpoint metrics dict for the winning <span class="arithmatex">\(k\)</span>.</li>
-<li><code>trace</code> — list of per-<span class="arithmatex">\(k\)</span> metric dicts.</li>
-<li><code>best_model</code> — the fitted <code>VBPCA</code> instance when requested and a positive rank wins; otherwise <code>None</code>.</li>
+<li><code>best_k</code>: the selected number of components.</li>
+<li><code>best_metrics</code>: the metrics of the selected candidate at the end of its fit.</li>
+<li><code>trace</code>: one metrics dictionary per fitted candidate.</li>
+<li><code>best_model</code>: the fitted <code>VBPCA</code> estimator when <code>return_best_model=True</code> and a positive rank is selected; otherwise <code>None</code>.</li>
 </ol>
-<h2 id="cross_validate_components-k-fold-cv"><code>cross_validate_components</code> — K-fold CV<a class="headerlink" href="#cross_validate_components-k-fold-cv" title="Permanent link">&para;</a></h2>
+<h2 id="cross_validate_components-k-fold-cross-validation"><code>cross_validate_components</code>: K-fold cross-validation<a class="headerlink" href="#cross_validate_components-k-fold-cross-validation" title="Permanent link">&para;</a></h2>
 <p>Partitions the <em>observed entries</em> (not full rows) into folds, fits on each
 training fold, and evaluates on the held-out fold.</p>
 <p>Cross-validation currently accepts dense matrices only. It uses held-out probe
@@ -2614,14 +2621,14 @@ construction preserves at least one training observation in every non-empty
 row and column.</p>
 <p>CV constructs its own probes: do not pass <code>xprobe</code> or a positive
 <code>xprobe_fraction</code>. Explicit capacities must be integral, nonnegative and no
-larger than either data dimension. The legacy helpers preserve the previous
-capacity handling for compatibility.</p>
+larger than either data dimension.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_validate_components</span><span class="p">,</span> <span class="n">CVConfig</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">CVConfig</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"prms"</span><span class="p">,</span> <span class="n">one_se_rule</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">config</span> <span class="o">=</span> <span class="n">CVConfig</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"prms"</span><span class="p">,</span> <span class="n">one_se_rule</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">results</span> <span class="o">=</span> <span class="n">cross_validate_components</span><span class="p">(</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">config</span><span class="o">=</span><span class="n">cfg</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">X</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Selected k:"</span><span class="p">,</span> <span class="n">best_k</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="cvconfig-fields"><code>CVConfig</code> fields<a class="headerlink" href="#cvconfig-fields" title="Permanent link">&para;</a></h3>
 <table>
@@ -2700,19 +2707,35 @@ cells, reading the reconstructed block as level probabilities: <code>brier</code
 is bounded and usually the most useful of the three; the log score is dominated
 by cells whose observed level receives almost no predicted mass, because a
 Gaussian low-rank reconstruction is not a calibrated categorical model.</p>
+<p>The example table has three categorical variables (coded 0, 1, 2) and one
+continuous variable, all driven by one latent variable:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoEncoder</span><span class="p">,</span> <span class="n">CVConfig</span><span class="p">,</span> <span class="n">cross_validate_components</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">encoder</span> <span class="o">=</span> <span class="n">AutoEncoder</span><span class="p">(</span><span class="n">binary</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">Z</span> <span class="o">=</span> <span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>  <span class="c1"># samples x features</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">cv</span> <span class="o">=</span> <span class="n">cross_validate_components</span><span class="p">(</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">Z</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">config</span><span class="o">=</span><span class="n">CVConfig</span><span class="p">(</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">encoding_schema</span><span class="o">=</span><span class="n">encoder</span><span class="o">.</span><span class="n">encoding_schema_</span><span class="p">,</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">selection_rule</span><span class="o">=</span><span class="s2">"first_minimum"</span><span class="p">,</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">metric</span><span class="o">=</span><span class="s2">"brier"</span><span class="p">,</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="p">),</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">n</span> <span class="o">=</span> <span class="mi">200</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">latent</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">digitize</span><span class="p">(</span><span class="n">latent</span> <span class="o">+</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">table</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">codes</span><span class="p">,</span> <span class="n">latent</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">)])</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">table</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">encoder</span> <span class="o">=</span> <span class="n">AutoEncoder</span><span class="p">(</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">column_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"categorical"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"continuous"</span><span class="p">],</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">binary</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">,</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="n">Z</span> <span class="o">=</span> <span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>  <span class="c1"># samples x encoded features</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">cv</span> <span class="o">=</span> <span class="n">cross_validate_components</span><span class="p">(</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="n">Z</span><span class="p">,</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">config</span><span class="o">=</span><span class="n">CVConfig</span><span class="p">(</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>        <span class="n">encoding_schema</span><span class="o">=</span><span class="n">encoder</span><span class="o">.</span><span class="n">encoding_schema_</span><span class="p">,</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        <span class="n">selection_rule</span><span class="o">=</span><span class="s2">"first_minimum"</span><span class="p">,</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        <span class="n">metric</span><span class="o">=</span><span class="s2">"brier"</span><span class="p">,</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="p">),</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="p">)</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Selected k:"</span><span class="p">,</span> <span class="n">best_k</span><span class="p">)</span>
 </code></pre></div>
 <p>The fitted schema records variable kind, category order, encoded columns,
 reference category, centering offsets and block weights. Scores first undo
@@ -2739,35 +2762,49 @@ one-hot encoder is learned at fit time and remains fixed on transform.</p>
 <p>Variable-cell reconstruction CV predicts missing cells of the same samples;
 sample-wise sklearn CV evaluates held-out samples. These answer different
 prediction questions.</p>
-<h2 id="cross_validate_raw_components-training-only-preprocessing"><code>cross_validate_raw_components</code> — training-only preprocessing<a class="headerlink" href="#cross_validate_raw_components-training-only-preprocessing" title="Permanent link">&para;</a></h2>
+<h2 id="cross_validate_raw_components-preprocessing-fitted-within-each-fold"><code>cross_validate_raw_components</code>: preprocessing fitted within each fold<a class="headerlink" href="#cross_validate_raw_components-preprocessing-fitted-within-each-fold" title="Permanent link">&para;</a></h2>
 <p>Pass a dense <strong>samples-by-original-variables</strong> table and a factory returning a
 fresh <code>AutoEncoder</code> with explicit <code>column_types</code> and <code>handle_unknown="raise"</code>.
 The raw mask has that same shape. Holdouts are assigned using only this
 observation pattern and <code>CVConfig.seed</code>; changing held-out values cannot affect
 fold assignments or the fitted preprocessing in that fold.</p>
+<p>The example raw table has a yes/no answer, a continuous measurement and an
+ordered rating, with 5% of cells missing:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoEncoder</span><span class="p">,</span> <span class="n">CVConfig</span><span class="p">,</span> <span class="n">cross_validate_raw_components</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_encoder</span><span class="p">():</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="k">return</span> <span class="n">AutoEncoder</span><span class="p">(</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="n">column_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"categorical"</span><span class="p">,</span> <span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">],</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="n">column_levels</span><span class="o">=</span><span class="p">[[</span><span class="s2">"no"</span><span class="p">,</span> <span class="s2">"yes"</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">]],</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="n">binary</span><span class="o">=</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">mean_center_ohe</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="n">block_weighting</span><span class="o">=</span><span class="s2">"equal_variance"</span><span class="p">,</span> <span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">folds</span> <span class="o">=</span> <span class="n">cross_validate_raw_components</span><span class="p">(</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">X</span><span class="p">,</span> <span class="n">encoder_factory</span><span class="o">=</span><span class="n">make_encoder</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">config</span><span class="o">=</span><span class="n">CVConfig</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"brier"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>                    <span class="n">selection_rule</span><span class="o">=</span><span class="s2">"first_minimum"</span><span class="p">,</span> <span class="n">early_stop</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">120</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>  <span class="c1"># samples x original variables</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">shared</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">raw</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">shared</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"yes"</span><span class="p">,</span> <span class="s2">"no"</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">raw</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">50</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="p">(</span><span class="n">shared</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">120</span><span class="p">))</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">raw</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)[</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">np</span><span class="o">.</span><span class="n">digitize</span><span class="p">(</span><span class="n">shared</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">120</span><span class="p">),</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">]</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">raw</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_encoder</span><span class="p">():</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="k">return</span> <span class="n">AutoEncoder</span><span class="p">(</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>        <span class="n">column_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"categorical"</span><span class="p">,</span> <span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">],</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>        <span class="n">column_levels</span><span class="o">=</span><span class="p">[[</span><span class="s2">"no"</span><span class="p">,</span> <span class="s2">"yes"</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">]],</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>        <span class="n">binary</span><span class="o">=</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">mean_center_ohe</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>        <span class="n">block_weighting</span><span class="o">=</span><span class="s2">"equal_variance"</span><span class="p">,</span> <span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">,</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="p">)</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">folds</span> <span class="o">=</span> <span class="n">cross_validate_raw_components</span><span class="p">(</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="n">raw</span><span class="p">,</span> <span class="n">encoder_factory</span><span class="o">=</span><span class="n">make_encoder</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">config</span><span class="o">=</span><span class="n">CVConfig</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"brier"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>                    <span class="n">selection_rule</span><span class="o">=</span><span class="s2">"first_minimum"</span><span class="p">,</span> <span class="n">early_stop</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="n">maxiters</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="p">)</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Selected k:"</span><span class="p">,</span> <span class="n">best_k</span><span class="p">)</span>
 </code></pre></div>
 <p>All nontraining raw cells are replaced with NaNs before fitting each encoder.
 Its fitted means, scales, category order and weights then transform both
 training and held-out cells. Every encoded indicator belonging to a raw cell
 shares that cell's observation mask. The same fitted encoder is reused for all
 candidate ranks, including early stopping. The three return values are selected
-capacity, aggregate records and <code>PreprocessedFold</code> audit objects. To inspect
+capacity, aggregate records and one <code>PreprocessedFold</code> per fold, which
+exposes the fold's masks, encoded matrices and fitted encoder. To inspect
 preprocessing alone, call <code>prepare_raw_cv_folds</code> with the same inputs.</p>
 <p>Each fold's <code>training</code> and <code>held_out</code> arrays have shape
 <code>(n_samples, n_encoded_features)</code>. <code>numeric_scores(prediction)</code> accepts that
@@ -2813,8 +2850,8 @@ installed-package example in <code>scripts/example_raw_cell_cv.py</code>.</p>
 <tbody>
 <tr>
 <td><strong>Speed</strong></td>
-<td>Faster — one fit per <span class="arithmatex">\(k\)</span></td>
-<td>Slower — <span class="arithmatex">\(k \times \text{n\_splits}\)</span> fits</td>
+<td>Faster: one fit per <span class="arithmatex">\(k\)</span></td>
+<td>Slower: <span class="arithmatex">\(k \times \text{n\_splits}\)</span> fits</td>
 </tr>
 <tr>
 <td><strong>Reliability</strong></td>
@@ -2828,7 +2865,7 @@ installed-package example in <code>scripts/example_raw_cell_cv.py</code>.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="optional-sequential-first-minimum">Optional sequential first minimum<a class="headerlink" href="#optional-sequential-first-minimum" title="Permanent link">&para;</a></h2>
+<h2 id="sequential-first-minimum-selection">Sequential first-minimum selection<a class="headerlink" href="#sequential-first-minimum-selection" title="Permanent link">&para;</a></h2>
 <p><code>CVConfig(selection_rule="first_minimum", early_stop=True)</code> evaluates each
 capacity on every fold before deciding whether to continue. At adjacent
 capacities <code>k</code> and <code>k_next</code>, it stops when
@@ -2853,14 +2890,48 @@ first minimum 1 after evaluating capacities 0–2. Full-grid minimum and one-SE
 both select 3. A prefix cannot rule out that later improvement. Requesting
 <code>early_stop=True</code> with <code>selection_rule="one_se"</code> or <code>"minimum"</code> raises
 <code>ValueError</code>. The default remains a full one-SE sweep.</p>
-<p>Capacity is the dimension fitted during prediction. A downstream significance
-procedure can return a different signal rank and requires its own calibration.
-Agreement of the first-minimum prefixes does not establish that calibration,
-and timing measurements do not establish an adoption policy. Retain full
-sweeps and fixed fitting settings when qualifying a particular application.
-The <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/benchmark_study.md#sequential-capacity-qualification">bounded comparison procedure</a>
-records evaluated capacities, fit count, wall/CPU cost and independent held-out
-predictive diagnostics without changing the selection default.</p>
+<p>The selected capacity is the number of components used for prediction. A
+separate significance procedure can select a different number of signal
+components and needs its own calibration. When choosing a selection rule for
+an application, compare it with a full sweep under fixed fitting settings. The
+<a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/benchmark_study.md#sequential-capacity-qualification">benchmark procedure</a>
+records the evaluated capacities, number of fits, run time and held-out
+predictive diagnostics for such a comparison.</p>
+<h2 id="reducing-cost-trace-overhead">Reducing cost-trace overhead<a class="headerlink" href="#reducing-cost-trace-overhead" title="Permanent link">&para;</a></h2>
+<p>Selection records the cost at every iteration by default, even when the
+selection metric is the probe error. Cost-based selection and stopping, and
+convergence replay, need those traces.</p>
+<p>For an explicitly fixed PRMS stopping policy that does not consume cost, opt in
+to a single cost evaluation per fitted candidate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectionConfig</span><span class="p">,</span> <span class="n">select_n_components</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">best_k</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">trace</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">select_n_components</span><span class="p">(</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">X</span><span class="p">,</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">components</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">config</span><span class="o">=</span><span class="n">SelectionConfig</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"prms"</span><span class="p">,</span> <span class="n">cost_diagnostics</span><span class="o">=</span><span class="s2">"endpoint"</span><span class="p">),</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">xprobe_fraction</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">record_cost</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">convergence_criteria</span><span class="o">=</span><span class="p">{</span><span class="s2">"cost"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"composite"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="p">)</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nb">print</span><span class="p">([(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"k"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"cost"</span><span class="p">])</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">trace</span><span class="p">])</span>
+</code></pre></div>
+<p>Endpoint mode leaves the fitted factors, the stopping policy, the selected
+capacity and the cost at the returned iteration unchanged. If probe stopping restores an
+earlier iteration, its cost is evaluated using that saved state. Earlier cost
+trace entries remain <code>NaN</code>; endpoint mode cannot supply a replay trace. An
+initialization-only return and the mean-only rank-zero candidate have no
+iterative variational cost, so their cost remains <code>NaN</code>.</p>
+<p>The fitter rejects endpoint mode with <code>record_cost=True</code> or any enabled
+cost-consuming event, including relative/curvature cost stops and composite
+<code>elbo_rel</code>. Cost-based capacity selection requires trace mode. No stopping
+criterion is silently disabled. <code>SelectionConfig.cost_diagnostics</code> controls
+the selection sweep; standalone <code>VBPCA</code>/<code>pca_full</code> also accept the fit option
+<code>cost_diagnostics="endpoint"</code>. Cross-validation accepts that fit option and
+records the mode in its result table. Candidate traces and runtime reports
+record which mode was used.</p>
+<p>The <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/benchmark_study.md#selection-cost-diagnostics">paired sweep benchmark</a>
+compares total sweep time, endpoint metrics and cost-evaluation counts.</p>
 
 
 

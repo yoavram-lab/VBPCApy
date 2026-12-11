@@ -1826,6 +1826,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1865,7 +1876,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2232,7 +2243,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2360,7 +2371,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2399,7 +2410,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2460,7 +2471,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_4" class="md-nav__link">
+  <a href="#changed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2840,6 +2851,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2879,7 +2901,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -3246,7 +3268,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -3374,7 +3396,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -3413,7 +3435,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -3474,7 +3496,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_4" class="md-nav__link">
+  <a href="#changed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -3593,6 +3615,15 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   of the <code>vbpca_py.legacy</code> adapter, and check each pull request for breaking
   public API changes against the latest release.</li>
 </ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Teach the native samples x features estimator in every tutorial, how-to and
+  concept page; <code>vbpca_py.legacy</code> now appears only where a page explains or
+  demonstrates the pre-0.5 interface. Each page defines its own example data,
+  and the genomics tutorial simulates a dosage matrix.</li>
+<li>Execute every Python block on every documentation page in the test suite,
+  not only the quickstart and two tutorials.</li>
+</ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Correct the native component-selection example and documentation of native
@@ -3666,7 +3697,7 @@ adapter. Python 3.11-3.14 and scikit-learn &gt;=1.8 are required.</p>
   Initialization continues to accept warm-start mappings and MAT filenames.</p>
 </li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
 <p>Preserve unselected stored zeros in modern sparse automatic probes and
@@ -4110,7 +4141,7 @@ preprocessing intentionally change the CV methodology for mixed encodings.</p>
 <li>New genomics-dosage and sparse-CSR tutorials document missing-value semantics,
   filtering, scaling, and memory-aware workflows (#181, #213).</li>
 </ul>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>recommend_config()</code> now selects post-factor mean/RMS ordering after the
   registered modern-defaults study found equal or lower rank error with
@@ -4220,7 +4251,7 @@ preprocessing intentionally change the CV methodology for mixed encodings.</p>
 <li>Convergence-angle logging now handles complete ARD pruning without reducing an empty principal-angle array. Stable empty subspaces have angle zero; a transition to or from an empty subspace uses the maximal angle so it cannot trigger premature angle convergence (#128).</li>
 <li><code>select_n_components()</code> now passes its prepared probe mask explicitly into each candidate fit and seeds that mask from the caller's <code>random_state</code>. This prevents a second, differently seeded holdout inside <code>VBPCA.fit()</code> and makes a one-candidate sweep match the corresponding direct fit (#130).</li>
 </ul>
-<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Four coarse <code>recommend_config()</code> buckets now use validated convergence
   margins instead of suppressing every convergence stop through their full
@@ -4264,7 +4295,7 @@ preprocessing intentionally change the CV methodology for mixed encodings.</p>
 <li>Convergence diagnostics exposed as fitted attributes: <code>n_iter_</code>, <code>convergence_reason_</code>, <code>learning_curve_</code> on <code>VBPCA</code>, plus per-trial <code>n_iter</code>/<code>convergence_reason</code> in <code>select_n_components</code> traces (#100, closes #99).</li>
 <li>Public documentation site (MkDocs + GitHub Pages).</li>
 </ul>
-<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>scikit-learn is now an optional dependency rather than a hard import (#105).</li>
 </ul>
@@ -4294,7 +4325,7 @@ preprocessing intentionally change the CV methodology for mixed encodings.</p>
 <li><code>variance_</code> attribute now available on best model returned by <code>select_n_components</code> (#85).</li>
 <li><code>'rms'</code> added to <code>_Metric</code> type hint in model selection (#57).</li>
 </ul>
-<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
+<h3 id="changed_5">Changed<a class="headerlink" href="#changed_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Skip octave-parity CI job when only irrelevant files changed (#88).</li>
 <li>Document RMS oscillation workaround (center data before fitting) in Known Limitations.</li>
