@@ -449,6 +449,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#additional-development-wheel-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Additional development wheel targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2433,6 +2444,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#additional-development-wheel-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Additional development wheel targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2542,6 +2564,13 @@ arm64, and Windows amd64:</p>
 <p>With plotting support:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>vbpca-py<span class="o">[</span>plot<span class="o">]</span>
 </code></pre></div>
+<h2 id="additional-development-wheel-targets">Additional development wheel targets<a class="headerlink" href="#additional-development-wheel-targets" title="Permanent link">&para;</a></h2>
+<p>The development release workflow also builds and tests Linux aarch64 and Intel
+macOS x86_64 wheels for Python 3.11–3.14, alongside the three existing targets.
+It requires all twenty wheels and the source archive before publishing. A manual
+workflow run builds and qualifies artifacts without uploading to PyPI. These
+additional targets do not change the wheel availability of an existing release;
+until a release includes them, install from source on those platforms.</p>
 <h2 id="from-source">From source<a class="headerlink" href="#from-source" title="Permanent link">&para;</a></h2>
 <p>Building from source requires Eigen and a C++14-compatible compiler.</p>
 <p>Source checkouts can carry an unreleased <code>.dev</code> version while a release is
