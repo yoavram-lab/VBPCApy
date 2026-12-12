@@ -4,11 +4,17 @@
 Generates a low-rank matrix, masks a fraction of entries as missing,
 fits VB-PCA, selects the number of components, and reports reconstruction
 quality on the held-out entries.
+
+Pass ``--save DIRECTORY`` to save a labeled reconstruction plot using the
+optional plotting extra. Fitting and selection retain their existing defaults.
 """
 
 from __future__ import annotations
 
+import argparse
 import logging
+from importlib.util import find_spec
+from pathlib import Path
 
 import numpy as np
 
@@ -18,8 +24,55 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger(__name__)
 
 
+def _save_reconstruction_plot(x_clean, x_hat, observed, directory):
+    """Save observed/held-out cell comparisons without refitting the model.
+
+    Returns:
+        Path of the saved PNG, replacing that filename if it already exists.
+    """
+    import matplotlib.pyplot as plt
+
+    directory.mkdir(parents=True, exist_ok=True)
+    destination = directory / "reconstruction.png"
+    limits = (min(x_clean.min(), x_hat.min()), max(x_clean.max(), x_hat.max()))
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharex=True, sharey=True)
+    try:
+        for ax, selected, label, color in zip(
+            axes,
+            (observed, ~observed),
+            ("Observed during fitting", "Held out from fitting"),
+            ("#0072B2", "#D55E00"),
+            strict=True,
+        ):
+            ax.scatter(x_clean[selected], x_hat[selected], s=7, alpha=0.3, color=color)
+            ax.plot(limits, limits, "k--", linewidth=1, label="Identity")
+            ax.set_title(f"{label} (n={np.count_nonzero(selected):,})")
+            ax.set_xlabel("Generated value (including noise)")
+            ax.set_xlim(limits)
+            ax.set_ylim(limits)
+            ax.set_aspect("equal", adjustable="box")
+            ax.legend()
+        axes[0].set_ylabel("Reconstructed value")
+        fig.suptitle("One synthetic missing-data reconstruction")
+        fig.tight_layout()
+        fig.savefig(destination, dpi=160)
+    finally:
+        plt.close(fig)
+    return destination
+
+
 def main() -> None:
     """Run a VB-PCA missing-data demonstration."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--save",
+        type=Path,
+        metavar="DIRECTORY",
+        help="Save reconstruction.png in DIRECTORY (requires the plot extra).",
+    )
+    args = parser.parse_args()
+    if args.save is not None and find_spec("matplotlib") is None:
+        parser.error("--save requires Matplotlib: pip install 'vbpca-py[plot]'")
     rng = np.random.default_rng(42)
 
     # -- generate low-rank data (features × samples) --
@@ -74,6 +127,10 @@ def main() -> None:
             best_k,
             ", ".join(f"{v:.3f}" for v in ev[:best_k]),
         )
+
+    if args.save is not None:
+        saved = _save_reconstruction_plot(x_clean, x_hat, mask, args.save)
+        log.info("Saved reconstruction plot: %s", saved)
 
     log.info("Done.")
 
