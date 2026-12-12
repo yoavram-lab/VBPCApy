@@ -46,6 +46,10 @@ bench:
 bench-genomics-storage *args:
 	uv run --extra analysis python analysis/benchmark_genomics_storage.py {{args}}
 
+# Save the feature-first missing-data example plot in a chosen directory.
+example-missing directory="results/missing-pca":
+	uv run --extra plot python scripts/example_missing_pca.py --save {{quote(directory)}}
+
 # Run a lightweight smoke subset (parity + sparse preprocessing).
 test-smoke:
 	uv run pytest -q tests/test_octave_parity_smoke.py tests/test_preprocessing_sparse.py

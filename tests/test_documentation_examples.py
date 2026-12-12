@@ -311,3 +311,33 @@ def test_reference_checker_refuses_missing_page_coverage(tmp_path):
     checker = runpy.run_path(str(ROOT / "scripts/check_public_examples.py"))
     with pytest.raises(RuntimeError, match=r"missing=.*recommend_config"):
         checker["check_examples"](tmp_path)
+
+
+@pytest.mark.docs
+def test_missing_pca_example_saves_actual_reconstruction_plot(tmp_path):
+    """The documented optional command must create a readable, nonblank PNG."""
+    import os
+
+    import matplotlib.image as mpimg
+
+    destination = tmp_path / "saved reconstruction"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/example_missing_pca.py"),
+            "--save",
+            str(destination),
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "MPLBACKEND": "Agg"},
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert "Saved reconstruction plot:" in completed.stderr
+    image = mpimg.imread(destination / "reconstruction.png")
+    assert image.ndim == 3
+    assert image.shape[0] > 100
+    assert image.shape[1] > 100
+    assert np.ptp(image[..., :3]) > 0

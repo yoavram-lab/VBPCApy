@@ -79,6 +79,21 @@ adapter retains the feature-first interface and historical defaults. Consult the
 [0.5 migration guide](https://yoavram-lab.github.io/VBPCApy/dev/api/migration-05/)
 before changing an established workflow.
 
+The existing feature-first missing-data demonstration can also save a comparison
+of generated and reconstructed values for observed and held-out cells:
+
+```bash
+just example-missing results/missing-pca
+# Or: uv run --extra plot python scripts/example_missing_pca.py --save results/missing-pca
+```
+
+This writes `reconstruction.png` (replacing that file if present). Without
+`--save`, the script prints its existing summaries and does not import Matplotlib.
+It retains the legacy orientation, training-RMS component selection and fitting
+defaults. One synthetic reconstruction does not establish convergence, predictive
+accuracy or uncertainty calibration; use the tutorials above for validation
+workflows.
+
 ## Support and contribute
 
 Report a reproducible example, package version and input shape in
