@@ -17,9 +17,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
-- Optionally save an observed/held-out reconstruction plot from the existing
-  feature-first missing-data example with `--save DIRECTORY`; fitting defaults
-  and component selection remain unchanged.
+- Optionally save reconstruction, scree, absolute explained-variance and
+  candidate training-RMS selection plots from the existing feature-first
+  missing-data example with `--save DIRECTORY`; fitting defaults and component
+  selection remain unchanged.
 
 - Build and test native Linux aarch64 and Intel macOS x86_64 wheels in the
   release workflow, and require all five platform targets in the artifact gate.
