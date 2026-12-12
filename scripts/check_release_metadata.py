@@ -103,7 +103,7 @@ def check_release_metadata(root: Path, release_tag: str | None = None) -> None:
     """
     version = _project_version(root / "pyproject.toml")
     expected_tag = f"v{version}"
-    supplied_tag = release_tag or os.environ.get("RELEASE_TAG")
+    supplied_tag = release_tag or os.environ.get("RELEASE_TAG") or None
     tag = supplied_tag or expected_tag
     citation_version = _cff_value(root / "CITATION.cff", "version")
     citation_date = _cff_value(root / "CITATION.cff", "date-released")

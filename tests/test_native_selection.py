@@ -65,17 +65,19 @@ def _selection(x, **options):
     )
 
 
-def _assert_records(actual, expected):
+def _assert_records(actual, expected, *, roundoff=0.0):
     if isinstance(expected, dict):
         assert actual.keys() == expected.keys()
         for key in expected:
-            _assert_records(actual[key], expected[key])
+            _assert_records(actual[key], expected[key], roundoff=roundoff)
     elif isinstance(expected, list | tuple):
         assert len(actual) == len(expected)
         for value, reference in zip(actual, expected, strict=True):
-            _assert_records(value, reference)
+            _assert_records(value, reference, roundoff=roundoff)
     elif isinstance(expected, np.ndarray | float | np.floating):
-        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(
+            actual, expected, rtol=roundoff, atol=roundoff, equal_nan=True
+        )
     else:
         assert actual == expected
 
@@ -95,7 +97,10 @@ def test_native_selection_matches_explicit_feature_first_reference(algorithm, mo
         xprobe=probe.T,
         **OPTIONS,
     )
-    _assert_records(actual[:3], expected[:3])
+    # Independently executed diagnostic reductions can differ by float64
+    # roundoff across platforms. Rank/record structure and fitted arrays below
+    # still require exact equality; other record comparisons remain exact.
+    _assert_records(actual[:3], expected[:3], roundoff=8 * np.finfo(np.float64).eps)
     model, reference = actual[-1], expected[-1]
     assert type(model) is VBPCA
     assert type(reference) is legacy.VBPCA
@@ -217,7 +222,9 @@ def test_cellwise_cv_transposes_feature_groups_and_preserves_metric_records(metr
     expected = legacy.cross_validate_components(
         x.T, components=[0, 1], config=cfg, compat_mode="modern", **OPTIONS
     )
-    _assert_records(actual, expected)
+    # This independently executed axis-adapter comparison has the same
+    # float64 diagnostic-roundoff boundary as the selection comparison above.
+    _assert_records(actual, expected, roundoff=8 * np.finfo(np.float64).eps)
 
 
 @pytest.mark.parametrize("components", [[], [-1], [1.5], [True], [np.nan], [6]])

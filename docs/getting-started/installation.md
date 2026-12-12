@@ -22,6 +22,15 @@ With plotting support:
 pip install vbpca-py[plot]
 ```
 
+## Additional development wheel targets
+
+The development release workflow also builds and tests Linux aarch64 and Intel
+macOS x86_64 wheels for Python 3.11–3.14, alongside the three existing targets.
+It requires all twenty wheels and the source archive before publishing. A manual
+workflow run builds and qualifies artifacts without uploading to PyPI. These
+additional targets do not change the wheel availability of an existing release;
+until a release includes them, install from source on those platforms.
+
 ## From source
 
 Building from source requires Eigen and a C++14-compatible compiler.

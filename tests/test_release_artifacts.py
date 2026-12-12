@@ -6,6 +6,8 @@ import importlib.util
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+import pytest
+
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any
@@ -28,7 +30,9 @@ missing_artifacts = _load_checker()
 
 PLATFORM_TAGS = (
     "manylinux_2_27_x86_64.manylinux_2_28_x86_64",
+    "manylinux_2_28_aarch64",
     "macosx_14_0_arm64",
+    "macosx_13_0_x86_64",
     "win_amd64",
 )
 
@@ -76,7 +80,9 @@ def test_missing_python_version_is_reported_per_platform(tmp_path: Path) -> None
 
     assert missing_artifacts(dist, pyproject) == [
         "cp314 wheel for linux x86_64",
+        "cp314 wheel for linux aarch64",
         "cp314 wheel for macOS arm64",
+        "cp314 wheel for macOS x86_64",
         "cp314 wheel for Windows amd64",
     ]
 
@@ -99,4 +105,24 @@ def test_free_threaded_and_other_version_wheels_do_not_count(tmp_path: Path) -> 
         (dist / f"vbpca_py-1.2.3-cp314-cp314t-{platform}.whl").touch()
         (dist / f"vbpca_py-1.2.2-cp314-cp314-{platform}.whl").touch()
 
-    assert len(missing_artifacts(dist, pyproject)) == 3
+    assert len(missing_artifacts(dist, pyproject)) == 5
+
+
+@pytest.mark.parametrize(
+    ("platform_tag", "platform_name"),
+    [
+        ("manylinux_2_27_x86_64.manylinux_2_28_x86_64", "linux x86_64"),
+        ("manylinux_2_28_aarch64", "linux aarch64"),
+        ("macosx_14_0_arm64", "macOS arm64"),
+        ("macosx_13_0_x86_64", "macOS x86_64"),
+        ("win_amd64", "Windows amd64"),
+    ],
+)
+def test_each_native_platform_is_required(
+    tmp_path: Path, platform_tag: str, platform_name: str
+) -> None:
+    pyproject = _pyproject(tmp_path, (12,))
+    dist = _dist(tmp_path, ("cp312",))
+    (dist / f"vbpca_py-1.2.3-cp312-cp312-{platform_tag}.whl").unlink()
+
+    assert missing_artifacts(dist, pyproject) == [f"cp312 wheel for {platform_name}"]

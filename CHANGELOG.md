@@ -9,7 +9,17 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+### Fixed
+
+- Treat an empty release-tag environment value as absent during nonpublishing
+  development wheel qualification. Real release tags still refuse development
+  versions.
+
 ### Added
+
+- Build and test native Linux aarch64 and Intel macOS x86_64 wheels in the
+  release workflow, and require all five platform targets in the artifact gate.
+  Manual workflow dispatch remains nonpublishing.
 
 - Build all native extensions and run the default test suite on macOS arm64 and
   Windows x64 for pull requests, including replay and stopping regressions.
