@@ -87,8 +87,21 @@ just example-missing results/missing-pca
 # Or: uv run --extra plot python scripts/example_missing_pca.py --save results/missing-pca
 ```
 
-This writes `reconstruction.png` (replacing that file if present). Without
-`--save`, the script prints its existing summaries and does not import Matplotlib.
+This writes four files, replacing the same filenames if present:
+
+| File | Displayed quantity |
+| --- | --- |
+| `reconstruction.png` | Generated values (including noise) versus reconstruction, with separate observed/held-out cells. |
+| `scree.png` | Explained-variance ratios and their cumulative sum from the final fitted model. |
+| `variance_explained.png` | Absolute explained variance from the existing plotting helper and final fitted model. |
+| `selection_trace.png` | Training RMS at each actually evaluated candidate rank, with the selected rank marked. |
+
+The trace describes candidate fits; the other plots use the subsequent final
+fit. Only evaluated ranks are shown: patience or the trial cap can stop the
+requested sweep early. Training RMS is not independent predictive validation.
+The existing unseeded fitting defaults mean separate runs need not select the
+same rank. Without `--save`, the script prints its existing summaries and does
+not import Matplotlib.
 It retains the legacy orientation, training-RMS component selection and fitting
 defaults. One synthetic reconstruction does not establish convergence, predictive
 accuracy or uncertainty calibration; use the tutorials above for validation

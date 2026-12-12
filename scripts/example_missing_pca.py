@@ -5,7 +5,7 @@ Generates a low-rank matrix, masks a fraction of entries as missing,
 fits VB-PCA, selects the number of components, and reports reconstruction
 quality on the held-out entries.
 
-Pass ``--save DIRECTORY`` to save a labeled reconstruction plot using the
+Pass ``--save DIRECTORY`` to save labeled reconstruction and diagnostic plots using the
 optional plotting extra. Fitting and selection retain their existing defaults.
 """
 
@@ -61,6 +61,62 @@ def _save_reconstruction_plot(x_clean, x_hat, observed, directory):
     return destination
 
 
+def _save_model_plots(model, directory):
+    """Save existing fitted-variance plots without another fit.
+
+    Returns:
+        Saved scree and absolute-variance PNG paths, in that order.
+    """
+    import matplotlib.pyplot as plt
+
+    from vbpca_py.plotting import scree_plot, variance_explained_plot
+
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for filename, plot in (
+        ("scree.png", scree_plot),
+        ("variance_explained.png", variance_explained_plot),
+    ):
+        figure = plot(model)
+        destination = directory / filename
+        try:
+            figure.savefig(destination, dpi=160)
+        finally:
+            plt.close(figure)
+        paths.append(destination)
+    return paths
+
+
+def _save_selection_plot(trace, selected_rank, directory):
+    """Save the actual candidate training-RMS trace, without filling rank gaps.
+
+    Returns:
+        Path of the saved selection-trace PNG.
+    """
+    import matplotlib.pyplot as plt
+
+    directory.mkdir(parents=True, exist_ok=True)
+    destination = directory / "selection_trace.png"
+    ranks = [entry["k"] for entry in trace]
+    training_rms = [entry["rms"] for entry in trace]
+    figure, axis = plt.subplots(figsize=(6, 4))
+    try:
+        axis.plot(ranks, training_rms, "o-", label="Evaluated candidates")
+        axis.axvline(
+            selected_rank, color="#D55E00", linestyle="--", label="Selected rank"
+        )
+        axis.set_xticks(ranks)
+        axis.set_xlabel("Number of components")
+        axis.set_ylabel("Training RMS (input units)")
+        axis.set_title("Candidate fits: training-RMS selection")
+        axis.legend()
+        figure.tight_layout()
+        figure.savefig(destination, dpi=160)
+    finally:
+        plt.close(figure)
+    return destination
+
+
 def main() -> None:
     """Run a VB-PCA missing-data demonstration."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -68,7 +124,7 @@ def main() -> None:
         "--save",
         type=Path,
         metavar="DIRECTORY",
-        help="Save reconstruction.png in DIRECTORY (requires the plot extra).",
+        help="Save reconstruction and diagnostic PNGs in DIRECTORY (requires the plot extra).",
     )
     args = parser.parse_args()
     if args.save is not None and find_spec("matplotlib") is None:
@@ -97,7 +153,7 @@ def main() -> None:
 
     # -- select number of components via RMS-based model selection --
     cfg = SelectionConfig(metric="rms", patience=2, max_trials=12)
-    best_k, metrics, _trace, _ = select_n_components(
+    best_k, metrics, trace, _ = select_n_components(
         x_obs, mask=mask, components=range(1, 15), config=cfg, maxiters=200
     )
     log.info("Selected k = %d  (true rank = %d)", best_k, true_rank)
@@ -131,6 +187,10 @@ def main() -> None:
     if args.save is not None:
         saved = _save_reconstruction_plot(x_clean, x_hat, mask, args.save)
         log.info("Saved reconstruction plot: %s", saved)
+        for saved in _save_model_plots(model, args.save):
+            log.info("Saved fitted-variance plot: %s", saved)
+        saved = _save_selection_plot(trace, best_k, args.save)
+        log.info("Saved training-RMS selection plot: %s", saved)
 
     log.info("Done.")
 

@@ -336,8 +336,57 @@ def test_missing_pca_example_saves_actual_reconstruction_plot(tmp_path):
         timeout=120,
     )
     assert "Saved reconstruction plot:" in completed.stderr
-    image = mpimg.imread(destination / "reconstruction.png")
-    assert image.ndim == 3
-    assert image.shape[0] > 100
-    assert image.shape[1] > 100
-    assert np.ptp(image[..., :3]) > 0
+    for filename in (
+        "reconstruction.png",
+        "scree.png",
+        "variance_explained.png",
+        "selection_trace.png",
+    ):
+        image = mpimg.imread(destination / filename)
+        assert image.ndim == 3
+        assert image.shape[0] > 100
+        assert image.shape[1] > 100
+        assert np.ptp(image[..., :3]) > 0
+
+
+@pytest.mark.docs
+@pytest.mark.parametrize("fail_save", [False, True])
+def test_missing_pca_selection_plot_keeps_actual_ranks_and_training_metric(
+    tmp_path, monkeypatch, fail_save
+):
+    """Known rank gaps and RMS values stay distinct from a conflicting cost."""
+    import matplotlib.pyplot as plt
+    from matplotlib.figure import Figure
+
+    module = runpy.run_path(str(ROOT / "scripts/example_missing_pca.py"))
+    trace = [{"k": 1, "rms": 2.0, "cost": -100}, {"k": 3, "rms": 0.5, "cost": 100}]
+    before = plt.get_fignums()
+    inspected = []
+    savefig = Figure.savefig
+
+    def inspect_figure(figure, *args, **kwargs):
+        axis = figure.axes[0]
+        curve, selected = axis.lines
+        np.testing.assert_array_equal(curve.get_xdata(), [1, 3])
+        np.testing.assert_array_equal(curve.get_ydata(), [2.0, 0.5])
+        np.testing.assert_array_equal(selected.get_xdata(), [3, 3])
+        np.testing.assert_array_equal(axis.get_xticks(), [1, 3])
+        assert axis.get_ylabel() == "Training RMS (input units)"
+        inspected.append(True)
+        if fail_save:
+            raise OSError("declared output failure")
+        return savefig(figure, *args, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", inspect_figure)
+    if fail_save:
+        with pytest.raises(OSError, match="declared output failure"):
+            module["_save_selection_plot"](trace, 3, tmp_path)
+    else:
+        path = module["_save_selection_plot"](trace, 3, tmp_path)
+        assert path.stat().st_size > 0
+    assert inspected == [True]
+    assert plt.get_fignums() == before
+    assert trace == [
+        {"k": 1, "rms": 2.0, "cost": -100},
+        {"k": 3, "rms": 0.5, "cost": 100},
+    ]
