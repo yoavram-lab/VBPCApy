@@ -1510,6 +1510,14 @@ class _ColumnPlan:
     slice_end: int
 
 
+def _dense_column(x: InputArray, observed: Mask, j: int, kind: str) -> InputArray:
+    """Return one column, without unobserved text that a scaler cannot read."""
+    column = x[:, [j]]
+    if kind == "continuous" and column.dtype.kind == "O":
+        column[~observed[:, [j]]] = np.nan
+    return column
+
+
 class AutoEncoder(PreprocessorState):
     """Column-wise router that applies missing-aware OHE or scaling.
 
@@ -1518,7 +1526,9 @@ class AutoEncoder(PreprocessorState):
     (``"categorical"``, ``"continuous"`` or ``"ordinal"``). Without
     ``column_types``, text columns are categorical, integer columns are
     categorical up to ``cardinality_threshold`` distinct values, and other numeric
-    columns are continuous, also in tables that mix text and numbers. Ordinal
+    columns are continuous, also in tables that mix text and numbers. NumPy
+    stores a table that holds only numbers, with a decimal column among them, as
+    decimals; its integer columns are then continuous. Ordinal
     columns are never inferred: list them in ``column_types``, and they are coded as
     scaled numeric scores (see :class:`MissingAwareOrdinalEncoder`) with the
     ``continuous_scaler``. ``binary``, ``drop`` and
@@ -1600,23 +1610,22 @@ class AutoEncoder(PreprocessorState):
         if self.column_types is not None:
             return self.column_types[idx]
         observed = col[mask]
-        if observed.size == 0:
+        if observed.size == 0 or (
+            self.column_levels is not None and self.column_levels[idx] is not None
+        ):
             return "categorical"
-        whole = bool(np.issubdtype(observed.dtype, np.integer))
         if observed.dtype.kind == "O" and all(map(_is_number, observed)):
             # Mixed tables hold numbers as objects; judge them by their values.
-            whole = all(isinstance(value, Integral) for value in observed)
-            observed = observed.astype(np.float64)
-        if observed.dtype.kind in {"U", "S", "O"}:
+            if not all(isinstance(value, Integral) for value in observed):
+                return "continuous"
+            distinct = len(set(observed))
+        elif observed.dtype.kind in {"U", "S", "O"}:
             return "categorical"
-        if whole:
-            uniq = np.unique(observed)
-            return (
-                "categorical"
-                if uniq.size <= self.cardinality_threshold
-                else "continuous"
-            )
-        return "continuous"
+        elif np.issubdtype(observed.dtype, np.integer):
+            distinct = np.unique(observed).size
+        else:
+            return "continuous"
+        return "categorical" if distinct <= self.cardinality_threshold else "continuous"
 
     def _infer_kind_sparse(
         self, col: SparseInput, idx: int
@@ -1636,7 +1645,7 @@ class AutoEncoder(PreprocessorState):
             )
         return "continuous"
 
-    def fit(  # noqa: PLR0915 - routing stages share one fit transaction
+    def fit(  # noqa: PLR0914, PLR0915 - routing stages share one fit transaction
         self,
         x: object,
         y: object = None,  # noqa: ARG002 - unsupervised transformer protocol
@@ -1730,10 +1739,9 @@ class AutoEncoder(PreprocessorState):
                     kind, None if self.column_levels is None else self.column_levels[j]
                 )
                 encoder_dense.set_output(transform="default")
-                encoder_dense.fit(x_dense[:, [j]], mask=obs_mask[:, [j]])
-                z_dense = encoder_dense.transform(
-                    x_dense[:, [j]], mask=obs_mask[:, [j]]
-                )
+                column = _dense_column(x_dense, obs_mask, j, kind)
+                encoder_dense.fit(column, mask=obs_mask[:, [j]])
+                z_dense = encoder_dense.transform(column, mask=obs_mask[:, [j]])
                 width = z_dense.shape[1]
                 self.feature_names_out_.extend(
                     getattr(encoder_dense, "feature_names_out_", [f"col{j}"] * width)
@@ -1883,7 +1891,8 @@ class AutoEncoder(PreprocessorState):
         parts_dense: list[Float64Array] = []
         for col_idx, plan in enumerate(self._plan):
             z_dense = cast("DenseColumnEncoder", plan.encoder).transform(
-                x_dense[:, [col_idx]], mask=obs_mask[:, [col_idx]]
+                _dense_column(x_dense, obs_mask, col_idx, plan.kind),
+                mask=obs_mask[:, [col_idx]],
             )
             parts_dense.append(cast("Float64Array", z_dense))
         if not parts_dense:
