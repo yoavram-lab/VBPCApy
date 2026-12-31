@@ -132,6 +132,21 @@ def test_fit_whose_signal_collapses_still_stops(seed):
     assert np.linalg.norm(model.components_) ** 2 < 1e-8 * model.noise_variance_
 
 
+def test_signal_recovering_from_near_zero_is_not_cut_off():
+    # Without a warm-up, small-scale loadings first shrink almost to zero and
+    # then grow back. They must not be taken for a collapsed fit in between.
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=(80, 2)) @ rng.normal(size=(2, 10))
+    x = 0.002 * (x + 0.3 * rng.normal(size=x.shape))
+    common = {"niter_broadprior": 0, "random_state": 0, **_SERIAL}
+    model = VBPCA(4, **common).fit(x)
+    reference = VBPCA(4, maxiters=600, convergence_criteria=_NO_STOPPING, **common).fit(
+        x
+    )
+    assert reference.effective_rank() == model.effective_rank() == 2
+    assert _relative_error(model, reference) < 1e-5
+
+
 def test_nonfinite_loadings_never_count_as_settled():
     finite = np.ones((4, 2))
     for bad in (np.nan, np.inf):

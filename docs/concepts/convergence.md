@@ -18,9 +18,10 @@ features or exceeds the rank of one-hot indicators. With
 `angle_rule="stable"`, the criterion therefore also requires the relative
 change per iteration of both $AA^\top$ ($A$ is the loading matrix) and the
 noise variance to be at most `1e-8`. Loosening `minangle` does not loosen
-these two checks. They are skipped when the loadings are negligible against the
-noise (squared norm at most `1e-8` times the noise variance), because a fit
-without any remaining signal has nothing left to settle.
+these two checks. They are skipped when the loadings are not growing and are
+negligible against the noise (squared norm at most `1e-8` times the noise
+variance), because a fit without any remaining signal has nothing left to
+settle.
 
 | Option | Default | Description |
 |--------|---------|-------------|

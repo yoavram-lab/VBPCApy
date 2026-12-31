@@ -667,8 +667,9 @@ def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
     blind to components growing or shrinking, and is identically zero once the
     loadings span the whole feature space. ``angle_rule="stable"`` therefore
     also requires the scale of the loadings and the noise variance to settle.
-    Loadings that are negligible against the noise carry no signal; their
-    relative change never settles while they decay to zero, so it is ignored.
+    Loadings that are negligible against the noise and not growing carry no
+    signal; their relative change never settles while they decay to zero, so it
+    is ignored.
     """
     if str(state.opts.get("angle_rule", "subspace")) != AngleRule.STABLE:
         return True
@@ -677,15 +678,14 @@ def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
     state.lc["_previous_noise_variance"] = noise
     if _angle_stop_message(state.opts, angle_a) is None:
         return True
-    if previous is None:
+    if previous is None or not np.isfinite(noise) or not np.isfinite(previous):
         return False
-    largest = max(
-        float(np.linalg.norm(state.loadings)), float(np.linalg.norm(state.loadings_old))
-    )
-    if largest**2 <= _NEGLIGIBLE_SIGNAL * noise:
+    size = float(np.linalg.norm(state.loadings))
+    size_old = float(np.linalg.norm(state.loadings_old))
+    # Growing loadings may be recovering a signal, however small they still are.
+    if size <= size_old and size_old**2 <= _NEGLIGIBLE_SIGNAL * noise:
         return True
-    # Written so that a non-finite noise variance never counts as settled.
-    if not abs(noise - previous) <= _STABLE_CHANGE * abs(noise):
+    if abs(noise - previous) > _STABLE_CHANGE * abs(noise):
         return False
     return _loading_change(state.loadings, state.loadings_old) <= _STABLE_CHANGE
 
