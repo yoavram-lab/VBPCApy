@@ -126,6 +126,7 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Fixed
 
+- `pca_full` accepts a mask stored as a SciPy sparse array. It raised an error.
 - Fits without components work with SciPy 1.11 to 1.13. They raised an error.
 - The encoders and `ObservationMasker` treat `pandas.NA` in object columns as
   missing. Encoding such columns failed with a `TypeError`.

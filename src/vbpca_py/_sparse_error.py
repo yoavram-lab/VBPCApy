@@ -76,7 +76,7 @@ def sparse_reconstruction_error(
             with ``x_csr``.
     """
     if not is_csr(x_csr):
-        err_msg = "x_csr must be a scipy.sparse.csr_matrix"
+        err_msg = "x_csr must be a SciPy CSR array or matrix"
         raise TypeError(err_msg)
 
     n_rows, n_cols = x_csr.shape
