@@ -209,12 +209,17 @@ def test_autoencoder_vbpca_roundtrip() -> None:
     mixed[:, :2] = cat_data
     mixed[:, 2:] = cont_data
 
-    encoder = AutoEncoder(cardinality_threshold=5, continuous_scaler="standard")
+    # Types are declared because an object array is otherwise all categorical.
+    encoder = AutoEncoder(
+        column_types=["categorical"] * 2 + ["continuous"] * 4,
+        continuous_scaler="standard",
+    )
     encoded = encoder.fit_transform(mixed)
+    assert encoded.shape == (n_samples, 10)
 
     # Transpose for VBPCA (features × samples)
     x_vbpca = encoded.T
-    model = VBPCA(n_components=3, maxiters=100, bias=True, random_state=777)
+    model = VBPCA(n_components=3, maxiters=200, bias=True, random_state=777)
     model.fit(x_vbpca)
     recon_vbpca = model.inverse_transform()
 
@@ -231,7 +236,7 @@ def test_autoencoder_vbpca_roundtrip() -> None:
     rel_error = float(
         np.linalg.norm(rec_cont - orig_cont) / (np.linalg.norm(orig_cont) + 1e-12)
     )
-    assert rel_error < 1.5, f"Continuous block relative error {rel_error:.3f} too large"
+    assert rel_error < 1.0, f"Continuous block relative error {rel_error:.3f} too large"
 
 
 # -- convergence criteria integration tests --

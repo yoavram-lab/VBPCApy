@@ -135,7 +135,6 @@ class PCAOptions:
     auto_pattern_masked: bool = False
     angle_every: int = 1
     minangle: float = 1e-8
-    angle_rule: AngleRule = AngleRule.AUTO
     algorithm: Algorithm = Algorithm.VB
     niter_broadprior: int = 100
     hp_va: float = 0.001
@@ -179,6 +178,7 @@ class PCAOptions:
     runtime_report: bool = False
     explained_var_solver: ExplainedVarianceSolver = ExplainedVarianceSolver.AUTO
     explained_var_gram_ratio: float = 4.0
+    angle_rule: AngleRule = AngleRule.AUTO
 
     def __post_init__(self) -> None:
         """Normalize settings and own their small policy containers."""
