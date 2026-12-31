@@ -140,6 +140,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "src/vbpca_py/estimators.py" = ["N803"]  # Native sklearn X/y/Z metadata signatures
+"src/vbpca_py/_base_estimator.py" = ["N803"]
+"src/vbpca_py/factorial.py" = ["N803"]
 "tests/**/*" = [
     "ANN",     # Type annotations not required in tests
     "ARG001",  # Unused arguments (fixtures, parametrize)

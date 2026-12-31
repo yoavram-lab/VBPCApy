@@ -7,7 +7,7 @@ import pytest
 import scipy.sparse as sp
 from sklearn.exceptions import NotFittedError
 
-from vbpca_py import VBPCA, CVConfig, SelectionConfig, estimators
+from vbpca_py import VBPCA, CVConfig, SelectionConfig, _base_estimator
 from vbpca_py import cross_validate_components as cross_validate
 from vbpca_py import select_n_components as select
 
@@ -184,14 +184,14 @@ def test_invalid_raw_sparse_indices_fail_before_sklearn_conversion(
         malformed.row[0] = dense.shape[0]
     else:
         malformed.indices[0] = max(dense.shape)
-    validate = estimators.validate_data
+    validate = _base_estimator.validate_data
 
     def forbidden(estimator, values, **kwargs):
         if values is malformed:
             pytest.fail("malformed sparse input reached sklearn conversion")
         return validate(estimator, values, **kwargs)
 
-    monkeypatch.setattr(estimators, "validate_data", forbidden)
+    monkeypatch.setattr(_base_estimator, "validate_data", forbidden)
     model = VBPCA(1, **OPTIONS)
     data = malformed if where == "data" else dense
     options = (

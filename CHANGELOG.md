@@ -45,6 +45,11 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   missing instead of raising an error. Date and time-difference columns are
   refused; they were encoded as integer counts. `handle_unknown="raise"` names
   the smallest unknown value of the first affected column.
+- `FactorialVBPCA`, the fully factorial posterior (VBPCAd) of Ilin and Raiko
+  (2010), for large sparse data with many components. An iteration costs time
+  proportional to observed entries x components. It is a different
+  approximation from `VBPCA`, whose results are unchanged (#16).
+
 - Optionally save reconstruction, scree, absolute explained-variance and
   candidate training-RMS selection plots from the existing feature-first
   missing-data example with `--save DIRECTORY`; fitting defaults and component

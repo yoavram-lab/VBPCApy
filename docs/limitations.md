@@ -49,7 +49,8 @@ bounded comparison, not a general stopping guarantee.
 
 Costs depend on sample count, feature count, rank, observation pattern and
 thread configuration. Per-sample and per-feature latent covariance matrices
-contain rank-squared blocks. Sparse observation storage does not make every
+contain rank-squared blocks; `FactorialVBPCA` avoids them with a different
+posterior approximation. Sparse observation storage does not make every
 output sparse: reconstructions and cellwise variance arrays can be large dense
 objects. Measure the intended workload and use the [runtime guide](howto/runtime-tuning.md)
 rather than assuming a speed or memory advantage over another method.

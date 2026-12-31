@@ -180,7 +180,8 @@ jobs:
           assert platform.machine().lower() == "${{ matrix.architecture }}".lower();
           modules = [importlib.import_module("vbpca_py." + name) for name in
           ("errpca_pt", "subtract_mu_from_sparse", "sparse_update_kernels",
-          "dense_update_kernels", "noise_update_kernels", "rotate_update_kernels")];
+          "dense_update_kernels", "noise_update_kernels", "rotate_update_kernels",
+          "factorial_update_kernels")];
           assert all(any(module.__file__.endswith(suffix) for suffix in EXTENSION_SUFFIXES) for module in modules);
           print(platform.platform()); print([module.__file__ for module in modules])'
       - name: Record dependency versions
