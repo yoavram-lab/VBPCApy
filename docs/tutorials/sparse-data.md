@@ -102,6 +102,10 @@ print(values.shape, variances.shape)
 listed in the order of the requested cells, so a predicted zero cannot be
 confused with a cell that was not computed.
 
+Values are cheap, but each variance costs time proportional to the square of the
+number of components. If you need the variances of most of the table and it fits in
+memory, fit with `return_diagnostics=True` and read `variance_` instead.
+
 ## Sparse preprocessing
 
 `MissingAwareSparseOneHotEncoder` one-hot encodes categorical columns stored

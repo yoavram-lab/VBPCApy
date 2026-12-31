@@ -24,8 +24,6 @@ from ._validation import require_training_observations, validate_rank
 
 __all__ = ["FactorialVBPCA"]
 
-# Observed cells evaluated at once by ``predict_cells``.
-
 
 class FactorialVBPCA(LinearGaussianEstimator):
     """Variational PCA in which every parameter has its own independent posterior.
