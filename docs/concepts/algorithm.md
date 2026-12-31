@@ -138,8 +138,8 @@ No step size is needed and, once the broad-prior iterations end, the objective
 never increases, up to rounding. Its value after each iteration is stored in
 `objective_`. The price is that some fits need many iterations.
 
-There are further differences from the paper. Two joint moves speed up
-convergence: each iteration moves scale between loadings and scores to where the
+There are further differences from the paper. Two joint moves usually
+speed up convergence: each iteration moves scale between loadings and scores to where the
 objective is smallest, and the factors are rotated once to principal axes when
 the broad-prior iterations end. The hyperparameters add inverse-gamma penalties on the
 noise and prior variances. The data are divided internally by one overall
@@ -173,7 +173,7 @@ Things to know before choosing it:
   simulated settings with 200 × 40 tables. In half of the converged fits the
   reconstructions differed by at most 0.2% of their standard deviation. With 10
   true components and 80% of cells missing, where little of the signal can be
-  recovered, they differed by 3% to 20% and one retained component could differ.
+  recovered, they differed by 1% to 20% and one retained component could differ.
   In all settings the error against the simulated signal was at most 1.2% larger
   than after the long run. Six low-noise or slowly settling fits reached the
   default `maxiters`.
