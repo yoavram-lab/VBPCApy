@@ -13,12 +13,12 @@
   },
   "assessment_cells": 80,
   "selected_capacity": 3,
-  "primary_iterations": 130,
+  "primary_iterations": 129,
   "primary_stop": "rms_plateau",
   "reference_iterations": 4000,
   "relative_endpoint_changes": [
-    4.61107465434558e-15,
-    8.199468595010973e-16
+    7.850136210175791e-15,
+    1.8642885646182225e-15
   ],
   "complete_case_training_rows": 262,
   "complete_case_assessment_score": null,
@@ -39,39 +39,39 @@
     },
     {
       "k": 2,
-      "mean_prms": 0.6565897732073849,
+      "mean_prms": 0.6565897732073848,
       "se_prms": 0.00517260553497545
     },
     {
       "k": 3,
-      "mean_prms": 0.587288561068257,
-      "se_prms": 0.0054392262187604725
+      "mean_prms": 0.5872885610682571,
+      "se_prms": 0.0054392262187605836
     }
   ],
   "numeric_assessment": [
     {
       "variable": "bill_length_mm",
       "n": 21,
-      "vb_rmse": 3.3273749850516303,
-      "imputation_pca_rmse": 3.7307112364591783
+      "vb_rmse": 3.327374985051631,
+      "imputation_pca_rmse": 3.7307112364591775
     },
     {
       "variable": "bill_depth_mm",
       "n": 22,
       "vb_rmse": 1.0478334232603408,
-      "imputation_pca_rmse": 1.0312137494596634
+      "imputation_pca_rmse": 1.0312137494596638
     },
     {
       "variable": "flipper_length_mm",
       "n": 19,
-      "vb_rmse": 6.298983538940903,
-      "imputation_pca_rmse": 6.455229216121199
+      "vb_rmse": 6.298983538940905,
+      "imputation_pca_rmse": 6.455229216121201
     },
     {
       "variable": "body_mass_g",
       "n": 18,
-      "vb_rmse": 306.73160667936384,
-      "imputation_pca_rmse": 380.12507752467997
+      "vb_rmse": 306.7316066793639,
+      "imputation_pca_rmse": 380.1250775246799
     }
   ]
 }
