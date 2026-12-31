@@ -36,6 +36,7 @@ from ._pca_full import (
     _reconstruct_data,
 )
 from ._probe_support import _training_support_backbone
+from ._sparsity import to_csr
 from ._types import (  # noqa: TC001 - runtime annotation resolution
     Float64Array,
     IndexArray,
@@ -443,7 +444,7 @@ def _normalize_mask_for_selection(
     if mask is None:
         return None
     if sp.issparse(mask):
-        return sp.csr_matrix(mask)
+        return to_csr(mask)
 
     over, est_bytes = exceeds_budget(mask.shape, np.bool_, max_dense_bytes)
     if over:
@@ -915,7 +916,7 @@ def _record_probe_support(
     probe_count = _selection_observed_count(probe, None)
     eligible_count = _selection_observed_count(x_arr, mask_arg)
     if sp.issparse(x_arr):
-        observations = sp.csr_matrix(x_arr, copy=True)
+        observations = sp.csr_array(x_arr, copy=True)
         observations.sum_duplicates()
         if mask_arg is None:
             eligible_count = int(np.count_nonzero(~np.isnan(observations.data)))
@@ -1058,8 +1059,8 @@ def select_n_components(
             arrays=3,
             operation="Selected-model diagnostics",
         )
-    x_arr: Float64Array | sp.csr_matrix = (
-        sp.csr_matrix(x, copy=True) if sp.issparse(x) else np.array(x, dtype=float)
+    x_arr: Float64Array | sp.csr_array = (
+        to_csr(x, copy=True) if sp.issparse(x) else np.array(x, dtype=float)
     )
     mask_arg = _normalize_mask_for_selection(
         x,

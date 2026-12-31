@@ -48,6 +48,7 @@ from vbpca_py.options import (
     VarianceUpdateOrder,
 )
 
+from ._sparsity import to_csr
 from ._types import BoolArray, Float64Array, IndexArray, InputMask, InputMatrix  # noqa: TC001 - runtime annotation resolution
 
 if TYPE_CHECKING:
@@ -488,17 +489,17 @@ class VBPCA(TypedEstimator):
         mask_clean: Matrix | None = None
         if mask is not None:
             if sp.issparse(mask):
-                mask_clean = sp.csr_matrix(mask)
+                mask_clean = sp.csr_array(mask)
             else:
                 mask_clean = np.asarray(mask, dtype=bool)
 
         mask_param: Matrix | None = None
         data_for_fit: InputMatrix
         if sp.issparse(x):
-            x_sparse = sp.csr_matrix(x)
+            x_sparse = sp.csr_array(x)
             if mask_clean is not None:
                 mask_csr = (
-                    sp.csr_matrix(mask_clean)
+                    sp.csr_array(mask_clean)
                     if not sp.issparse(mask_clean)
                     else mask_clean
                 )
@@ -508,7 +509,7 @@ class VBPCA(TypedEstimator):
                 if options.compat_mode == CompatMode.MODERN:
                     # Construct requested zeros directly: sparse addition can
                     # erase unrelated stored zeros, including after a split.
-                    mask_csr = sp.csr_matrix(mask_csr, dtype=bool, copy=True)
+                    mask_csr = to_csr(mask_csr, dtype=bool, copy=True)
                     mask_csr.sum_duplicates()
                     mask_csr.eliminate_zeros()
                     rows, cols = mask_csr.nonzero()
@@ -517,7 +518,7 @@ class VBPCA(TypedEstimator):
                         if len(rows)
                         else np.empty(0, dtype=float)
                     )
-                    x_sparse = sp.csr_matrix(
+                    x_sparse = sp.csr_array(
                         (values, (rows, cols)), shape=x_sparse.shape
                     )
                 else:

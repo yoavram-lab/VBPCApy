@@ -31,7 +31,7 @@ from ._types import DenseMask, Float64Array, MaskMatrix
 from .subtract_mu_from_sparse import subtract_mu_from_sparse
 
 Dense = Float64Array
-Sparse = sp.csr_matrix
+Sparse = sp.csr_array
 Matrix = Dense | Sparse
 
 __all__ = ["ProbeMatrices", "subtract_mu"]
@@ -134,7 +134,7 @@ def _subtract_sparse(mu_col: Float64Array, x: Sparse) -> Sparse:
     Returns:
         CSR matrix with mean subtracted on stored entries.
     """
-    x_csr = sp.csr_matrix(x)
+    x_csr = sp.csr_array(x)
 
     n_rows, n_cols = x_csr.shape
     data = x_csr.data.astype(float, copy=False)
@@ -150,7 +150,7 @@ def _subtract_sparse(mu_col: Float64Array, x: Sparse) -> Sparse:
         mu_col[:, 0],  # 1D Mu
     )
 
-    return sp.csr_matrix((new_data, indices, indptr), shape=x_csr.shape)
+    return sp.csr_array((new_data, indices, indptr), shape=x_csr.shape)
 
 
 def _is_matlab_empty_matrix(mat: Matrix) -> bool:
@@ -178,7 +178,7 @@ def _subtract_sparse_branch(
     Raises:
         ValueError: If probe sparsity or row shape is invalid.
     """
-    x_csr = sp.csr_matrix(x)
+    x_csr = sp.csr_array(x)
     x_out = _subtract_sparse(mu_col, x_csr)
 
     x_probe_out: Matrix | None = None
@@ -187,14 +187,14 @@ def _subtract_sparse_branch(
 
         # MATLAB: if isempty(Xprobe) do nothing.
         if not _is_matlab_empty_matrix(x_probe):
-            if not sp.isspmatrix(x_probe):
+            if not sp.issparse(x_probe):
                 raise ValueError(ERR_PROBE_SPARSE_TYPE)
 
             n_rows_probe, _ = x_probe.shape
             if n_rows_probe != n_rows:
                 raise ValueError(ERR_PROBE_ROWS)
 
-            x_probe_out = _subtract_sparse(mu_col, sp.csr_matrix(x_probe))
+            x_probe_out = _subtract_sparse(mu_col, sp.csr_array(x_probe))
 
     return x_out, x_probe_out
 
@@ -264,13 +264,13 @@ def subtract_mu(
     # ------------------------------------------------------------------
     # Sparse branch (mask ignored, matching MATLAB behavior)
     # ------------------------------------------------------------------
-    if sp.isspmatrix(x):
-        return _subtract_sparse_branch(mu_col, sp.csr_matrix(x), probe, n_rows)
+    if sp.issparse(x):
+        return _subtract_sparse_branch(mu_col, sp.csr_array(x), probe, n_rows)
 
     # ------------------------------------------------------------------
     # Dense branch
     # ------------------------------------------------------------------
-    if not sp.isspmatrix(mask):
+    if not sp.issparse(mask):
         x_arr = np.asarray(x, dtype=float)
         return _subtract_dense_branch(mu_col, x_arr, mask, probe, (n_rows, n_cols))
 

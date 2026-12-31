@@ -29,9 +29,17 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   `column_types` to keep a numeric column categorical; a column with declared
   `column_levels` stays categorical too. Text in new rows of a scaled column
   raises an error instead of counting as an unknown category.
+- Sparse results follow the input: a SciPy sparse array gives a CSR array and
+  anything else gives a CSR matrix. The preprocessing classes,
+  `ObservationMasker` and `make_xprobe_mask` always returned matrices, so
+  matrix users see no change. For arrays, `*` multiplies element by element and
+  `@` is the matrix product; wrap a result in `scipy.sparse.csr_matrix` to
+  restore the earlier type.
+- SciPy 1.11 is the oldest supported version, up from 1.10.
 
 ### Fixed
 
+- Fits without components work with SciPy 1.11 to 1.13. They raised an error.
 - The encoders and `ObservationMasker` treat `pandas.NA` in object columns as
   missing. Encoding such columns failed with a `TypeError`.
 - Treat an empty release-tag environment value as absent during nonpublishing
@@ -54,6 +62,7 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   missing instead of raising an error. Date and time-difference columns are
   refused; they were encoded as integer counts. `handle_unknown="raise"` names
   the smallest unknown value of the first affected column.
+
 - Optionally save reconstruction, scree, absolute explained-variance and
   candidate training-RMS selection plots from the existing feature-first
   missing-data example with `--save DIRECTORY`; fitting defaults and component

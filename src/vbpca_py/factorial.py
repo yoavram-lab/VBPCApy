@@ -240,7 +240,7 @@ class FactorialVBPCA(LinearGaussianEstimator):
             msg = "X is too large to standardize without overflow"
             raise ValueError(msg)
         scale = scale if scale > 0.0 else 1.0
-        rows = sp.csr_matrix(
+        rows = sp.csr_array(
             (rows.data / scale, rows.indices, rows.indptr), shape=rows.shape
         )
         state = self._initial_state(rows.shape, rank, mean / scale)
@@ -268,10 +268,10 @@ class FactorialVBPCA(LinearGaussianEstimator):
         )
 
     def _run(
-        self, rows: sp.csr_matrix, state: FactorialState, priors: FactorialPriors
+        self, rows: sp.csr_array, state: FactorialState, priors: FactorialPriors
     ) -> None:
         by_row = CompressedRows.from_csr(rows)
-        by_column = CompressedRows.from_csr(sp.csr_matrix(rows.T))
+        by_column = CompressedRows.from_csr(sp.csr_array(rows.T))
         trace: list[float] = []
         self.converged_ = False
         sizes = component_sizes(state)
@@ -383,18 +383,18 @@ def _threads(num_cpu: int | None) -> int:
     return 0 if num_cpu is None else int(num_cpu)
 
 
-def _observed_csr(data: Matrix) -> sp.csr_matrix:
+def _observed_csr(data: Matrix) -> sp.csr_array:
     """Store observed entries by row; zeros that were observed stay stored.
 
     Returns:
         Compressed rows holding exactly the observed entries.
     """
     if sp.issparse(data):
-        return sp.csr_matrix(data)
+        return sp.csr_array(data)
     dense = np.asarray(data, dtype=np.float64)
     observed = ~np.isnan(dense)
     indptr = np.concatenate(([0], np.cumsum(observed.sum(axis=1))))
-    return sp.csr_matrix(
+    return sp.csr_array(
         (dense[observed], np.nonzero(observed)[1], indptr), shape=dense.shape
     )
 

@@ -308,7 +308,8 @@ def test_sparse_reconstruction_error_structure_and_values() -> None:
     for num_cpu in (1, 2, 4):
         err = sparse_reconstruction_error(X, A, S, num_cpu=num_cpu)
 
-        assert sp.isspmatrix_csr(err)
+        assert sp.issparse(err)
+        assert err.format == "csr"
         np.testing.assert_array_equal(err.indptr, X.indptr)
         np.testing.assert_array_equal(err.indices, X.indices)
         assert err.nnz == X.nnz
@@ -342,7 +343,8 @@ def test_python_compute_rms_sparse_invariants() -> None:
 
     rms, err = compute_rms(case["X"], case["A"], case["S"], case["M"], cfg)
 
-    assert sp.isspmatrix_csr(err)
+    assert sp.issparse(err)
+    assert err.format == "csr"
     np.testing.assert_array_equal(err.indptr, case["X"].indptr)
     np.testing.assert_array_equal(err.indices, case["X"].indices)
     assert err.nnz == case["X"].nnz
@@ -486,7 +488,8 @@ def test_compute_rms_sparse_csc_input_and_mask_validation_toggle() -> None:
     cfg_lenient = RmsConfig(validate_sparse_mask=False)
     rms, err = compute_rms(X_csc, A, S, bad_mask, cfg_lenient)
     assert np.isfinite(rms)
-    assert sp.isspmatrix_csr(err)
+    assert sp.issparse(err)
+    assert err.format == "csr"
     assert err.nnz == int(sp.csr_matrix(X_csc).nnz)
 
 

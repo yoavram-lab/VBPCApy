@@ -20,7 +20,7 @@ from ._feature_names import (
     named_table_input,
 )
 from ._native import TypedEstimator
-from ._types import BoolArray, Float64Array, InputArray  # noqa: TC001 - runtime annotation resolution
+from ._types import BoolArray, Float64Array, InputArray, SparseInput  # noqa: TC001 - runtime annotation resolution
 
 _PRIVATE_FIT_STATE = frozenset({"_output_width", "_output_widths", "_plan", "_scaler"})
 
@@ -51,7 +51,7 @@ class PreprocessorState(FeatureNamesMixin, TypedEstimator):
 
     def _validate_input(
         self, x: object, mask: object | None, *, reset: bool
-    ) -> InputArray | sp.spmatrix:
+    ) -> InputArray | SparseInput:
         """Validate dimensions, feature metadata and observed input values.
 
         Returns:
@@ -64,7 +64,7 @@ class PreprocessorState(FeatureNamesMixin, TypedEstimator):
         check_named_columns(x)
         with named_table_input(self, x, reset=reset) as (validator, values):
             checked = cast(
-                "InputArray | sp.spmatrix",
+                "InputArray | SparseInput",
                 validate_data(
                     validator,
                     values,
@@ -90,7 +90,7 @@ class PreprocessorState(FeatureNamesMixin, TypedEstimator):
         *,
         width: int,
         mask_widths: Sequence[int] | None = None,
-    ) -> InputArray | sp.spmatrix:
+    ) -> InputArray | SparseInput:
         """Validate encoded dimensions without replacing input feature metadata.
 
         Returns:
@@ -103,7 +103,7 @@ class PreprocessorState(FeatureNamesMixin, TypedEstimator):
         _check_sparse_structure(z, complex_indicators=complex_indicators)
         if complex_indicators:
             if sp.issparse(z):
-                sparse = cast("sp.csr_matrix | sp.csc_matrix | sp.coo_matrix", z)
+                sparse = cast("sp.csr_array | sp.csc_array | sp.coo_array", z)
                 if np.iscomplexobj(sparse.data):
                     sparse = copy(sparse)
                     sparse.data = _real_indicators(sparse.data)
@@ -116,7 +116,7 @@ class PreprocessorState(FeatureNamesMixin, TypedEstimator):
                 if np.iscomplexobj(values):
                     z = _real_indicators(values)
         checked = cast(
-            "InputArray | sp.spmatrix",
+            "InputArray | SparseInput",
             check_array(
                 empty_table_array(z),
                 dtype="numeric",
@@ -210,8 +210,8 @@ def _check_mask(
 
 
 def _check_observed_infinity(
-    raw: sp.csr_matrix | sp.csc_matrix | sp.coo_matrix,
-    observed: BoolArray | sp.csr_matrix | None,
+    raw: sp.csr_array | sp.csc_array | sp.coo_array,
+    observed: BoolArray | sp.csr_array | None,
 ) -> None:
     # Check raw duplicates before a conversion can combine +inf/-inf into NaN.
     infinite = np.isinf(raw.data)
@@ -235,7 +235,7 @@ def _check_sparse_structure(
 ) -> None:
     if not sp.issparse(x):
         return
-    supported = cast("sp.csr_matrix | sp.csc_matrix | sp.coo_matrix", x)
+    supported = cast("sp.csr_array | sp.csc_array | sp.coo_array", x)
     if supported.format not in {"csr", "csc", "coo"}:
         msg = "sparse preprocessing supports CSR, CSC and COO input"
         raise TypeError(msg)
@@ -255,9 +255,9 @@ def _check_sparse_structure(
         msg = "Input contains infinity in observed entries"
         raise ValueError(msg)
     if supported.format == "coo":
-        _check_coordinates(cast("sp.coo_matrix", x))
+        _check_coordinates(cast("sp.coo_array", x))
         return
-    matrix = cast("sp.csr_matrix | sp.csc_matrix", x)
+    matrix = cast("sp.csr_array | sp.csc_array", x)
     major, minor = matrix.shape if matrix.format == "csr" else matrix.shape[::-1]
     pointer, indices = matrix.indptr, matrix.indices
     if (
@@ -286,7 +286,7 @@ def _check_sparse_structure(
         raise ValueError(msg)
 
 
-def _check_coordinates(x: sp.coo_matrix) -> None:
+def _check_coordinates(x: sp.coo_array) -> None:
     if x.data.ndim != 1:
         msg = "Invalid sparse data array"
         raise ValueError(msg)
@@ -311,10 +311,11 @@ def _real_indicators(values: InputArray) -> InputArray:
 
 
 def _finite_observations(
-    checked: InputArray | sp.spmatrix, observed: BoolArray | None
-) -> InputArray | sp.spmatrix:
+    checked: InputArray | SparseInput,
+    observed: BoolArray | None,
+) -> InputArray | SparseInput:
     if sp.issparse(checked):
-        sparse = cast("sp.csr_matrix | sp.csc_matrix", checked)
+        sparse = cast("sp.csr_array | sp.csc_array | sp.coo_array", checked)
         if not sparse.has_canonical_format:
             sparse = sparse.copy()
             sparse.sum_duplicates()
@@ -325,9 +326,9 @@ def _finite_observations(
             # Filter missing entries without eliminating explicitly stored zeros.
             from ._full_update import _filter_csr_entries  # noqa: PLC0415
 
-            csr = sp.csr_matrix(sparse)
+            csr = sp.csr_array(sparse)
             return _filter_csr_entries(csr, ~np.isnan(csr.data))
-        return sparse
+        return cast("SparseInput", sparse)
     array = cast("InputArray", checked)
     values = array if observed is None else array[observed]
     if array.dtype.kind == "O":

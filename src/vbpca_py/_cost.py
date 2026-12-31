@@ -28,7 +28,7 @@ from ._mean import (
 )
 from ._rms import RmsConfig, compute_rms
 from ._sparsity import validate_mask_compatibility
-from ._types import BoolArray, DenseMask, Float64Array, IndexArray  # noqa: TC001 - runtime annotation resolution
+from ._types import BoolArray, DenseMask, Float64Array, IndexArray, SparseInput  # noqa: TC001 - runtime annotation resolution
 
 # ============================================================
 # Common validation error messages
@@ -88,7 +88,7 @@ class CostParams:
     mu_variances: Float64Array | None = None
     loading_priors: Float64Array | float | None = None
     mu_prior_variance: float | None = None
-    mask: DenseMask | sp.spmatrix | None = None
+    mask: DenseMask | SparseInput | None = None
     s_xv: float | None = None
     n_data: int | None = None
     num_cpu: int = 1
@@ -98,7 +98,7 @@ class CostParams:
 class ObservationInfo:
     """Observed-entry structure for the data term."""
 
-    mask: DenseMask | sp.spmatrix
+    mask: DenseMask | SparseInput
     row_idx: IndexArray
     col_idx: IndexArray
     n_data: int | None
@@ -160,9 +160,9 @@ def _coerce_dense_mask_to_bool(mask: DenseMask) -> BoolArray:
 
 
 def _ensure_no_nan_on_observed(
-    mask_out: DenseMask | sp.spmatrix,
-    x_clean: Float64Array | sp.spmatrix,
-    mask: DenseMask | sp.spmatrix | None,
+    mask_out: DenseMask | SparseInput,
+    x_clean: Float64Array | SparseInput,
+    mask: DenseMask | SparseInput | None,
     row_idx: IndexArray,
     col_idx: IndexArray,
 ) -> None:
@@ -175,9 +175,9 @@ def _ensure_no_nan_on_observed(
         return
 
     if sp.issparse(mask_out):
-        mask_csr = sp.csr_matrix(mask_out)
+        mask_csr = sp.csr_array(mask_out)
         if sp.issparse(x_clean):
-            x_csr = sp.csr_matrix(cast("sp.csr_matrix", x_clean))
+            x_csr = sp.csr_array(cast("sp.csr_array", x_clean))
             if np.isnan(np.asarray(x_csr.data)).any():
                 msg = ERR_NAN_ON_OBSERVED
                 raise ValueError(msg)
@@ -196,9 +196,14 @@ def _ensure_no_nan_on_observed(
 
 
 def _build_mask_and_clean_x(
-    x: Float64Array | sp.spmatrix,
-    mask: DenseMask | sp.spmatrix | None,
-) -> tuple[Float64Array | sp.spmatrix, DenseMask | sp.spmatrix, IndexArray, IndexArray]:
+    x: Float64Array | SparseInput,
+    mask: DenseMask | SparseInput | None,
+) -> tuple[
+    Float64Array | SparseInput,
+    DenseMask | SparseInput,
+    IndexArray,
+    IndexArray,
+]:
     """Construct a mask and cleaned data for missing values.
 
     Args:
@@ -215,13 +220,13 @@ def _build_mask_and_clean_x(
         ValueError: If ``mask`` and ``x`` shapes differ or observed entries
         contain NaNs.
     """
-    x_clean: Float64Array | sp.csr_matrix
-    mask_out: DenseMask | sp.csr_matrix
+    x_clean: Float64Array | sp.csr_array
+    mask_out: DenseMask | sp.csr_array
 
     if mask is None:
         if sp.issparse(x):
-            x_csr = sp.csr_matrix(cast("sp.csr_matrix", x))
-            mask_csr = sp.csr_matrix(x_csr, copy=True)
+            x_csr = sp.csr_array(cast("sp.csr_array", x))
+            mask_csr = sp.csr_array(x_csr, copy=True)
             mask_csr.data = np.ones_like(mask_csr.data, dtype=bool)
             x_clean = x_csr
             mask_out = mask_csr
@@ -231,11 +236,11 @@ def _build_mask_and_clean_x(
             mask_out = mask_dense
             x_clean = np.where(mask_dense, x_arr, 0.0)
     elif sp.issparse(x):
-        x_csr = sp.csr_matrix(cast("sp.csr_matrix", x))
+        x_csr = sp.csr_array(cast("sp.csr_array", x))
         mask_csr = (
-            sp.csr_matrix(cast("sp.csr_matrix", mask))
+            sp.csr_array(cast("sp.csr_array", mask))
             if sp.issparse(mask)
-            else sp.csr_matrix(np.asarray(mask))
+            else sp.csr_array(np.asarray(mask))
         )
         x_clean = x_csr
         mask_out = mask_csr
@@ -249,7 +254,7 @@ def _build_mask_and_clean_x(
         raise ValueError(msg)
 
     if sp.issparse(mask_out):
-        mask_csr = sp.csr_matrix(mask_out)
+        mask_csr = sp.csr_array(mask_out)
         row_idx_sparse, col_idx_sparse = mask_csr.nonzero()
         row_idx_out = np.asarray(row_idx_sparse, dtype=np.intp)
         col_idx_out = np.asarray(col_idx_sparse, dtype=np.intp)
@@ -348,10 +353,10 @@ def _validate_loading_covariances(
 
 
 def _center_x_by_mu(
-    x_clean: Float64Array | sp.spmatrix,
+    x_clean: Float64Array | SparseInput,
     mu: Float64Array,
-    mask_out: DenseMask | sp.spmatrix,
-) -> Float64Array | sp.spmatrix:
+    mask_out: DenseMask | SparseInput,
+) -> Float64Array | SparseInput:
     """Mean-center ``x_clean`` using MATLAB-aligned cost semantics.
 
     Dense: ``Xc = X_clean - mu[:, None] * M`` where ``M`` is a boolean/0-1
@@ -375,11 +380,11 @@ def _center_x_by_mu(
     if sp.issparse(x_clean):
         # Use the same semantics as subtract_mu MEX: shift stored entries by Mu[row].
         # mask is ignored for sparse, but the API requires something; pass mask_out.
-        x_sparse = sp.csr_matrix(cast("sp.csr_matrix", x_clean))
+        x_sparse = sp.csr_array(cast("sp.csr_array", x_clean))
         mask_sparse = (
-            sp.csr_matrix(mask_out)
+            sp.csr_array(mask_out)
             if sp.issparse(mask_out)
-            else sp.csr_matrix(np.asarray(mask_out))
+            else sp.csr_array(np.asarray(mask_out))
         )
         x_out, _ = _subtract_mu_mean(
             mu, x_sparse, mask_sparse, probe=None, update_bias=True
@@ -557,7 +562,7 @@ def _sxv_mu_variance_contrib(
 
 
 def _compute_sxv(
-    x_centered: Float64Array | sp.spmatrix,
+    x_centered: Float64Array | SparseInput,
     a: Float64Array,
     s: Float64Array,
     obs: ObservationInfo,
@@ -815,7 +820,7 @@ def _compute_score_cost(
 
 
 def compute_full_cost(
-    x: Float64Array | sp.spmatrix,
+    x: Float64Array | SparseInput,
     a: Float64Array,
     s: Float64Array,
     params: CostParams,

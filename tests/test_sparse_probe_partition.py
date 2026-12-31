@@ -77,8 +77,10 @@ def test_sparse_helper_partitions_only_selected_coordinates(seed, mask_kind, kin
     training, probe = make_xprobe_mask(
         matrix, 0.25, np.random.default_rng(seed), mask=mask
     )
-    assert sp.isspmatrix_csr(training)
-    assert sp.isspmatrix_csr(probe)
+    assert sp.issparse(training)
+    assert training.format == "csr"
+    assert sp.issparse(probe)
+    assert probe.format == "csr"
     assert set(_entries(probe)) == held_out
     assert set(_entries(training)) == set(_entries(matrix)) - held_out
     assert training.nnz + probe.nnz == matrix.nnz
@@ -136,7 +138,14 @@ def test_sparse_partition_does_not_allocate_dense_matrix(monkeypatch):
     def no_dense(*args, **kwargs):
         pytest.fail("sparse probe construction densified")
 
-    for cls in (sp.csr_matrix, sp.csc_matrix, sp.coo_matrix):
+    for cls in (
+        sp.csr_matrix,
+        sp.csc_matrix,
+        sp.coo_matrix,
+        sp.csr_array,
+        sp.csc_array,
+        sp.coo_array,
+    ):
         monkeypatch.setattr(cls, "toarray", no_dense)
         monkeypatch.setattr(cls, "todense", no_dense)
     train, probe = make_xprobe_mask(x, 0.3, np.random.default_rng(19), mask=mask)

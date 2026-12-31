@@ -107,7 +107,7 @@ influences the scaler or the fit.
 ```python
 from scipy import sparse
 
-unsafe = sparse.csr_matrix(np.nan_to_num(dosage))
+unsafe = sparse.csr_array(np.nan_to_num(dosage))
 print(f"Stored entries: {unsafe.nnz} of {int(observed.sum())} observed calls")
 ```
 

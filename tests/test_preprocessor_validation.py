@@ -219,7 +219,9 @@ def test_large_sparse_shape_never_densifies_and_keeps_centered_stored_zero(monke
         pytest.fail("sparse preprocessing must not densify")
 
     monkeypatch.setattr(sp.csr_matrix, "toarray", forbid)
+    monkeypatch.setattr(sp.csr_array, "toarray", forbid)
     monkeypatch.setattr(sp.csr_matrix, "todense", forbid)
+    monkeypatch.setattr(sp.csr_array, "todense", forbid)
     encoder = p.MissingAwareSparseOneHotEncoder(mean_center=True).fit(values)
     encoded = encoder.transform(values)
     restored = encoder.inverse_transform(encoded)

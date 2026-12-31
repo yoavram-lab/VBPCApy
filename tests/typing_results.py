@@ -18,7 +18,10 @@ def check_probe_helper_types() -> None:
 
     assert_type(
         make_xprobe_mask(sp.csr_matrix((2, 2)), compat_mode=CompatMode.MODERN),
-        tuple[Float64Array | sp.csr_matrix, Float64Array | sp.csr_matrix],
+        tuple[
+            Float64Array | sp.csr_matrix | sp.csr_array,
+            Float64Array | sp.csr_matrix | sp.csr_array,
+        ],
     )
     make_xprobe_mask(np.ones((2, 2)), compat_mode="strict_legacy")
     make_xprobe_mask(np.ones((2, 2)), compat_mode=123)  # type: ignore[arg-type]
@@ -109,11 +112,11 @@ def check_preprocessor_parameter_types() -> None:
     MissingAwareStandardScaler(misspelled=True)  # type: ignore[call-arg]
     encoder = MissingAwareSparseOneHotEncoder()
     assert_type(encoder.fit([[0.0], [1.0]]), MissingAwareSparseOneHotEncoder)
-    assert_type(encoder.fit_transform([[0.0], [1.0]]), sp.csr_matrix)
-    assert_type(encoder.transform(np.ones((2, 1))), sp.csr_matrix)
+    assert_type(encoder.fit_transform([[0.0], [1.0]]), sp.csr_matrix | sp.csr_array)
+    assert_type(encoder.transform(np.ones((2, 1))), sp.csr_matrix | sp.csr_array)
     assert_type(
         encoder.inverse_transform(sp.csr_matrix((2, 1))),
-        sp.csr_matrix | npt.NDArray[np.object_],
+        sp.csr_matrix | sp.csr_array | npt.NDArray[np.object_],
     )
 
 
@@ -200,7 +203,7 @@ def check_numerical_helper_contracts() -> None:
     residual["shape"] = data  # type: ignore[typeddict-item]
     residual["indices"] = data  # type: ignore[typeddict-item]
     assert_type(
-        _sparse_col_counts(sp.csc_matrix((2, 3))),
+        _sparse_col_counts(sp.csc_array((2, 3))),
         SparseIndexArray,
     )
     assert_type(

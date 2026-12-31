@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 InitType = object
 Dense = Float64Array
-Sparse = sp.csr_matrix
+Sparse = sp.csr_array
 Matrix = Dense | Sparse
 
 
@@ -53,8 +53,8 @@ def _nonempty_indices(
         A tuple ``(ir, ic)`` where ``ir`` are the kept row indices and
         ``ic`` are the kept column indices (both 1D integer arrays).
     """
-    if sp.isspmatrix(x):
-        x_csr = sp.csr_matrix(x)
+    if sp.issparse(x):
+        x_csr = sp.csr_array(x)
         if is_mask or compat_mode == "modern":
             observed = x_csr.data != 0 if is_mask else ~np.isnan(x_csr.data)
             return _sparse_observed_axes(x_csr, observed)
@@ -127,7 +127,7 @@ def _slice_matrix_like(
 
     result: Matrix
 
-    if sp.isspmatrix(mat):
+    if sp.issparse(mat):
         # For sparse matrices, preserve sparsity:
         # - using ir[:, None] & ic for row+col selection
         #   keeps CSR instead of densifying.

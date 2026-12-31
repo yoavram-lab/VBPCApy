@@ -17,7 +17,7 @@ from ._full_update import _filter_csr_entries
 from ._memory import exceeds_budget
 from ._missing import make_xprobe_mask
 from ._preprocessing_state import _check_observed_infinity, _check_sparse_structure
-from ._sparsity import validate_mask_compatibility
+from ._sparsity import to_csr, validate_mask_compatibility
 from ._types import BoolArray, InputMask, InputMatrix, Matrix  # noqa: TC001 - runtime annotation resolution
 
 # A rough guide: outside it, default fits of rescaled simulated tables lost
@@ -38,7 +38,7 @@ def _overall_spread(data: Matrix, *, bias: bool) -> float:
     """
     n_columns = data.shape[1]
     if sp.issparse(data):
-        stored = sp.csr_matrix(data)
+        stored = sp.csr_array(data)
         blocks = [
             (stored.data[i : i + _SCALE_BLOCK], stored.indices[i : i + _SCALE_BLOCK])
             for i in range(0, stored.nnz, _SCALE_BLOCK)
@@ -118,10 +118,10 @@ def check_raw_sparse_observations(x: object, mask: object | None) -> None:
     raw = _checked_sparse_input(x)
     if not np.any(np.isinf(raw.data)):
         return
-    observed: BoolArray | sp.csr_matrix | None = None
+    observed: BoolArray | sp.csr_array | None = None
     if mask is not None:
         observed = (
-            sp.csr_matrix(cast("sp.csr_matrix", mask), dtype=bool, copy=True)
+            to_csr(mask, dtype=bool, copy=True)
             if sp.issparse(mask)
             else np.asarray(mask, dtype=bool)
         )
@@ -133,13 +133,13 @@ def check_raw_sparse_observations(x: object, mask: object | None) -> None:
 
 def _checked_sparse_input(
     x: object, *, numeric_mask: bool = False
-) -> sp.csr_matrix | sp.csc_matrix | sp.coo_matrix:
+) -> sp.csr_array | sp.csc_array | sp.coo_array:
     """Validate coordinate buffers while preserving other sklearn sparse formats.
 
     Returns:
         Original CSR/CSC/COO storage, or unaggregated COO for another format.
     """
-    raw = cast("sp.csr_matrix | sp.csc_matrix | sp.coo_matrix", x)
+    raw = cast("sp.csr_array | sp.csc_array | sp.coo_array", x)
     if raw.format not in {"csr", "csc", "coo"}:
         raw = raw.tocoo(copy=False)
     _check_sparse_structure(raw, complex_indicators=numeric_mask, check_infinity=False)
@@ -185,9 +185,9 @@ def observed_matrix(
     """
     # Normalize sparse arrays and matrices to one classification boundary.
     if sp.issparse(x):
-        x = sp.csr_matrix(x, dtype=np.float64, copy=False)
+        x = to_csr(x, dtype=np.float64)
     if sp.issparse(mask):
-        mask = sp.csr_matrix(mask, dtype=bool, copy=False)
+        mask = to_csr(mask, dtype=bool)
     validate_mask_compatibility(x, mask, allow_dense_mask_for_sparse=True)
     if not sp.issparse(x):
         dense = np.asarray(x, dtype=np.float64)
@@ -197,12 +197,12 @@ def observed_matrix(
             msg = "X contains infinity in observed entries"
             raise ValueError(msg)
         return dense
-    return _sparse_observations(sp.csr_matrix(x), mask, max_dense_bytes)
+    return _sparse_observations(to_csr(x), mask, max_dense_bytes)
 
 
 def _sparse_observations(
-    x: sp.csr_matrix, mask: InputMask | None, max_dense_bytes: int | None
-) -> sp.csr_matrix:
+    x: sp.csr_array, mask: InputMask | None, max_dense_bytes: int | None
+) -> sp.csr_array:
     """Normalize sparse structure after common shape/sparsity validation.
 
     Returns:
@@ -211,7 +211,7 @@ def _sparse_observations(
     Raises:
         ValueError: A dense mask exceeds its budget or observed values are infinite.
     """
-    data = sp.csr_matrix(x, dtype=np.float64, copy=False)
+    data = to_csr(x, dtype=np.float64)
     if not data.has_canonical_format:
         data = data.copy()
         data.sum_duplicates()
@@ -222,17 +222,15 @@ def _sparse_observations(
         ):
             msg = "Dense mask would exceed max_dense_bytes"
             raise ValueError(msg)
-        pattern = sp.csr_matrix(
-            cast("BoolArray | sp.csr_matrix", mask), dtype=bool, copy=True
-        )
+        pattern = to_csr(mask, dtype=bool, copy=True)
         pattern.sum_duplicates()
         pattern.eliminate_zeros()
         pattern.sort_indices()
         if not pattern.nnz:
-            return sp.csr_matrix(data.shape, dtype=np.float64)
+            return sp.csr_array(data.shape, dtype=np.float64)
         rows, columns = pattern.nonzero()
         values = np.asarray(data[rows, columns]).ravel()
-        data = sp.csr_matrix(
+        data = sp.csr_array(
             (values, pattern.indices.copy(), pattern.indptr.copy()), shape=data.shape
         )
     if np.any(np.isinf(data.data)):
@@ -253,7 +251,7 @@ def require_training_observations(data: Matrix, probe: Matrix | None) -> None:
         coordinates = data.tocoo(copy=False)
         keep = np.ones(data.nnz, dtype=bool)
         if probe is not None and data.nnz:
-            pattern = sp.csr_matrix(probe, copy=True)
+            pattern = sp.csr_array(probe, copy=True)
             pattern.data = np.ones(pattern.nnz, dtype=bool)
             keep = ~np.asarray(
                 pattern[coordinates.row, coordinates.col]
@@ -261,7 +259,7 @@ def require_training_observations(data: Matrix, probe: Matrix | None) -> None:
         counts = np.bincount(coordinates.col[keep], minlength=data.shape[1])
         row_counts = np.bincount(coordinates.row[keep], minlength=data.shape[0])
         probe_rows = (
-            np.diff(sp.csr_matrix(probe).indptr) > 0 if probe is not None else None
+            np.diff(sp.csr_array(probe).indptr) > 0 if probe is not None else None
         )
     else:
         observed = ~np.isnan(data)
@@ -301,8 +299,9 @@ def make_native_probe(
         ValueError: There are no observations to split.
     """
     if not sp.issparse(data):
-        return make_xprobe_mask(data, fraction=fraction, rng=rng)
-    matrix = sp.csr_matrix(data)
+        parts = make_xprobe_mask(data, fraction=fraction, rng=rng)
+        return cast("tuple[Matrix, Matrix]", parts)
+    matrix = to_csr(data)
     if not matrix.nnz:
         msg = "cannot create a probe set from data with no observed entries"
         raise ValueError(msg)

@@ -9,8 +9,8 @@ import numpy as np
 import scipy.sparse as sp
 
 from ._sparse_error import sparse_reconstruction_error
-from ._sparsity import _as_dense_mask, validate_mask_compatibility
-from ._types import DenseMask, Float64Array  # noqa: TC001 - runtime annotation resolution
+from ._sparsity import _as_dense_mask, is_csr, to_csr, validate_mask_compatibility
+from ._types import DenseMask, Float64Array, SparseInput  # noqa: TC001 - runtime annotation resolution
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,12 +24,12 @@ class RmsConfig:
 
 
 def compute_rms(
-    data: Float64Array | sp.spmatrix,
+    data: Float64Array | SparseInput,
     loadings: Float64Array,
     scores: Float64Array,
-    mask: DenseMask | sp.spmatrix | None,
+    mask: DenseMask | SparseInput | None,
     config: RmsConfig,
-) -> tuple[float, Float64Array | sp.csr_matrix]:
+) -> tuple[float, Float64Array | sp.csr_array]:
     """MATLAB-compatible compute_rms.
 
     Dense:
@@ -52,10 +52,7 @@ def compute_rms(
     # MATLAB: if isempty(X), errMx=[]; rms=NaN
     data_is_sparse = sp.issparse(data)
     if data_is_sparse:
-        if isinstance(data, sp.csr_matrix):
-            data_csr = data
-        else:
-            data_csr = sp.csr_matrix(cast("sp.csr_matrix", data))
+        data_csr = to_csr(data)
         if data_csr.size == 0:
             return float("nan"), np.array([])
         _validate_shapes(data_csr, loadings, scores)
@@ -98,12 +95,12 @@ def compute_rms(
 
 def _compute_rms_sparse(
     *,
-    data_csr: sp.csr_matrix,
+    data_csr: sp.csr_array,
     loadings: Float64Array,
     scores: Float64Array,
-    mask: DenseMask | sp.spmatrix | None,
+    mask: DenseMask | SparseInput | None,
     config: RmsConfig,
-) -> tuple[float, sp.csr_matrix]:
+) -> tuple[float, sp.csr_array]:
     """Compute RMS for sparse data.
 
     Returns:
@@ -136,7 +133,7 @@ def _compute_rms_dense(
     data_arr: Float64Array,
     loadings: Float64Array,
     scores: Float64Array,
-    mask: DenseMask | sp.spmatrix | None,
+    mask: DenseMask | SparseInput | None,
     config: RmsConfig,
 ) -> tuple[float, Float64Array]:
     """Compute RMS for dense data with mask application.
@@ -179,7 +176,7 @@ def _compute_rms_dense(
 
 
 def _validate_shapes(
-    data: Float64Array | sp.spmatrix,
+    data: Float64Array | SparseInput,
     loadings: Float64Array,
     scores: Float64Array,
 ) -> None:
@@ -209,8 +206,8 @@ def _validate_shapes(
 
 
 def _validate_sparse_mask_matches_structure(
-    x: sp.csr_matrix,
-    mask: DenseMask | sp.spmatrix,
+    x: sp.csr_array,
+    mask: DenseMask | SparseInput,
 ) -> None:
     """Enforce MATLAB-legacy sparse semantics.
 
@@ -221,11 +218,7 @@ def _validate_sparse_mask_matches_structure(
         ValueError: If the provided mask does not match the sparsity pattern.
     """
     if sp.issparse(mask):
-        mask_csr = (
-            mask
-            if isinstance(mask, sp.csr_matrix)
-            else sp.csr_matrix(cast("sp.csr_matrix", mask))
-        )
+        mask_csr = mask if is_csr(mask) else sp.csr_array(cast("sp.csr_array", mask))
         # Compare structure (indptr/indices); mask values are irrelevant beyond
         # nonzero-ness.
         if not (

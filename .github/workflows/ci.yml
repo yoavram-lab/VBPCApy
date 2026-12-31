@@ -253,6 +253,31 @@ jobs:
           tests/test_modern_small_values.py
           tests/test_sparse_probe_partition.py
 
+  oldest-scipy:
+    name: oldest supported SciPy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/pyproject.toml"
+      - name: Install Eigen
+        run: sudo apt-get install -y libeigen3-dev
+      - name: Sync environment
+        run: uv sync --extra dev --extra plot --python 3.11
+      - name: Install SciPy 1.11 with matching NumPy and pandas
+        run: uv pip install 'scipy==1.11.4' 'numpy==1.26.4' 'pandas==2.2.3'
+      - name: Sparse input, estimators and preprocessing
+        # The deselected checks need one-dimensional sparse arrays or SciPy 1.14.
+        run: >-
+          .venv/bin/python -m pytest -q
+          tests/test_sparse_*.py tests/test_factorial.py
+          tests/test_native_*.py tests/test_scaler_units.py
+          tests/test_observation_masker.py
+          -k "not sklearn_estimator_checks and not full_sklearn_checks
+          and not generic_sklearn_checks and not one_dimensional_sparse_buffers"
+
   numerical-reference:
     runs-on: ubuntu-latest
     steps:

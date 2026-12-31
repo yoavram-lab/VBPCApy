@@ -16,13 +16,22 @@ import numpy as np
 import scipy.sparse as sp
 
 from ._probe_support import _training_support_backbone
-from ._types import Float64Array, IndexArray, InputArray, InputMask, InputMatrix
+from ._sparsity import like_input, narrow_indices, to_csr
+from ._types import (
+    CsrOutput,
+    Float64Array,
+    IndexArray,
+    InputArray,
+    InputMask,
+    InputMatrix,
+    SparseInput,
+)
 from .options import CompatMode
 
 logger = logging.getLogger(__name__)
 
 MASK_WRONG_DIM = "mask must be a 2D array."
-Matrix = Float64Array | sp.spmatrix
+Matrix = Float64Array | SparseInput
 
 
 def _missing_patterns(
@@ -143,14 +152,14 @@ def _probe_indices(  # noqa: PLR0913 - coordinates, sampling and support policy
 
 
 def _xprobe_sparse(  # noqa: PLR0913 - retain compatibility options
-    x: sp.csr_matrix,
+    x: sp.csr_array,
     fraction: float,
     rng: np.random.Generator,
     mask: InputMask | None = None,
     *,
     compat_mode: CompatMode = CompatMode.MODERN,
     preserve_training_support: bool = False,
-) -> tuple[sp.csr_matrix, sp.csr_matrix]:
+) -> tuple[sp.csr_array, sp.csr_array]:
     """Hold out probe entries from a sparse matrix.
 
     Returns:
@@ -159,21 +168,21 @@ def _xprobe_sparse(  # noqa: PLR0913 - retain compatibility options
     Raises:
         ValueError: If the mask shape is invalid or has no observed entries.
     """
-    x_csr = sp.csr_matrix(x, copy=True)
+    x_csr = to_csr(x, copy=True)
     if compat_mode == CompatMode.MODERN:
         x_csr.sum_duplicates()
     if mask is None:
         observed = x_csr.copy()
         observed.data = np.ones(observed.nnz, dtype=bool)
     elif sp.issparse(mask):
-        observed = sp.csr_matrix(mask, dtype=bool, copy=True)
+        observed = to_csr(mask, dtype=bool, copy=True)
         observed.eliminate_zeros()
     else:
         mask_arr = np.asarray(mask, dtype=bool)
         if mask_arr.shape != x_csr.shape:
             msg = "mask must have the same shape as x"
             raise ValueError(msg)
-        observed = sp.csr_matrix(mask_arr)
+        observed = sp.csr_array(mask_arr)
 
     if observed.shape != x_csr.shape:
         msg = "mask must have the same shape as x"
@@ -189,16 +198,18 @@ def _xprobe_sparse(  # noqa: PLR0913 - retain compatibility options
     if preserve_training_support and mask is not None:
         # Mask-declared implicit zeros must remain explicit training observations.
         original = x_csr.tocoo(copy=False)
-        x_csr = sp.coo_matrix(
-            (
-                np.concatenate((original.data, np.zeros(len(rows)))),
+        x_csr = to_csr(
+            sp.coo_array(
                 (
-                    np.concatenate((original.row, rows)),
-                    np.concatenate((original.col, cols)),
+                    np.concatenate((original.data, np.zeros(len(rows)))),
+                    (
+                        np.concatenate((original.row, rows)),
+                        np.concatenate((original.col, cols)),
+                    ),
                 ),
-            ),
-            shape=x_csr.shape,
-        ).tocsr()
+                shape=x_csr.shape,
+            )
+        )
     n_observed = len(rows)
     if n_observed == 0:
         msg = "cannot create a probe set from data with no observed entries"
@@ -217,7 +228,7 @@ def _xprobe_sparse(  # noqa: PLR0913 - retain compatibility options
 
     # Construct directly from coordinates so explicitly observed zero values
     # remain structurally present in the sparse probe matrix.
-    xprobe = sp.csr_matrix((sp_vals, (rows, cols)), shape=x_csr.shape)
+    xprobe = narrow_indices(sp.csr_array((sp_vals, (rows, cols)), shape=x_csr.shape))
 
     if compat_mode == CompatMode.MODERN:
         # Import locally because solver preparation also imports this module.
@@ -299,7 +310,7 @@ def make_xprobe_mask(  # noqa: PLR0913 - public compatibility and sampling optio
     mask: InputMask | None = None,
     compat_mode: str | CompatMode = CompatMode.MODERN,
     preserve_training_support: bool = False,
-) -> tuple[Float64Array | sp.csr_matrix, Float64Array | sp.csr_matrix]:
+) -> tuple[Float64Array | CsrOutput, Float64Array | CsrOutput]:
     """Hold out a fraction of observed entries as probe data.
 
     Selects a random subset of observed entries (non-NaN for dense,
@@ -374,14 +385,15 @@ def make_xprobe_mask(  # noqa: PLR0913 - public compatibility and sampling optio
     mode = CompatMode.parse(compat_mode)
 
     if sp.issparse(x):
-        return _xprobe_sparse(
-            sp.csr_matrix(x),
+        training, probe = _xprobe_sparse(
+            sp.csr_array(x),
             fraction,
             rng,
             mask,
             compat_mode=mode,
             preserve_training_support=preserve_training_support,
         )
+        return like_input(training, x), like_input(probe, x)
     return _xprobe_dense(
         np.asarray(x),
         fraction,

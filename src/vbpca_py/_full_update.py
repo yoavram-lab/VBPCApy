@@ -26,7 +26,7 @@ from ._noise_statistics import NoiseComplement, complement_covariance_sum
 from ._remove_empty import remove_empty_entries
 from ._rms import RmsConfig, compute_rms
 from ._rotate import RotateParams, rotate_to_pca
-from ._sparsity import _as_dense_mask
+from ._sparsity import _as_dense_mask, is_csr, narrow_indices, to_csr
 from ._types import (
     BoolArray,
     CountArray,
@@ -36,6 +36,7 @@ from ._types import (
     InputMask,
     InputMatrix,
     MaskMatrix,
+    SparseInput,
 )
 from .dense_update_kernels import (
     loadings_update_dense_masked_nopattern as _loadings_update_dense_masked_ext,
@@ -176,8 +177,8 @@ class ScoreState:
     sparse_num_cpu: int = 0
     dense_num_cpu: int = 0
     dense_use_complement: bool = False
-    x_csr: sp.csr_matrix | None = None
-    x_csc: sp.csc_matrix | None = None
+    x_csr: sp.csr_array | None = None
+    x_csc: sp.csc_array | None = None
     use_python_scores: bool = False
     cov_writeback_mode: str = "python"
     log_progress_stride: int = 1
@@ -253,8 +254,8 @@ class LoadingsUpdateState:
     sparse_num_cpu: int = 0
     dense_num_cpu: int = 0
     dense_use_complement: bool = False
-    x_csr: sp.csr_matrix | None = None
-    x_csc: sp.csc_matrix | None = None
+    x_csr: sp.csr_array | None = None
+    x_csc: sp.csc_array | None = None
     cov_writeback_mode: str = "python"
     log_progress_stride: int = 1
     accessor_mode: str = "legacy"
@@ -311,7 +312,7 @@ def _prepare_data(
     x_probe_opt = opts.get("xprobe", None)
 
     if sp.issparse(x):
-        x_data: Matrix = sp.csr_matrix(x)
+        x_data: Matrix = to_csr(x)
     else:
         # The previous array(...).copy() ended in C order. Retain that layout
         # and input ownership with one allocation, including dtype conversion.
@@ -324,8 +325,8 @@ def _prepare_data(
     mask_clean: MaskMatrix | None = None
     if mask_override is not None:
         mask_clean = (
-            mask_override
-            if sp.isspmatrix(mask_override)
+            cast("sp.csr_array", mask_override)
+            if sp.issparse(mask_override)
             else np.asarray(mask_override, dtype=bool)
         )
 
@@ -349,8 +350,8 @@ def _prepare_data(
     opts["init"] = init_opt
 
     if mask_clean is not None:
-        if sp.isspmatrix(mask_clean):
-            mask_clean = sp.csr_matrix(mask_clean)[row_idx[:, None], col_idx]
+        if sp.issparse(mask_clean):
+            mask_clean = sp.csr_array(mask_clean)[row_idx[:, None], col_idx]
         else:
             mask_clean = cast(
                 "DenseMask", np.asarray(mask_clean)[np.ix_(row_idx, col_idx)]
@@ -397,7 +398,7 @@ def _probe_observation_count(probe: Matrix | None) -> int:
     """
     if probe is None:
         return 0
-    values = sp.csr_matrix(probe).data if sp.issparse(probe) else probe
+    values = sp.csr_array(probe).data if sp.issparse(probe) else probe
     return int(values.size - np.count_nonzero(np.isnan(values)))
 
 
@@ -416,7 +417,7 @@ def _coerce_probe(probe: object, *, sparse_input: bool) -> Matrix | None:
         if not sparse_input:
             msg = "x_probe must be dense when x is dense"
             raise ValueError(msg)
-        probe_sparse = sp.csr_matrix(cast("sp.csr_matrix", probe), copy=True)
+        probe_sparse = to_csr(probe, copy=True)
         return probe_sparse if probe_sparse.nnz else None
     if sparse_input:
         msg = "x_probe must be sparse when x is sparse"
@@ -428,7 +429,7 @@ def _coerce_probe(probe: object, *, sparse_input: bool) -> Matrix | None:
 def _probe_mask(x_probe: Matrix) -> MaskMatrix:
     """Return an observation mask for a dense or sparse probe matrix."""
     if sp.issparse(x_probe):
-        mask_probe = sp.csr_matrix(x_probe, copy=True)
+        mask_probe = sp.csr_array(x_probe, copy=True)
         mask_probe.data = np.ones(mask_probe.nnz, dtype=bool)
         return mask_probe
     dense_mask: npt.NDArray[np.bool_] = ~np.isnan(np.asarray(x_probe, dtype=float))
@@ -476,7 +477,7 @@ def _exclude_sparse_probe(
     mask: MaskMatrix | None,
     *,
     preserve_zeros: bool = False,
-) -> tuple[sp.csr_matrix, MaskMatrix | None]:
+) -> tuple[sp.csr_array, MaskMatrix | None]:
     """Remove sparse probe coordinates from sparse training inputs.
 
     Returns:
@@ -488,8 +489,8 @@ def _exclude_sparse_probe(
     if not sp.issparse(x_probe):
         msg = "x_probe must be sparse when x is sparse"
         raise ValueError(msg)
-    probe_sparse = sp.csr_matrix(_probe_mask(x_probe), dtype=bool)
-    data_sparse = sp.csr_matrix(x_data, copy=True)
+    probe_sparse = to_csr(_probe_mask(x_probe), dtype=bool)
+    data_sparse = to_csr(x_data, copy=True)
     if preserve_zeros:
         coordinates = data_sparse.tocoo(copy=False)
         heldout = np.asarray(
@@ -503,7 +504,7 @@ def _exclude_sparse_probe(
     if mask is None:
         return data_sparse, None
     if sp.issparse(mask):
-        mask_out = sp.csr_matrix(mask, dtype=bool, copy=True)
+        mask_out = to_csr(mask, dtype=bool, copy=True)
         _validate_mask_shape(mask_out, x_data)
         mask_out -= mask_out.multiply(probe_sparse)
         mask_out.eliminate_zeros()
@@ -561,8 +562,8 @@ def _validate_mask_shape(mask: MaskMatrix, x_data: Matrix) -> None:
 
 
 def _filter_csr_entries(
-    matrix: sp.csr_matrix, keep: npt.NDArray[np.bool_]
-) -> sp.csr_matrix:
+    matrix: sp.csr_array, keep: npt.NDArray[np.bool_]
+) -> sp.csr_array:
     """Retain selected stored entries, including zero-valued observations.
 
     Returns:
@@ -571,20 +572,22 @@ def _filter_csr_entries(
     prefix = np.empty(matrix.nnz + 1, dtype=np.intp)
     prefix[0] = 0
     np.cumsum(keep, dtype=np.intp, out=prefix[1:])
-    return sp.csr_matrix(
-        (matrix.data[keep], matrix.indices[keep], prefix[matrix.indptr]),
-        shape=matrix.shape,
+    return narrow_indices(
+        sp.csr_array(
+            (matrix.data[keep], matrix.indices[keep], prefix[matrix.indptr]),
+            shape=matrix.shape,
+        )
     )
 
 
-def _normalize_sparse_data(x_csr: sp.csr_matrix, compat_mode: str) -> sp.csr_matrix:
+def _normalize_sparse_data(x_csr: sp.csr_array, compat_mode: str) -> sp.csr_array:
     """Normalize sparse observations in an owned CSR copy without densifying.
 
     Returns:
         CSR matrix with stored NaNs removed. Modern mode retains other stored
         zeros; strict-legacy mode maps them to ``eps`` before NaN removal.
     """
-    x_csr = sp.csr_matrix(x_csr, copy=True)
+    x_csr = sp.csr_array(x_csr, copy=True)
 
     data = x_csr.data
     use_eps_for_zeros = compat_mode.strip().lower() == "strict_legacy"
@@ -612,14 +615,14 @@ def _build_masks_sparse(
     Returns:
         Tuple of data, probe, mask, and probe mask.
     """
-    x_csr = _normalize_sparse_data(sp.csr_matrix(x_data), compat_mode)
+    x_csr = _normalize_sparse_data(sp.csr_array(x_data), compat_mode)
     mask_csr = x_csr.copy()
     mask_csr.data[:] = 1.0
     mask: MaskMatrix = mask_csr
 
     if x_probe is not None:
         if sp.issparse(x_probe):
-            x_probe_csr = _normalize_sparse_data(sp.csr_matrix(x_probe), compat_mode)
+            x_probe_csr = _normalize_sparse_data(sp.csr_array(x_probe), compat_mode)
             mask_probe_csr = x_probe_csr.copy()
             mask_probe_csr.data[:] = 1.0
             mask_probe = mask_probe_csr
@@ -681,10 +684,10 @@ def _prepare_sparse_with_optional_mask(
         raise ValueError(msg)
 
     if mask_override is not None:
-        mask = sp.csr_matrix(mask_override)
-        x_data_out = _normalize_sparse_data(sp.csr_matrix(x_data), compat_mode)
+        mask = sp.csr_array(mask_override)
+        x_data_out = _normalize_sparse_data(sp.csr_array(x_data), compat_mode)
         x_probe_out = (
-            _normalize_sparse_data(sp.csr_matrix(x_probe), compat_mode)
+            _normalize_sparse_data(sp.csr_array(x_probe), compat_mode)
             if x_probe is not None and sp.issparse(x_probe)
             else x_probe
         )
@@ -768,7 +771,7 @@ def _build_masks_and_counts(
     if mask_probe is None:
         n_probe = 0
     elif sp.issparse(mask_probe):
-        mask_probe_csr = sp.csr_matrix(mask_probe)
+        mask_probe_csr = sp.csr_array(mask_probe)
         mask_probe = mask_probe_csr
         n_probe = int(mask_probe_csr.count_nonzero())
     else:
@@ -787,7 +790,7 @@ def _build_masks_and_counts(
 
 def _observed_indices(x_data: Matrix) -> tuple[IndexArray, IndexArray]:
     """Return indices of observed entries in ``x_data``."""
-    if isinstance(x_data, sp.csr_matrix):
+    if is_csr(x_data):
         i_idx_sparse, j_idx_sparse = x_data.nonzero()
         return np.asarray(i_idx_sparse, dtype=np.intp), np.asarray(
             j_idx_sparse, dtype=np.intp
@@ -825,7 +828,7 @@ def _observed_indices_with_mode(
 
 
 def _patterns_from_csc(
-    mask_csc: sp.csc_matrix,
+    mask_csc: sp.csc_array,
 ) -> tuple[int, list[list[int]], IndexArray]:
     """Group sample columns with matching observed rows without densifying.
 
@@ -862,7 +865,7 @@ def _missing_patterns_info(
     """
     auto_patterns = bool(opts.get("auto_pattern_masked", 0))
     if opts.get("uniquesv") or auto_patterns:
-        if isinstance(mask, sp.csr_matrix):
+        if is_csr(mask):
             n_patterns, obs_patterns, pattern_index = _patterns_from_csc(mask.tocsc())
             if not (auto_patterns and n_patterns == 1):
                 return n_patterns, obs_patterns, pattern_index
@@ -1042,12 +1045,12 @@ def _update_hyperpriors(ctx: HyperpriorContext) -> tuple[Float64Array, float]:
     return va_new, vmu
 
 
-def _row_sums(err_mx: Float64Array | sp.spmatrix) -> Float64Array:
+def _row_sums(
+    err_mx: Float64Array | SparseInput,
+) -> Float64Array:
     if sp.issparse(err_mx):
         err_sparse = (
-            err_mx
-            if isinstance(err_mx, sp.csr_matrix)
-            else sp.csr_matrix(cast("sp.csr_matrix", err_mx))
+            err_mx if is_csr(err_mx) else sp.csr_array(cast("sp.csr_array", err_mx))
         )
         return np.asarray(err_sparse.sum(axis=1), dtype=np.float64).ravel()
     dense_sums: npt.NDArray[np.float64] = np.sum(
@@ -1065,7 +1068,7 @@ def _update_bias(
     *,
     bias_enabled: bool,
     bias_state: BiasState,
-    err_mx: Float64Array | sp.spmatrix,
+    err_mx: Float64Array | SparseInput,
     centering: CenteringState,
 ) -> tuple[BiasState, CenteringState]:
     """Bias / mean update, including in-place centering of x / x_probe.
@@ -1216,7 +1219,7 @@ def _safe_cholesky(mat: Float64Array, eye: Float64Array) -> ChoFactor:
 
 
 def _csc_column_accessor(
-    matrix: sp.csc_matrix,
+    matrix: sp.csc_array,
     *,
     use_buffered: bool,
 ) -> Callable[[int], Float64Array]:
@@ -1250,7 +1253,7 @@ def _csc_column_accessor(
 
 
 def _csc_mask_column_accessor(
-    matrix: sp.csc_matrix,
+    matrix: sp.csc_array,
     *,
     use_buffered: bool,
 ) -> Callable[[int], Float64Array]:
@@ -1283,7 +1286,7 @@ def _csc_mask_column_accessor(
 
 
 def _csr_row_accessor(
-    matrix: sp.csr_matrix,
+    matrix: sp.csr_array,
     *,
     use_buffered: bool,
 ) -> Callable[[int], Float64Array]:
@@ -1317,7 +1320,7 @@ def _csr_row_accessor(
 
 
 def _csr_mask_row_accessor(
-    matrix: sp.csr_matrix,
+    matrix: sp.csr_array,
     *,
     use_buffered: bool,
 ) -> Callable[[int], Float64Array]:
@@ -1387,7 +1390,7 @@ def _score_accessors(
     )
 
     if sp.issparse(state.x_data):
-        x_csc = state.x_csc if state.x_csc is not None else sp.csc_matrix(state.x_data)
+        x_csc = state.x_csc if state.x_csc is not None else sp.csc_array(state.x_data)
         x_col = _csc_column_accessor(x_csc, use_buffered=use_buffered)
 
     else:
@@ -1395,7 +1398,7 @@ def _score_accessors(
         x_col = _dense_column_accessor(x_arr)
 
     if sp.issparse(state.mask):
-        mask_csc = sp.csc_matrix(state.mask)
+        mask_csc = sp.csc_array(state.mask)
         mask_col: Callable[[int], DenseMask] = _csc_mask_column_accessor(
             mask_csc, use_buffered=use_buffered
         )
@@ -1523,7 +1526,7 @@ def _score_update_sparse_no_patterns(state: ScoreState) -> ScoreState:
     Returns:
         Updated score state.
     """
-    x_csc = state.x_csc if state.x_csc is not None else sp.csc_matrix(state.x_data)
+    x_csc = state.x_csc if state.x_csc is not None else sp.csc_array(state.x_data)
     _score_update_sparse_ext_apply(state, x_csc)
     return state
 
@@ -1612,7 +1615,7 @@ def _loadings_accessors(
     use_buffered = accessor_mode == "buffered"
 
     if sp.issparse(state.x_data):
-        x_csr = state.x_csr if state.x_csr is not None else sp.csr_matrix(state.x_data)
+        x_csr = state.x_csr if state.x_csr is not None else sp.csr_array(state.x_data)
         x_row = _csr_row_accessor(x_csr, use_buffered=use_buffered)
 
     else:
@@ -1620,7 +1623,7 @@ def _loadings_accessors(
         x_row = _dense_row_accessor(x_arr)
 
     if sp.issparse(state.mask):
-        mask_csr = sp.csr_matrix(state.mask)
+        mask_csr = sp.csr_array(state.mask)
         mask_row: Callable[[int], DenseMask] = _csr_mask_row_accessor(
             mask_csr, use_buffered=use_buffered
         )
@@ -1871,7 +1874,7 @@ def _loadings_update_sparse_no_patterns(
     Returns:
         Updated loadings and loading covariances.
     """
-    x_csr = state.x_csr if state.x_csr is not None else sp.csr_matrix(state.x_data)
+    x_csr = state.x_csr if state.x_csr is not None else sp.csr_array(state.x_data)
     loadings = _loadings_update_sparse_ext_apply(state, x_csr)
 
     cov_mode = str(getattr(state, "cov_writeback_mode", "python"))
@@ -1890,7 +1893,7 @@ def _loadings_update_sparse_no_patterns(
     return loadings, state.loading_covariances
 
 
-def _score_update_sparse_ext_apply(state: ScoreState, x_csc: sp.csc_matrix) -> None:
+def _score_update_sparse_ext_apply(state: ScoreState, x_csc: sp.csc_array) -> None:
     has_loading_covariances = _has_covariances(state.loading_covariances)
     return_score_covariances = _has_covariances(state.score_covariances)
     cov_mode = str(getattr(state, "cov_writeback_mode", "python"))
@@ -2059,7 +2062,7 @@ def _loadings_update_general_dense_ext(
 
 def _loadings_update_sparse_ext_apply(
     state: LoadingsUpdateState,
-    x_csr: sp.csr_matrix,
+    x_csr: sp.csr_array,
 ) -> Float64Array:
     has_score_covariances = _has_covariances(state.score_covariances)
     return_loading_covariances = _has_covariances(state.loading_covariances)
@@ -2156,7 +2159,7 @@ def _update_loadings(
 def _coerce_residual_matrix(error: Matrix) -> Matrix:
     """Return a dense array or CSR residual with a stable concrete type."""
     if sp.issparse(error):
-        return error if isinstance(error, sp.csr_matrix) else sp.csr_matrix(error)
+        return error if is_csr(error) else sp.csr_array(error)
     return np.asarray(error)
 
 
@@ -2170,7 +2173,7 @@ def _residual_rms(error: Matrix | None, n_observed: float) -> float:
     if error is None or count <= 0:
         return float("nan")
     if sp.issparse(error):
-        values = sp.csr_matrix(error).data
+        values = sp.csr_array(error).data
     else:
         values = np.asarray(error, dtype=float)
     return float(np.sqrt(np.sum(values**2) / count))

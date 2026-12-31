@@ -141,7 +141,8 @@ def test_build_masks_sparse_basic() -> None:
         "verbose": 0,
     }
     x_data, x_probe, _mask, n1x, n2x, *_ = _prepare_data(x_sparse, opts)
-    assert sp.isspmatrix_csr(x_data)
+    assert sp.issparse(x_data)
+    assert x_data.format == "csr"
     assert x_data.shape == (n1x, n2x)
     assert x_probe is None
 
@@ -149,7 +150,7 @@ def test_build_masks_sparse_basic() -> None:
         _build_masks_and_counts(x_data, x_probe, opts)
     )
 
-    assert sp.isspmatrix(mask)
+    assert sp.issparse(mask)
     assert x_probe2 is None
     assert mask_probe is None
     assert n_probe == 0

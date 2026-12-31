@@ -6,7 +6,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 
 from vbpca_py import VBPCA, make_xprobe_mask
 
@@ -18,7 +18,7 @@ def run_example(output_dir):
     observed = rng.random(values.shape) > 0.2
     observed[:, 0], observed[0, :] = True, True
     rows, cols = np.nonzero(observed)
-    sparse = csr_matrix((values[rows, cols], (rows, cols)), shape=values.shape)
+    sparse = csr_array((values[rows, cols], (rows, cols)), shape=values.shape)
     train, probe = make_xprobe_mask(sparse, 0.05, np.random.default_rng(19))
     np.testing.assert_equal(train.nnz + probe.nnz, sparse.nnz)
     np.testing.assert_equal(

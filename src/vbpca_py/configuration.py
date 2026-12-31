@@ -18,9 +18,9 @@ from typing import Generic, SupportsFloat, SupportsIndex, TypeVar, cast
 
 import numpy as np
 import numpy.typing as npt
-import scipy.sparse as sp  # noqa: TC002 - public runtime type-hint resolution
 
 from ._memory import resolve_max_dense_bytes
+from ._types import SparseInput  # noqa: TC001 - public runtime type-hint resolution
 from .options import (
     AccessorMode,
     Algorithm,
@@ -168,7 +168,7 @@ class PCAOptions:
     cov_writeback_mode: CovarianceWriteback | None = None
     log_progress_stride: int | None = None
     accessor_mode: AccessorMode | None = None
-    xprobe: npt.ArrayLike | sp.spmatrix | None = None
+    xprobe: npt.ArrayLike | SparseInput | None = None
     rotate2pca: bool = True
     display: bool = False
     bias_update_order: BiasUpdateOrder = BiasUpdateOrder.AUTO
