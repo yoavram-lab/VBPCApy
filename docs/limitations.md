@@ -65,6 +65,8 @@ rather than assuming a speed or memory advantage over another method.
   original joint training posterior.
 
 - **`inverse_transform()` always returns dense output**, even when the input was sparse CSR/CSC.
+  Use `predict_cells(rows, columns)` for chosen cells of the training table, or
+  pass a block of score rows to `inverse_transform`.
 
 - **`MissingAwareSparseOneHotEncoder` needs dense input for text categories**,
   because SciPy sparse matrices store only numbers. Its output is sparse, but

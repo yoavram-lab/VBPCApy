@@ -27,7 +27,8 @@ assert configuration.maxiters == 2
 
 ## Factorial posterior and selected cells
 
-`predict_cells` reconstructs only the requested training cells.
+`predict_cells` reconstructs only the requested training cells. `VBPCA` has the
+same method.
 
 ```python
 # API: FactorialVBPCA

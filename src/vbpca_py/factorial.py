@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 from numbers import Integral
-from typing import Self, cast
+from typing import Self
 
 import numpy as np
 import scipy.sparse as sp
-from sklearn.utils.validation import check_is_fitted  # type: ignore[import-untyped]
 
 from ._base_estimator import LinearGaussianEstimator
 from ._factorial import (
@@ -26,7 +25,6 @@ from ._validation import require_training_observations, validate_rank
 __all__ = ["FactorialVBPCA"]
 
 # Observed cells evaluated at once by ``predict_cells``.
-_CELL_BLOCK = 65_536
 
 
 class FactorialVBPCA(LinearGaussianEstimator):
@@ -336,47 +334,18 @@ class FactorialVBPCA(LinearGaussianEstimator):
             self.noise_variance_,
         )
 
-    def predict_cells(
-        self, rows: object, columns: object, *, return_variance: bool = False
-    ) -> Float64Array | tuple[Float64Array, Float64Array]:
-        """Reconstruct chosen cells of the training table.
-
-        Unlike ``inverse_transform``, this never forms the full table.
-
-        Args:
-            rows: Integer sample indices.
-            columns: Integer feature indices, one per row index.
-            return_variance: Also return the posterior variance of each
-                reconstructed value. Add ``noise_variance_`` for the variance of
-                a new observation.
-
-        Returns:
-            Reconstructed values, or a (values, variances) pair.
-
-        Raises:
-            ValueError: Coordinates are invalid or differ in number.
-        """
-        check_is_fitted(self, ["components_", "scores_"])
-        i = _cell_index(rows, "rows", self.scores_.shape[0])
-        j = _cell_index(columns, "columns", self.components_.shape[1])
-        if i.shape != j.shape:
-            msg = "rows and columns must have the same length"
-            raise ValueError(msg)
-        values = np.empty(i.size, dtype=np.float64)
-        variances = np.empty(i.size if return_variance else 0, dtype=np.float64)
-        for start in range(0, i.size, _CELL_BLOCK):
-            part = slice(start, start + _CELL_BLOCK)
-            s, w = self.scores_[i[part]], self.components_[:, j[part]].T
-            values[part] = np.einsum("nk,nk->n", s, w) + self.mean_[j[part]]
-            if return_variance:
-                s_var = self.scores_variance_[i[part]]
-                w_var = self.components_variance_[:, j[part]].T
-                variances[part] = (
-                    np.einsum("nk,nk->n", s**2 + s_var, w_var)
-                    + np.einsum("nk,nk->n", s_var, w**2)
-                    + self.mean_variance_[j[part]]
-                )
-        return (values, variances) if return_variance else values
+    def _cell_variance(self, rows: IndexArray, columns: IndexArray) -> Float64Array:
+        s, s_var = self.scores_[rows], self.scores_variance_[rows]
+        w, w_var = (
+            self.components_[:, columns].T,
+            self.components_variance_[:, columns].T,
+        )
+        variance: Float64Array = (
+            np.einsum("nk,nk->n", s**2 + s_var, w_var)
+            + np.einsum("nk,nk->n", s_var, w**2)
+            + self.mean_variance_[columns]
+        )
+        return variance
 
 
 def _threads(num_cpu: int | None) -> int:
@@ -397,22 +366,3 @@ def _observed_csr(data: Matrix) -> sp.csr_array:
     return sp.csr_array(
         (dense[observed], np.nonzero(observed)[1], indptr), shape=dense.shape
     )
-
-
-def _cell_index(index: object, name: str, size: int) -> IndexArray:
-    """Check one list of integer cell coordinates.
-
-    Returns:
-        The coordinates as 64-bit integers.
-
-    Raises:
-        ValueError: Coordinates are not a vector of integers within range.
-    """
-    array = np.asarray(cast("list[int]", index))
-    if array.ndim != 1 or (array.size and array.dtype.kind not in "iu"):
-        msg = f"{name} must be a one-dimensional sequence of integers"
-        raise ValueError(msg)
-    if array.size and (array.min() < 0 or array.max() >= size):
-        msg = f"{name} must be between 0 and {size - 1}"
-        raise ValueError(msg)
-    return cast("IndexArray", array.astype(np.int64))
