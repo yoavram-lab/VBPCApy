@@ -9,6 +9,19 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The subspace-angle criterion no longer stops a fit while its components are
+  still shrinking. The angle compares only the directions of the loadings, so
+  fits with more components than the data supports could stop as soon as the
+  broad-prior warm-up ended, or after two or three iterations with
+  `niter_broadprior=0`, and keep surplus components. The new `angle_rule`
+  option resolves to `"stable"` in modern mode, which also requires the size of
+  the loadings and the noise variance to settle. Affected fits run for more
+  iterations, most of all on data with little signal, and their results change.
+  Pass `angle_rule="subspace"` to restore the earlier behavior.
+  `vbpca_py.legacy` and `compat_mode="strict_legacy"` are unchanged (#331).
+
 ### Fixed
 
 - Treat an empty release-tag environment value as absent during nonpublishing

@@ -21,7 +21,7 @@ from ._cost import CostParams, compute_full_cost
 from ._monitoring import display_progress, log_step
 from ._sparsity import validate_mask_compatibility
 from ._types import Float64Array, IndexArray, MaskMatrix
-from .options import Criterion
+from .options import AngleRule, Criterion
 
 Array = Float64Array
 Sparse = spmatrix
@@ -31,6 +31,18 @@ logger = logging.getLogger(__name__)
 
 #: Default priority order used by :func:`convergence_check`.
 DEFAULT_CRITERION_ORDER: list[str] = [criterion.value for criterion in Criterion]
+
+#: Largest relative change per iteration in the loadings' size and in the noise
+#: variance at which ``angle_rule="stable"`` treats the fit as settled.
+_STABLE_CHANGE = 1e-8
+# Squared loadings below this fraction of the noise variance carry no signal.
+_NEGLIGIBLE_SIGNAL = 1e-8
+# Largest relative change of the noise variance at which they may be ignored.
+_NEGLIGIBLE_NOISE_CHANGE = 1e-2
+# A component is growing if it is at least this large relative to the largest
+# component (pruned ones are at machine precision) and grows by this fraction.
+_RESOLVED_COMPONENT = 1e-12
+_GROWTH = 1e-3
 
 _VALID_CRITERION_NAMES: frozenset[str] = frozenset(DEFAULT_CRITERION_ORDER)
 
@@ -497,6 +509,8 @@ def convergence_check(
     lc: LearningCurve,
     angle_a: float,
     sd_iter: int | None = None,
+    *,
+    angle_eligible: bool = True,
 ) -> str:
     """Check convergence criteria and return a human-readable message.
 
@@ -511,6 +525,9 @@ def convergence_check(
 
     When ``patience`` is set (> 1), the winning criterion must fire for
     that many **consecutive** iterations before the message is returned.
+
+    ``angle_eligible=False`` withholds the angle criterion for this iteration,
+    which ``angle_rule="stable"`` uses while the fit is still changing.
 
     Returns:
         A non-empty convergence message when a criterion triggers,
@@ -533,7 +550,10 @@ def convergence_check(
 
     # Build the full check registry — always evaluate all criteria.
     all_checks: dict[str, tuple[str | None, str | None]] = {
-        "angle": ("angle", _angle_stop_message(opts, angle_a)),
+        "angle": (
+            "angle",
+            _angle_stop_message(opts, angle_a) if angle_eligible else None,
+        ),
         "earlystop": ("earlystop", _early_stop_message(opts, prms)),
         "rms_plateau": (
             "rms_plateau",
@@ -636,9 +656,88 @@ def _log_and_check_convergence(
 
     log_step(verbose, state.lc, angle_for_log)
 
-    convmsg = convergence_check(state.opts, state.lc, angle_a)
+    convmsg = convergence_check(
+        state.opts,
+        state.lc,
+        angle_a,
+        angle_eligible=_angle_eligible(state, angle_a),
+    )
     loadings_old_new = state.loadings.copy()
     return state.lc, angle_a, convmsg, loadings_old_new
+
+
+def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
+    """Return whether the angle criterion may stop the fit at this iteration.
+
+    The angle compares only the directions spanned by successive loadings. It is
+    blind to components growing or shrinking, and is identically zero once the
+    loadings span the whole feature space. ``angle_rule="stable"`` therefore
+    also requires the scale of the loadings and the noise variance to settle,
+    and no component to be growing.
+    Loadings that are negligible against a roughly settled noise variance, and
+    are not growing, carry no signal; their relative change never settles while
+    they decay to zero, so it is ignored.
+    """
+    if str(state.opts.get("angle_rule", "subspace")) != AngleRule.STABLE:
+        return True
+    noise = float(state.noise_var)
+    previous = state.lc.get("_previous_noise_variance")
+    state.lc["_previous_noise_variance"] = noise
+    if _angle_stop_message(state.opts, angle_a) is None:
+        return True
+    if previous is None or not np.isfinite(noise) or not np.isfinite(previous):
+        return False
+    size = float(np.linalg.norm(state.loadings))
+    size_old = float(np.linalg.norm(state.loadings_old))
+    noise_change = abs(noise - previous)
+    # Small loadings may still recover a signal while they grow, or while the
+    # noise variance falls steeply from a poor starting value.
+    if (
+        size <= size_old
+        and size_old**2 <= _NEGLIGIBLE_SIGNAL * noise
+        and noise_change <= _NEGLIGIBLE_NOISE_CHANGE * noise
+    ):
+        return True
+    if noise_change > _STABLE_CHANGE * abs(noise):
+        return False
+    return _loading_change(
+        state.loadings, state.loadings_old
+    ) <= _STABLE_CHANGE and not _component_growing(state.loadings, state.loadings_old)
+
+
+def _component_growing(loadings: Float64Array, loadings_old: Float64Array) -> bool:
+    """Return whether any component above rounding level is still growing.
+
+    A component recovering from near zero grows by a large factor per iteration
+    while it is still far too small to register in the overall change. Pruned
+    components fluctuate at about machine precision relative to the largest.
+    """
+    size = np.linalg.svd(loadings, compute_uv=False)
+    size_old = np.linalg.svd(loadings_old, compute_uv=False)
+    resolved = size > _RESOLVED_COMPONENT * np.max(size, initial=0.0)
+    return bool(np.any(resolved & (size > (1.0 + _GROWTH) * size_old)))
+
+
+def _loading_change(loadings: Float64Array, loadings_old: Float64Array) -> float:
+    """Return the relative Frobenius change of ``loadings @ loadings.T``.
+
+    This does not depend on signs or rotations of the components. The QR step
+    avoids forming a features-by-features product and, unlike expanding the
+    squared norm, stays accurate for changes near machine precision.
+    """
+    n_new = loadings.shape[1]
+    stacked: Float64Array = np.hstack((loadings, loadings_old))
+    if stacked.shape[0] > stacked.shape[1]:
+        stacked = np.asarray(np.linalg.qr(stacked, mode="r"), dtype=float)
+    new, old = stacked[:, :n_new], stacked[:, n_new:]
+    outer = new @ new.T
+    change = float(np.linalg.norm(outer - old @ old.T))
+    size = float(np.linalg.norm(outer))
+    if not np.isfinite(change) or not np.isfinite(size):
+        return float("inf")
+    if size > 0.0:
+        return change / size
+    return float("inf") if change > 0.0 else 0.0
 
 
 def _runtime_state_guard(state: ConvergenceState) -> None:

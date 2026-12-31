@@ -118,6 +118,7 @@ from ._solver_options import SolverOptions
 from .configuration import PCAOptions, _from_normalized
 from .options import (
     Algorithm,
+    AngleRule,
     BiasUpdateOrder,
     CompatMode,
     CostDiagnostics,
@@ -920,6 +921,7 @@ def _resolve_runtime_threads_for_training(
         )
     )
     runtime_report["cov_writeback_mode"] = cov_writeback_mode
+    runtime_report["angle_rule"] = str(opts["angle_rule"])
     runtime_report["bias_update_order"] = str(opts["bias_update_order"])
     runtime_report["variance_update_order"] = str(opts["variance_update_order"])
     runtime_report["log_progress_stride"] = int(log_stride)
@@ -1620,6 +1622,7 @@ def _run_training_loop(
     # Cleanup internal stop marker to keep lc stable for external callers.
     training.lc.pop("_stop", None)
     training.lc.pop("_criterion_patience", None)
+    training.lc.pop("_previous_noise_variance", None)
 
     # Promote the accepted reason to a top-level learning-curve key. If no
     # eligible criterion stopped the loop, it exhausted maxiters.
@@ -2690,6 +2693,28 @@ def _solver_options_from_raw(values: Mapping[str, object]) -> SolverOptions:
     return result
 
 
+def _resolve_angle_rule(value: object, compat_mode: str) -> str:
+    """Resolve what the angle criterion requires before it may stop a fit.
+
+    Returns:
+        ``"subspace"`` or ``"stable"``.
+
+    Raises:
+        ValueError: If the rule is unknown.
+    """
+    rule = str(value).strip().lower()
+    if rule == AngleRule.AUTO:
+        legacy = compat_mode == CompatMode.STRICT_LEGACY
+        return AngleRule.SUBSPACE.value if legacy else AngleRule.STABLE.value
+    if rule not in {AngleRule.SUBSPACE, AngleRule.STABLE}:
+        msg = (
+            "angle_rule must be one of {'auto', 'subspace', 'stable'} "
+            f"(got {value!r})."
+        )
+        raise ValueError(msg)
+    return rule
+
+
 def _build_options(  # noqa: PLR0915 - centralized option normalization
     kwargs: Mapping[str, object],
 ) -> dict[str, object]:
@@ -2712,6 +2737,7 @@ def _build_options(  # noqa: PLR0915 - centralized option normalization
         "auto_pattern_masked": False,
         "angle_every": 1,
         "minangle": 1e-8,
+        "angle_rule": "auto",
         "algorithm": "vb",
         "niter_broadprior": 100,
         "hp_va": 0.001,
@@ -2771,6 +2797,10 @@ def _build_options(  # noqa: PLR0915 - centralized option normalization
         )
         raise ValueError(msg)
     opts["compat_mode"] = compat_mode
+
+    opts["angle_rule"] = _resolve_angle_rule(
+        opts.get("angle_rule", "auto"), compat_mode
+    )
 
     bias_order_raw = str(opts.get("bias_update_order", "auto"))
     bias_order = bias_order_raw.strip().lower()

@@ -33,6 +33,7 @@ from typing import Self
 __all__ = [
     "AccessorMode",
     "Algorithm",
+    "AngleRule",
     "BiasUpdateOrder",
     "CompatMode",
     "CostDiagnostics",
@@ -86,6 +87,19 @@ class CompatMode(_StringOption):
 
     STRICT_LEGACY = "strict_legacy"
     MODERN = "modern"
+
+
+class AngleRule(_StringOption):
+    """What the angle criterion requires; auto resolves from compatibility.
+
+    ``subspace`` stops on the angle between successive loading subspaces alone.
+    ``stable`` also requires the size of the loadings and the noise variance to
+    have stopped changing.
+    """
+
+    AUTO = "auto"
+    SUBSPACE = "subspace"
+    STABLE = "stable"
 
 
 class BiasUpdateOrder(_StringOption):

@@ -37,6 +37,7 @@ from vbpca_py.configuration import PCAOptions
 from vbpca_py.options import (
     AccessorMode,
     Algorithm,
+    AngleRule,
     BiasUpdateOrder,
     CompatMode,
     CostDiagnostics,
@@ -168,6 +169,7 @@ class VBPCA(TypedEstimator):
         auto_pattern_masked: bool = False,
         angle_every: int = 1,
         minangle: float = 1e-8,
+        angle_rule: AngleRule | str = "auto",
         algorithm: Algorithm | str = "vb",
         earlystop: bool = False,
         rmsstop: npt.ArrayLike | None = (100.0, 1e-4, 1e-3),
@@ -257,6 +259,11 @@ class VBPCA(TypedEstimator):
             auto_pattern_masked: Enable automatic grouped-pattern handling.
             angle_every: Iteration stride for principal-angle diagnostics.
             minangle: Angle stopping threshold.
+            angle_rule: ``"stable"`` lets the angle criterion stop a fit only
+                once the size of the loadings and the noise variance have also
+                settled; ``"subspace"`` uses the angle alone. ``"auto"``
+                resolves to ``"stable"`` in modern mode and ``"subspace"`` in
+                strict legacy mode.
             algorithm: VB, MAP or PPCA numerical update policy.
             earlystop: Restore/stop according to held-out probe diagnostics.
             rmsstop: RMS plateau window and absolute/relative thresholds.
@@ -312,6 +319,7 @@ class VBPCA(TypedEstimator):
         self.auto_pattern_masked = auto_pattern_masked
         self.angle_every = angle_every
         self.minangle = minangle
+        self.angle_rule = angle_rule
         self.algorithm = algorithm
         self.earlystop = earlystop
         self.rmsstop = rmsstop

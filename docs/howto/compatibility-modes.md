@@ -20,9 +20,10 @@ does not restore the historical interface or serialized-model layout. The
 | Zero and near-zero normalization | Historical `numpy.isclose(value, 0)` matches are replaced by float64 machine epsilon. | Finite values retain their original magnitude, including exact zero; no epsilon substitution is needed. |
 | Observation coordinates in update paths | Retains historical nonzero-based operations, so zeros may be treated differently across preparation/probe paths. | Uses the observation mask through updates, probe exclusion and NaN cleanup. |
 | `bias_update_order="auto"` | Resolves to `legacy`. | Resolves to `post_factor`, updating the mean/RMS after the factor sweep. |
+| `angle_rule="auto"` | Resolves to `subspace`: the subspace angle alone can stop a fit. | Resolves to `stable`: the loadings' size and the noise variance must settle too. |
 | `variance_update_order="auto"` | Resolves to `legacy`. | Resolves to `post_rotation`, updating prior variances after component rotation. |
 
-An explicit `bias_update_order` or `variance_update_order` overrides that
+An explicit `angle_rule`, `bias_update_order` or `variance_update_order` overrides that
 mode's ordering default. The latter controls prior variances, not observation
 noise variance. The [algorithm description](../concepts/algorithm.md#update-order)
 explains the relationship to returned components.

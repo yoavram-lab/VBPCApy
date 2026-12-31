@@ -134,6 +134,7 @@ class LearningCurve(TypedDict, total=False):
     prior_trace: list[list[float]]
     _stop: list[float]
     _criterion_patience: dict[str, float]
+    _previous_noise_variance: float
     _candidate_convergence_reason: str
     _convergence_reason: str
 
