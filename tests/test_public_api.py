@@ -29,6 +29,7 @@ PUBLIC_MODULES: dict[str, set[str]] = {
         "DataReport",
         "EncodedVariable",
         "EncodingSchema",
+        "FactorialVBPCA",
         "HyperparameterResult",
         "LearningCurve",
         "MissingAwareLogTransformer",
@@ -58,6 +59,7 @@ PUBLIC_MODULES: dict[str, set[str]] = {
     "vbpca_py.defaults": {"recommend_config"},
     "vbpca_py.encoding": {"EncodedVariable", "EncodingSchema"},
     "vbpca_py.estimators": {"VBPCA"},
+    "vbpca_py.factorial": {"FactorialVBPCA"},
     "vbpca_py.legacy": {
         "VBPCA",
         "CVConfig",

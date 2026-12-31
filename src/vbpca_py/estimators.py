@@ -10,25 +10,16 @@ from typing import Self, cast
 import numpy as np
 import numpy.typing as npt
 import scipy.sparse as sp
-from sklearn.utils import Tags  # type: ignore[import-untyped]  # noqa: TC002 - runtime annotation resolution
-from sklearn.utils.validation import check_array, check_is_fitted, validate_data  # type: ignore[import-untyped]
 
-from ._feature_names import (
-    FeatureNamesMixin,
-    check_named_columns,
-    empty_table_array,
-    named_table_input,
-)
+from ._base_estimator import LinearGaussianEstimator
 from ._full_update import _covariances_list
 from ._memory import check_dense_output_budget, resolve_max_dense_bytes
 from ._native import TypedEstimator
 from ._pca_full import pca_full
-from ._projection import ProjectionPosterior, project_rows, row_log_likelihood
-from ._types import Float64Array, InputMask, InputMatrix, Matrix, ObjectArray  # noqa: TC001 - runtime annotation resolution
+from ._projection import ProjectionPosterior, project_rows
+from ._types import Float64Array, Matrix  # noqa: TC001 - runtime annotation resolution
 from ._validation import (
-    check_raw_sparse_observations,
     make_native_probe,
-    observed_matrix,
     require_training_observations,
     validate_rank,
 )
@@ -52,7 +43,7 @@ from .results import LearningCurve, PCAResult  # noqa: TC001 - runtime annotatio
 __all__ = ["VBPCA"]
 
 
-class VBPCA(FeatureNamesMixin, TypedEstimator):
+class VBPCA(LinearGaussianEstimator, TypedEstimator):
     """Variational PCA on samples  x  features, including missing observations.
 
     ``scores_`` contains joint variational training means. ``transform`` returns
@@ -435,53 +426,6 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
         restored.pop("_vbpca_layout_version")
         super().__setstate__(restored)
 
-    def __sklearn_tags__(self) -> Tags:  # noqa: PLW3201 - sklearn protocol
-        """Advertise the implemented sparse, missing-data and float64 contracts.
-
-        Returns:
-            Native sklearn tags reflecting actual input/output behavior.
-        """
-        tags = cast("Tags", super().__sklearn_tags__())
-        tags.input_tags.sparse = True
-        tags.input_tags.allow_nan = True
-        tags.transformer_tags.preserves_dtype = ["float64"]
-        return tags
-
-    def _validate_observations(
-        self, X: object, mask: object | None, *, reset: bool
-    ) -> Matrix:
-        """Validate names/dimensions, then normalize observed values.
-
-        Returns:
-            Float64 observations with canonical missingness.
-
-        Raises:
-            ValueError: Feature names, dimensions or observations are invalid.
-        """
-        check_named_columns(X)
-        check_raw_sparse_observations(X, mask)
-        with named_table_input(self, X, reset=reset) as (validator, values):
-            checked = cast(
-                "InputMatrix",
-                validate_data(
-                    validator,
-                    values,
-                    reset=reset,
-                    accept_sparse=["csr", "csc"],
-                    dtype="numeric",
-                    ensure_all_finite=False,
-                ),
-            )
-        names = getattr(self, "feature_names_in_", None)
-        if names is not None and np.unique(names).size != len(names):
-            msg = "X has duplicate feature names"
-            raise ValueError(msg)
-        return observed_matrix(
-            checked,
-            cast("InputMask | None", mask),
-            resolve_max_dense_bytes(self.max_dense_bytes),
-        )
-
     def fit(
         self,
         X: object,
@@ -508,12 +452,6 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
         except Exception:
             self._clear_fit_state()
             raise
-
-    def _clear_fit_state(self) -> None:
-        """Invalidate learned state before fitting and after any fit failure."""
-        for name in tuple(vars(self)):
-            if name.endswith("_") or name in {"_av", "_sv", "_muv", "_pattern_index"}:
-                delattr(self, name)
 
     def _fit_observations(
         self, X: object, mask: object | None, xprobe: object | None
@@ -598,15 +536,6 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
         trace = curve.get("prior_trace")
         self.prior_trace_ = np.asarray(trace, dtype=np.float64) if trace else None
 
-    def _projection_input(self, X: object, mask: object | None) -> Matrix:
-        check_is_fitted(self, ["components_", "mean_", "noise_variance_"])
-        return self._validate_observations(X, mask, reset=False)
-
-    def _output_feature_names(self, input_features: ObjectArray) -> ObjectArray:  # noqa: ARG002
-        return np.asarray(
-            [f"vbpca{i}" for i in range(self.components_.shape[0])], dtype=object
-        )
-
     def transform(self, X: object, *, mask: object | None = None) -> Float64Array:
         """Return conditional latent means for new rows without refitting.
 
@@ -672,110 +601,6 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
             Conditional scores with one row per input sample.
         """
         return self.fit(X, y, mask=mask, xprobe=xprobe).transform(X, mask=mask)
-
-    def inverse_transform(self, Z: object) -> Float64Array:
-        """Reconstruct samples x features from samples x components.
-
-        Returns:
-            The dense reconstruction.
-
-        Raises:
-            ValueError: Latent dimensions or the dense output budget are invalid.
-        """
-        check_is_fitted(self, ["components_", "mean_"])
-        scores = cast(
-            "Float64Array",
-            check_array(empty_table_array(Z), dtype=np.float64, ensure_min_features=0),
-        )
-        if scores.shape[1] != self.components_.shape[0]:
-            msg = "Z must have shape (n_samples, n_components)"
-            raise ValueError(msg)
-        check_dense_output_budget(
-            (scores.shape[0], self.n_features_in_),
-            resolve_max_dense_bytes(self.max_dense_bytes),
-            operation="Inverse reconstruction",
-        )
-        restored: Float64Array = scores @ self.components_ + self.mean_
-        return restored
-
-    def score_samples(self, X: object, *, mask: object | None = None) -> Float64Array:
-        """Return observed-row plug-in Gaussian log densities; empty rows give 0.
-
-        Empty scoring tables are rejected; returned row storage is budgeted.
-        """
-        data = self._projection_input(X, mask)
-        check_dense_output_budget(
-            (data.shape[0], 1),
-            resolve_max_dense_bytes(self.max_dense_bytes),
-            operation="Row log-density output",
-        )
-        return self._row_densities(data)
-
-    def _row_densities(self, data: Matrix) -> Float64Array:
-        """Evaluate a scoring table without imposing a temporary-memory limit.
-
-        Returns:
-            A fresh row log-density vector.
-
-        Raises:
-            ValueError: The entire scoring table has no observations.
-        """
-        values, count = row_log_likelihood(
-            data, self.components_.T, self.mean_, self.noise_variance_
-        )
-        if not count:
-            msg = "X has no observed entries to score"
-            raise ValueError(msg)
-        return values
-
-    def score(
-        self,
-        X: object,
-        y: object = None,  # noqa: ARG002 - unsupervised estimator protocol
-        *,
-        sample_weight: object | None = None,
-        mask: object | None = None,
-    ) -> float:
-        """Average row marginal log densities with optional scoring-only weights.
-
-        This is distinct from the variational objective and cellwise capacity
-        CV. Entry masks are separate from one-dimensional row weights.
-
-        Returns:
-            The weighted mean row log density.
-
-        Raises:
-            ValueError: Scoring weights are invalid or no entries are observed.
-        """
-        values = self._row_densities(self._projection_input(X, mask))
-        weights = None
-        if sample_weight is not None:
-            weights = np.asarray(sample_weight, dtype=np.float64)
-            if (
-                weights.shape != values.shape
-                or not np.all(np.isfinite(weights))
-                or np.any(weights < 0)
-                or not np.any(weights > 0)
-            ):
-                msg = (
-                    "sample_weight must be finite, nonnegative, "
-                    "one per row, with a positive sum"
-                )
-                raise ValueError(msg)
-            positive = weights > 0
-            values = values[positive]
-            weights = weights[positive]
-            weights /= np.max(weights)
-        return float(np.average(values, weights=weights))
-
-    def effective_rank(self, threshold: float = 0.01) -> int:
-        """Count returned components above the reconstruction-energy share.
-
-        Returns:
-            Number of components exceeding the threshold.
-        """
-        check_is_fitted(self, ["component_relevance_"])
-        return int(np.count_nonzero(self.component_relevance_ > threshold))
 
     def get_options(self) -> dict[str, object]:
         """Export fresh numerical options; low-level warm-start axes are retained.

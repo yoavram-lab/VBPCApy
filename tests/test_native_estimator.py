@@ -485,10 +485,12 @@ def test_probe_only_rows_are_rejected_before_silent_diagnostic_omission(
 
 
 def test_fit_diagnostic_budget_rejects_before_observation_copy(monkeypatch):
-    from vbpca_py import estimators
+    from vbpca_py import _base_estimator
 
     monkeypatch.setattr(
-        estimators, "observed_matrix", lambda *_: pytest.fail("unnecessary data copy")
+        _base_estimator,
+        "observed_matrix",
+        lambda *_: pytest.fail("unnecessary data copy"),
     )
     with pytest.raises(ValueError, match=r"Fit diagnostics.*max_dense_bytes"):
         VBPCA(1, max_dense_bytes=1, **_settings()).fit(np.ones((4, 3)))

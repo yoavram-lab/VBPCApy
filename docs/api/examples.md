@@ -25,6 +25,20 @@ assert projection.covariance.shape == (2, 1, 1)
 assert configuration.maxiters == 2
 ```
 
+## Factorial posterior and selected cells
+
+`predict_cells` reconstructs only the requested training cells.
+
+```python
+# API: FactorialVBPCA
+from vbpca_py import FactorialVBPCA
+
+factorial = FactorialVBPCA(1, maxiters=30, random_state=8).fit(x)
+cells, cell_variance = factorial.predict_cells([0, 4], [0, 2], return_variance=True)
+assert cells.shape == cell_variance.shape == (2,)
+assert factorial.transform(x[:2]).shape == (2, 1)
+```
+
 ## Preprocessing numeric observations
 
 Each transformer fits its state on the training table. Missing entries stay
