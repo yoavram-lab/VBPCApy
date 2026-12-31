@@ -3959,6 +3959,15 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   approximation from <code>VBPCA</code>, whose results are unchanged (#16).</p>
 </li>
 <li>
+<p><code>VBPCA.predict_cells(rows, columns, return_variance=False)</code> reconstructs
+  chosen training cells, and their posterior variance, without forming the full
+  table. It also works after <code>return_diagnostics=False</code> (#20).
+  <code>inverse_transform</code> is unchanged.</p>
+</li>
+<li><code>VBPCA</code> and <code>FactorialVBPCA</code> have <code>get_covariance()</code> and <code>get_precision()</code>,
+  as scikit-learn's <code>PCA</code> does. They match the density used by
+  <code>score_samples</code>.</li>
+<li>
 <p><code>MissingAwareSparseOneHotEncoder</code> accepts text columns in dense arrays and
   tables (#21). <code>inverse_transform</code> then returns an object array; numeric
   categories still give a sparse matrix. Digits stored as text, such as <code>"1"</code>,

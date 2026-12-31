@@ -2485,7 +2485,9 @@ rather than assuming a speed or memory advantage over another method.</p>
   original joint training posterior.</p>
 </li>
 <li>
-<p><strong><code>inverse_transform()</code> always returns dense output</strong>, even when the input was sparse CSR/CSC.</p>
+<p><strong><code>inverse_transform()</code> always returns dense output</strong>, even when the input was sparse CSR/CSC.
+  Use <code>predict_cells(rows, columns)</code> for chosen cells of the training table, or
+  pass a block of score rows to <code>inverse_transform</code>.</p>
 </li>
 <li>
 <p><strong><code>MissingAwareSparseOneHotEncoder</code> needs dense input for text categories</strong>,

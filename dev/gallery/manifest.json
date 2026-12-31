@@ -82,7 +82,7 @@
         92.56492855143397,
         100.09085971813084,
         100.20145841262064,
-        111.0313567297694
+        111.03135672976939
       ]
     }
   },
@@ -104,17 +104,17 @@
         {
           "k": 1,
           "cost": 189.03411532522347,
-          "prms": 0.7860246936967985
+          "prms": 0.7860246936967986
         },
         {
           "k": 2,
           "cost": 171.58608968771256,
-          "prms": 0.5051694580924305
+          "prms": 0.5051694580924306
         },
         {
           "k": 3,
-          "cost": 156.97196014329785,
-          "prms": 0.4112258768194854
+          "cost": 156.97196014329782,
+          "prms": 0.41122587681948486
         }
       ]
     }
@@ -153,9 +153,9 @@
         },
         {
           "k": 2,
-          "mean_brier": 0.6253955409450983,
-          "mean_rmse_variable_1": 13.640160985268604,
-          "mean_rmse_variable_2": 0.7540128427959039
+          "mean_brier": 0.6253955409450982,
+          "mean_rmse_variable_1": 13.640160985268608,
+          "mean_rmse_variable_2": 0.754012842795904
         }
       ]
     }
@@ -173,19 +173,19 @@
     "summary": {
       "capacity": 2,
       "explained_variance": [
-        0.19873847650834975,
-        1.87509415147747e-10
+        0.19873847650835025,
+        1.8750941514774789e-10
       ],
       "explained_variance_ratio": [
         0.9999999990565016,
-        9.43498301210708e-10
+        9.434983012107101e-10
       ],
       "component_zero_loadings": [
-        -0.3979645321418955,
-        -0.13705029753808087,
-        -0.2366101842431366,
-        -0.357330768414773,
-        -0.2995063169617304
+        -0.3979645321418961,
+        -0.13705029753808118,
+        -0.23661018424313698,
+        -0.35733076841477346,
+        -0.29950631696173097
       ]
     }
   },
@@ -197,12 +197,12 @@
       "uncertainty.png"
     ],
     "artifacts": {
-      "arrays.npz": "ba92fa32aacc70ec84997800fcd8d20c28232c2a6c05ba12e1dde3d6f1a2ccb4",
+      "arrays.npz": "c159809859d80e50e9967640881c7d9ef514c2c0040d3f540de01ce4a1f73534",
       "inputs.npz": "a73eff8f0b8310b3fab18ba96a30fa0df0b32cef733a1b1e36c67460fb55d449",
-      "new-rows.npz": "932d35dcc0c27f2d8713d2ceeb2e12a0b99ddf556c32f925710ccec7981cca4b",
-      "primary-fit.npz": "51c3327d090b103cf7271a78cd58562b7d63bb2faa72ef8599ecf5e6509c7102",
-      "reference-fit.npz": "d82e0c0d5c6aad0c3a169f9df0479c06f461969728a48be4b8222e6bdf11afe3",
-      "uncertainty.pdf": "8f581fe841c6e8600b48837018e687ff50271a568f9393f63fee285f67ea9208"
+      "new-rows.npz": "04f821beb5de928c027fc9d526681d4d85a087a1508d7122cedaa0ea6da0642f",
+      "primary-fit.npz": "cd0d512dfe0bf55ef781e35ee9c7dd78c79373c8969a76526a875e269a7b8449",
+      "reference-fit.npz": "daaf6eb04af7bd58d87ec32f6a8a1e243e03cb4b7f4b623843253ab4f25f6179",
+      "uncertainty.pdf": "5203f3f3edfe265c34c92d3028fcf95f9e8811ab505125714374d928a35e9a71"
     },
     "summary": {
       "training_shape": [
@@ -211,15 +211,15 @@
       ],
       "heldout_cells": 80,
       "convergence_reason": "rms_plateau",
-      "iterations": 184,
+      "iterations": 185,
       "reference_iterations": 4000,
-      "relative_mean_change": 1.8531914080054825e-15,
-      "relative_predictive_variance_change": 1.368754656246305e-15,
+      "relative_mean_change": 1.2552757681852824e-15,
+      "relative_predictive_variance_change": 3.486981061990416e-16,
       "signal_interval_covered": 80,
       "observation_interval_covered": 78,
       "nominal_interval_mass": 0.95,
-      "fitted_noise_variance": 0.09474294708091267,
-      "maximum_joint_conditional_score_difference": 0.011236259135083415,
+      "fitted_noise_variance": 0.09474294708091274,
+      "maximum_joint_conditional_score_difference": 0.01123625913508386,
       "new_mean_shape": [
         3,
         2
@@ -253,16 +253,16 @@
       "penguins.png"
     ],
     "artifacts": {
-      "comparison.npz": "aef010120e8290ebb3e023e596c086f6e4cb4ec03ba41724d4b8ab0ec04bb8d6",
-      "endpoint-changes.txt": "3bfeff5b5b018437479787f50c4efb6561ad1fc4b6c24fb4851a51c2e95cc2a8",
+      "comparison.npz": "2e55505794a89d4c32d4b3716581a663218e58a37511929bfad2b569a6c9f838",
+      "endpoint-changes.txt": "1f2c6617ee864cfa0c565032e589d788334678969de32c6000eafc7f729fdbbf",
       "fold-0.npz": "e7f516b30681513fad29f534934d65b8c8a5e658aded2e3c607343669514da92",
       "fold-1.npz": "6a25aadeb759208925e46beae0b93b4ce5709dcc0c3247cf4953e04a1f4e37aa",
       "inputs.npz": "fcab1989802df0ae212dba5ff01c2fa8fb7e9bcbe5879ff2ed64ac73cc877906",
       "penguins.csv": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
-      "penguins.pdf": "35e29ff253205bacbdfccc62b43480517879e92e15f9eb9186ca18919c90e813",
-      "primary.npz": "a9249445ef35d892ffb748866bc2ffca8aed1e32b89e77f1487005ef17a05095",
-      "raw-cv-records.txt": "cc1b037e26cd16b9781a561134f275458ddee3e70f0c30033a820d3a4d49b0d7",
-      "reference.npz": "c979d5807dd1b4b2056b697571d4abbf9a31a18057ffad7d265730b9f1810c5f"
+      "penguins.pdf": "b07eaefd1b99ddf590bbece57b5f8af9d748bee74a506399ea1a44d3ef69aeeb",
+      "primary.npz": "05ae30ff288790d6db0ff392f40fc9d0957d038e635d3af54a0db19b6ab3a12b",
+      "raw-cv-records.txt": "ce8ea573693981c8cec81fd0c3c74ede599c16d00542e031928f2f53d4b0504c",
+      "reference.npz": "d50f8ba9820d501f2ef795b345acbf8bad5075ea7929441f314c8a470c646589"
     },
     "summary": {
       "data_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
@@ -283,8 +283,8 @@
       "primary_stop": "rms_plateau",
       "reference_iterations": 4000,
       "relative_endpoint_changes": [
-        5.14314547020549e-15,
-        6.477178768641957e-16
+        4.097269147422212e-15,
+        2.4678344527034974e-15
       ],
       "complete_case_training_rows": 262,
       "complete_case_assessment_score": null,
@@ -301,43 +301,43 @@
         {
           "k": 1,
           "mean_prms": 0.7214816110813098,
-          "se_prms": 0.007792855602775817
+          "se_prms": 0.00779285560277565
         },
         {
           "k": 2,
           "mean_prms": 0.6565897732073849,
-          "se_prms": 0.005172605534975394
+          "se_prms": 0.00517260553497545
         },
         {
           "k": 3,
-          "mean_prms": 0.5872885610682572,
-          "se_prms": 0.0054392262187604725
+          "mean_prms": 0.587288561068257,
+          "se_prms": 0.005439226218760418
         }
       ],
       "numeric_assessment": [
         {
           "variable": "bill_length_mm",
           "n": 21,
-          "vb_rmse": 3.327374985051634,
-          "imputation_pca_rmse": 3.7307112364591775
+          "vb_rmse": 3.327374985051632,
+          "imputation_pca_rmse": 3.7307112364591783
         },
         {
           "variable": "bill_depth_mm",
           "n": 22,
-          "vb_rmse": 1.0478334232603395,
-          "imputation_pca_rmse": 1.0312137494596638
+          "vb_rmse": 1.0478334232603388,
+          "imputation_pca_rmse": 1.0312137494596634
         },
         {
           "variable": "flipper_length_mm",
           "n": 19,
-          "vb_rmse": 6.298983538940906,
-          "imputation_pca_rmse": 6.455229216121201
+          "vb_rmse": 6.298983538940903,
+          "imputation_pca_rmse": 6.455229216121199
         },
         {
           "variable": "body_mass_g",
           "n": 18,
-          "vb_rmse": 306.73160667936367,
-          "imputation_pca_rmse": 380.1250775246799
+          "vb_rmse": 306.7316066793635,
+          "imputation_pca_rmse": 380.12507752467997
         }
       ]
     }
