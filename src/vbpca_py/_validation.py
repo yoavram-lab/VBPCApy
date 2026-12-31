@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import inspect
 import warnings
 from numbers import Integral
+from pathlib import Path
 from typing import cast
 
 import numpy as np
 import scipy.sparse as sp
+import sklearn  # type: ignore[import-untyped]
 
 from ._full_update import _filter_csr_entries
 from ._memory import exceeds_budget
@@ -16,9 +19,10 @@ from ._preprocessing_state import _check_observed_infinity, _check_sparse_struct
 from ._sparsity import validate_mask_compatibility
 from ._types import BoolArray, InputMask, InputMatrix, Matrix  # noqa: TC001 - runtime annotation resolution
 
-# Overall standard deviations within which default fits of rescaled data agreed.
-_SCALE_RANGE = (0.2, 100.0)
-_DEFAULT_VA_INIT = 1000.0
+# A rough guide: outside it, default fits of rescaled simulated tables lost
+# components or signal. One-hot tables reach about 0.1 with 100 levels.
+_SCALE_RANGE = (0.05, 100.0)
+_LIBRARIES = (str(Path(__file__).parent), str(Path(sklearn.__file__).parent))
 _SCALE_BLOCK = 1 << 20
 
 
@@ -41,7 +45,9 @@ def _overall_spread(data: Matrix, *, bias: bool) -> float:
             count += np.bincount(index, minlength=n_columns)
             total += np.bincount(index, values, n_columns)
         mean = total / np.maximum(count, 1) if bias else np.zeros(n_columns)
-        squares = sum(float(np.sum((v - mean[i]) ** 2)) for v, i in blocks)
+        squares = np.zeros(n_columns)
+        for values, index in blocks:
+            squares += np.bincount(index, (values - mean[index]) ** 2, n_columns)
     else:
         rows = max(1, _SCALE_BLOCK // max(1, n_columns))
         parts = [data[i : i + rows] for i in range(0, data.shape[0], rows)]
@@ -51,23 +57,29 @@ def _overall_spread(data: Matrix, *, bias: bool) -> float:
             count += np.sum(~np.isnan(part), axis=0)
             total += np.nansum(part, axis=0)
         mean = total / np.maximum(count, 1) if bias else np.zeros(n_columns)
-        squares = sum(float(np.nansum((part - mean) ** 2)) for part in parts)
-    spread = float(np.sqrt(squares / max(1.0, float(count.sum()))))
-    rounding = 1e-12 * float(np.max(np.abs(mean), initial=0.0))
-    return 0.0 if spread <= rounding else spread
+        squares = np.zeros(n_columns)
+        for part in parts:
+            squares += np.nansum((part - mean) ** 2, axis=0)
+    # Centering a constant column leaves only rounding error.
+    squares[squares <= count * (1e-12 * mean) ** 2] = 0.0
+    return float(np.sqrt(np.sum(squares) / max(1.0, float(count.sum()))))
 
 
-def warn_if_badly_scaled(
-    data: Matrix, *, bias: bool, va_init: float, stacklevel: int
-) -> None:
-    """Warn when the default priors and starting values do not suit the data.
+def _caller_level() -> int:
+    """Return the warning level of the nearest frame in the user's own code."""
+    level, frame = 1, inspect.currentframe()
+    while frame is not None and frame.f_code.co_filename.startswith(_LIBRARIES):
+        level, frame = level + 1, frame.f_back
+    return level - 1
 
-    They are absolute numbers chosen for data with unit-order variance. Data on
-    a much larger or smaller scale can lose real components or keep spurious
-    ones. A changed ``va_init`` means the caller has already chosen a scale.
+
+def warn_if_badly_scaled(data: Matrix, *, bias: bool) -> None:
+    """Warn when absolute priors and starting values do not suit the data.
+
+    They are chosen for data with unit-order variance. Data on a much larger or
+    smaller scale can lose real components or keep spurious ones. One overall
+    number cannot detect features on different scales.
     """
-    if va_init != _DEFAULT_VA_INIT:
-        return
     with np.errstate(over="ignore", invalid="ignore"):
         spread = _overall_spread(data, bias=bias)
     smallest, largest = _SCALE_RANGE
@@ -76,12 +88,12 @@ def warn_if_badly_scaled(
         return
     warnings.warn(
         f"The observed values have an overall standard deviation of {spread:.3g}. "
-        f"The default priors and starting values suit about {smallest:g} to "
-        f"{largest:g}; outside that range fits can lose real components or keep "
-        "spurious ones. Standardize the features first, for example with "
-        "MissingAwareStandardScaler, or set va_init for this scale.",
+        "The priors and starting values are absolute and suit values near one, so "
+        "this fit can lose real components or keep spurious ones. Rescale the "
+        "data first, for example with MissingAwareStandardScaler, or divide "
+        "one-hot columns by one common constant.",
         UserWarning,
-        stacklevel=stacklevel,
+        stacklevel=_caller_level(),
     )
 
 

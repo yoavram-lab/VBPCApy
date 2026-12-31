@@ -84,9 +84,9 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 - Starting covariances passed through `init` are replaced by their symmetric
   part. Symmetric input is unchanged.
 - `VBPCA`, `select_n_components` and `cross_validate_components` warn when the
-  overall standard deviation of the data is outside 0.2 to 100, where the
-  default priors can remove real components or keep spurious ones. Fitted
-  results are unchanged, and standardized data never trigger the warning.
+  overall standard deviation of the data is outside 0.05 to 100, where the
+  priors can remove real components or keep spurious ones. Fitted results are
+  unchanged, and standardized data never trigger the warning.
 - Teach the native samples x features estimator in every tutorial, how-to and
   concept page; `vbpca_py.legacy` now appears only where a page explains or
   demonstrates the pre-0.5 interface. Each page defines its own example data,

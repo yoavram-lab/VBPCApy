@@ -553,9 +553,8 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
                 data, self.xprobe_fraction, np.random.default_rng(self.random_state)
             )
         require_training_observations(data, probe)
-        warn_if_badly_scaled(
-            data, bias=bool(options.bias), va_init=options.va_init, stacklevel=4
-        )
+        if rank:
+            warn_if_badly_scaled(data, bias=bool(options.bias))
         if probe is not None:
             options = replace(options, xprobe=_transpose_matrix(probe))
         result = pca_full(_transpose_matrix(data), rank, options=options)

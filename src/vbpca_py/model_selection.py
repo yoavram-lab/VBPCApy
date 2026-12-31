@@ -52,7 +52,7 @@ def _selection_input(
     constructor = dict(fit_options)
     constructor.pop("selection_verbose", None)
     template = VBPCA(0, **constructor)  # type: ignore[arg-type]
-    config = template.get_config()
+    template.get_config()
     if not 0 <= template.xprobe_fraction < 1:
         msg = "xprobe_fraction must be in [0, 1)"
         raise ValueError(msg)
@@ -69,9 +69,6 @@ def _selection_input(
             raise ValueError(msg)
         fit_options["xprobe"] = _transpose_matrix(native_probe)
     require_training_observations(data, native_probe)
-    warn_if_badly_scaled(
-        data, bias=bool(config.bias), va_init=config.va_init, stacklevel=4
-    )
     return data, template, fit_options
 
 
@@ -220,6 +217,7 @@ def select_n_components(
     )
     data, template, fit_options = _selection_input(x, mask, opts)
     capacities = _native_capacities(components, data.shape)
+    warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
     best, metrics, trace, selected = _selection_core.select_n_components(
         _transpose_matrix(data),
         mask=None,
@@ -285,11 +283,13 @@ def cross_validate_components(
     if "xprobe" in opts or cast("float", opts.get("xprobe_fraction", 0.0)) != 0:
         msg = "cellwise CV constructs its own probes; do not supply probe options"
         raise ValueError(msg)
-    data, _template, fit_options = _selection_input(x, mask, opts)
+    data, template, fit_options = _selection_input(x, mask, opts)
+    capacities = _native_capacities(components, data.shape)
+    warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
     return _selection_core.cross_validate_components(
         _transpose_matrix(data),
         mask=None,
-        components=_native_capacities(components, data.shape),
+        components=capacities,
         config=config,
         **fit_options,
     )
