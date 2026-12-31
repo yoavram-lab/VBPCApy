@@ -232,11 +232,22 @@ def _init_a_av(
             m.shape != (n_components, n_components) for m in av
         ):
             raise ValueError(ERR_AV_SHAPE)
-        return a, av
+        return a, [_symmetric_part(m) for m in av]
 
     av_arr = np.asarray(av_raw, dtype=float)
     av = _expand_av_array(av_arr, n_features, n_components)
     return a, av
+
+
+def _symmetric_part(covariance: Float64Array) -> Float64Array:
+    """Return the symmetric part of a supplied covariance.
+
+    The native kernels may read only one triangle of a covariance.
+
+    Returns:
+        The symmetric part, identical to the input if that is symmetric.
+    """
+    return np.asarray(0.5 * (covariance + covariance.T), dtype=float)
 
 
 def _expand_av_array(
@@ -256,7 +267,7 @@ def _expand_av_array(
         # Diagonal variances for each row of A.
         return [np.diag(av_arr[i, :]) for i in range(n_features)]
     if av_arr.ndim == 3 and av_arr.shape == (n_features, n_components, n_components):
-        return [av_arr[i] for i in range(n_features)]
+        return [_symmetric_part(av_arr[i]) for i in range(n_features)]
     raise ValueError(ERR_AV_SHAPE)
 
 
@@ -398,7 +409,7 @@ def _score_covariance_blocks(raw: object, n_components: int) -> list[Float64Arra
         blocks = [np.asarray(block, dtype=float) for block in raw]
         if any(block.shape != (n_components, n_components) for block in blocks):
             raise ValueError(ERR_SV_SHAPE)
-        return blocks
+        return [_symmetric_part(block) for block in blocks]
     array = np.asarray(raw, dtype=float)
     if array.ndim == 2 and array.shape[0] == n_components:
         return _expand_sv_array(array, array.shape[1], n_components)
@@ -483,7 +494,7 @@ def _expand_sv_array(
     if sv_arr.ndim == 2 and sv_arr.shape == (n_components, n_samples):
         return [np.diag(sv_arr[:, j]) for j in range(n_samples)]
     if sv_arr.ndim == 3 and sv_arr.shape == (n_samples, n_components, n_components):
-        return [sv_arr[j] for j in range(n_samples)]
+        return [_symmetric_part(sv_arr[j]) for j in range(n_samples)]
     raise ValueError(ERR_SV_SHAPE)
 
 

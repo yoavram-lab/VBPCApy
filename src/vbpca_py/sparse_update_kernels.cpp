@@ -14,6 +14,7 @@
 #include <vector>
 
 
+#include "symmetric_accumulate.h"
 #include "thread_limits.h"
 #include "thread_workers.h"
 namespace py = pybind11;
@@ -192,35 +193,28 @@ py::dict score_update_sparse_nopattern(
 
     auto worker = [&](int col_start, int col_end) {
         try {
-            Eigen::VectorXd a(n_components);
+            vbpca_linalg::OuterAccumulator outer(n_components, n_features);
+            Eigen::VectorXd rhs(n_components);
             for (int j = col_start; j < col_end; ++j) {
                 const int start = x_indptr[j];
                 const int end = x_indptr[j + 1];
 
                 Eigen::MatrixXd psi = noise_var * identity;
-                Eigen::VectorXd rhs = Eigen::VectorXd::Zero(n_components);
-
+                rhs.setZero();
                 for (int p = start; p < end; ++p) {
                     const int i = x_indices[p];
-                    a = loadings.row(i).transpose();
-                    psi.noalias() += a * a.transpose();
-                    rhs.noalias() += a * x_data[p];
-
+                    outer.add(psi, loadings.row(i).transpose(), 1.0);
+                    rhs.noalias() += x_data[p] * loadings.row(i).transpose();
                     if (av_ptr != nullptr) {
-                        const std::size_t base = static_cast<std::size_t>(i) *
-                                                 static_cast<std::size_t>(n_components) *
-                                                 static_cast<std::size_t>(n_components);
-                        for (int r = 0; r < n_components; ++r) {
-                            for (int c = 0; c < n_components; ++c) {
-                                psi(r, c) += av_ptr[
-                                    base + static_cast<std::size_t>(r) *
-                                               static_cast<std::size_t>(n_components) +
-                                    static_cast<std::size_t>(c)
-                                ];
-                            }
-                        }
+                        vbpca_linalg::add_covariance(
+                            psi,
+                            av_ptr + static_cast<std::size_t>(i) *
+                                         static_cast<std::size_t>(n_components) *
+                                         static_cast<std::size_t>(n_components),
+                            1.0);
                     }
                 }
+                outer.finish(psi, 1.0);
 
                 const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(psi));
                 const Eigen::VectorXd score_col = llt.solve(rhs);
@@ -383,35 +377,28 @@ py::dict loadings_update_sparse_nopattern(
 
     auto worker = [&](int row_start, int row_end) {
         try {
-            Eigen::VectorXd s(n_components);
+            vbpca_linalg::OuterAccumulator outer(n_components, n_samples);
+            Eigen::VectorXd rhs(n_components);
             for (int i = row_start; i < row_end; ++i) {
                 const int start = x_indptr[i];
                 const int end = x_indptr[i + 1];
 
                 Eigen::MatrixXd phi = prior_prec;
-                Eigen::VectorXd rhs = Eigen::VectorXd::Zero(n_components);
-
+                rhs.setZero();
                 for (int p = start; p < end; ++p) {
                     const int j = x_indices[p];
-                    s = scores.col(j);
-                    phi.noalias() += s * s.transpose();
-                    rhs.noalias() += s * x_data[p];
-
+                    outer.add(phi, scores.col(j), 1.0);
+                    rhs.noalias() += x_data[p] * scores.col(j);
                     if (sv_ptr != nullptr) {
-                        const std::size_t base = static_cast<std::size_t>(j) *
-                                                 static_cast<std::size_t>(n_components) *
-                                                 static_cast<std::size_t>(n_components);
-                        for (int r = 0; r < n_components; ++r) {
-                            for (int c = 0; c < n_components; ++c) {
-                                phi(r, c) += sv_ptr[
-                                    base + static_cast<std::size_t>(r) *
-                                               static_cast<std::size_t>(n_components) +
-                                    static_cast<std::size_t>(c)
-                                ];
-                            }
-                        }
+                        vbpca_linalg::add_covariance(
+                            phi,
+                            sv_ptr + static_cast<std::size_t>(j) *
+                                         static_cast<std::size_t>(n_components) *
+                                         static_cast<std::size_t>(n_components),
+                            1.0);
                     }
                 }
+                outer.finish(phi, 1.0);
 
                 const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(phi));
                 const Eigen::VectorXd a_row = llt.solve(rhs);

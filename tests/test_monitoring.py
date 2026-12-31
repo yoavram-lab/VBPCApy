@@ -499,3 +499,15 @@ def test_initial_monitoring_without_probe(
 
     # compute_rms called only once (for data)
     assert len(calls["compute"]) == 1
+
+
+@pytest.mark.parametrize("as_list", [True, False])
+def test_supplied_covariances_are_made_symmetric(as_list):
+    rng = np.random.default_rng(0)
+    asymmetric = rng.normal(size=(5, 2, 2))
+    supplied = list(asymmetric) if as_list else asymmetric
+    shapes = InitShapes(n_features=5, n_samples=5, n_components=2, n_obs_patterns=5)
+    initial = init_params({"Av": supplied, "Sv": supplied}, shapes, None)
+    expected = 0.5 * (asymmetric + asymmetric.transpose(0, 2, 1))
+    np.testing.assert_array_equal(initial.av, expected)
+    np.testing.assert_array_equal(initial.sv, expected)

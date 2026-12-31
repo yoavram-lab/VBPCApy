@@ -96,6 +96,7 @@ ext_modules = [
         sources=["src/vbpca_py/noise_update_kernels.cpp"],
         include_dirs=[
             get_pybind_include(),
+            get_eigen_include_path(),
         ],
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
