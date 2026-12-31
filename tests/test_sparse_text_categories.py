@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import pickle
+from decimal import Decimal
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -132,3 +134,29 @@ def test_pandas_na_is_missing(encoder):
     restored = encoder.inverse_transform(encoder.fit_transform(frame))
     _assert_same_cells(restored, np.array(values, dtype=object)[:, None])
     assert frame["a"].isna().tolist() == [False, True, False, False]
+    restored = encoder.inverse_transform(encoder.fit_transform(frame.to_numpy()))
+    _assert_same_cells(restored, np.array(values, dtype=object)[:, None])
+
+
+def test_centered_indicators_subtract_the_fraction_of_rows():
+    # "a" fills two of five rows and "b" one; two rows are missing.
+    column = np.array([["a"], ["b"], [None], ["a"], [None]], dtype=object)
+    encoded = MissingAwareSparseOneHotEncoder(mean_center=True).fit_transform(column)
+    expected = [[0.6, 0.0], [0.0, 0.8], [0.0, 0.0], [0.6, 0.0], [0.0, 0.0]]
+    np.testing.assert_allclose(encoded.toarray(), expected)
+
+
+def test_exact_number_types_are_numbers_and_time_differences_are_refused():
+    values = np.array([[Decimal("1.5")], [Fraction(1, 2)], [None]], dtype=object)
+    encoder = MissingAwareSparseOneHotEncoder().fit(values)
+    assert encoder.categories_ == [0.5, 1.5]
+    for dtype in ("datetime64[D]", "timedelta64[D]"):
+        with pytest.raises(ValueError, match="column 0 must hold"):
+            MissingAwareSparseOneHotEncoder().fit(np.array([[1], [2]], dtype=dtype))
+
+
+def test_the_smallest_unknown_value_is_named():
+    encoder = MissingAwareSparseOneHotEncoder(handle_unknown="raise")
+    encoder.fit(np.array([[1.0, 1.0]]))
+    with pytest.raises(ValueError, match=r"category 7\.0 in sparse column 0"):
+        encoder.transform(np.array([[1.0, 9.0], [8.0, 1.0], [7.0, 1.0]]))

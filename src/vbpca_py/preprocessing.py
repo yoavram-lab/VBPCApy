@@ -6,7 +6,9 @@ from __future__ import annotations
 import warnings as _warnings_mod
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
 from itertools import pairwise
+from numbers import Real
 from typing import TYPE_CHECKING, Literal, Protocol, Self, TypedDict, cast
 
 import numpy as np
@@ -45,6 +47,8 @@ __all__ = [
     "ObservationMasker",
     "check_data",
 ]
+
+_NUMBERS = (Real, Decimal, np.bool_)
 
 Mask = BoolArray
 ArrayLike = InputArray | sp.spmatrix
@@ -100,7 +104,9 @@ def _category_values(values: InputArray, column: int) -> InputArray:
         return np.asarray(values, dtype=float)
     if all(isinstance(value, str) for value in values):
         return np.asarray(values, dtype=object)
-    if all(isinstance(value, (int, float, np.number, np.bool_)) for value in values):
+    if all(isinstance(value, _NUMBERS) for value in values) and not any(
+        isinstance(value, np.timedelta64) for value in values
+    ):
         return np.asarray(values, dtype=float)
     raise ValueError(f"column {column} must hold only numbers or only text")
 
@@ -792,6 +798,9 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             widths = []
             means = []
             for j, (_, values) in enumerate(self._observed_columns(x)):
+                if not values.size:
+                    widths.append(0)
+                    continue
                 cats, counts = np.unique(values, return_counts=True)
                 categories = cats.tolist()
                 self.categories_.extend(categories)
@@ -860,26 +869,40 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         z_csr = _to_csr(z)
         return self._inverse_multicat_sparse(z_csr, z_csr.shape[0])
 
+    def _output_columns(
+        self, values: InputArray, column: int, start: int, stop: int
+    ) -> IndexArray:
+        """Return each value's output column, or -1 for an unknown category."""
+        lookup = {
+            category: start + k
+            for k, category in enumerate(self.categories_[start:stop])
+        }
+        if values.size > 64:
+            # Look up each distinct value once.
+            distinct, position = np.unique(values, return_inverse=True)
+        else:
+            distinct, position = values, None
+        keys = distinct.tolist()
+        found = [lookup.get(key, -1) for key in keys]
+        if self.handle_unknown == "raise" and -1 in found:
+            value = min(k for k, target in zip(keys, found, strict=True) if target < 0)
+            msg = f"Unknown category {value!r} in sparse column {column}"
+            raise ValueError(msg)
+        targets = np.array(found, dtype=np.int64)
+        return targets if position is None else targets[position]
+
     def _transform_multicat_sparse(self, x: ArrayLike) -> sp.csr_matrix:
         if self.feature_groups_ is None or self.n_features_in_ is None:
             raise RuntimeError("Encoder not fitted")
         widths = np.bincount(self.feature_groups_, minlength=self.n_features_in_)
-        offsets = np.concatenate(([0], np.cumsum(widths)))
-        rows: list[IndexArray] = []
-        cols: list[IndexArray] = []
+        offsets = np.concatenate(([0], np.cumsum(widths))).tolist()
+        rows: list[IndexArray] = [np.zeros(0, dtype=np.int64)]
+        cols: list[IndexArray] = [np.zeros(0, dtype=np.int64)]
         for j, (observed, values) in enumerate(self._observed_columns(x)):
-            start, stop = offsets[j : j + 2]
-            lookup = {c: start + k for k, c in enumerate(self.categories_[start:stop])}
-            # Look up each distinct value once.
-            distinct, position = np.unique(values, return_inverse=True)
-            found = [lookup.get(value, -1) for value in distinct.tolist()]
-            if self.handle_unknown == "raise" and -1 in found:
-                value = distinct.tolist()[found.index(-1)]
-                msg = f"Unknown category {value!r} in sparse column {j}"
-                raise ValueError(msg)
-            targets = np.array(found, dtype=np.int64)[position]
-            rows.append(np.asarray(observed[targets >= 0], dtype=np.int64))
-            cols.append(targets[targets >= 0])
+            if values.size:
+                found = self._output_columns(values, j, offsets[j], offsets[j + 1])
+                rows.append(np.asarray(observed[found >= 0], dtype=np.int64))
+                cols.append(found[found >= 0])
         indices = (np.concatenate(rows), np.concatenate(cols))
         out: sp.csr_matrix = sp.csr_matrix(
             (np.ones(indices[0].size, dtype=self.dtype), indices),

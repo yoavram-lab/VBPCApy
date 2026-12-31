@@ -3,8 +3,8 @@
 Transformers validate nonempty 2-D input at fit and inference.
 Transforms check fitted feature counts and supplied string feature names/order;
 inverse transforms check encoded output width. Numeric transformers reject
-non-numeric input, infinity in observed entries and complex data. Dense
-categorical encoders also accept string/object labels. NaNs remain missing.
+non-numeric input, infinity in observed entries and complex data. Categorical
+encoders also accept string/object labels in dense input. NaNs remain missing.
 See the [0.5 migration guide](migration-05.md) for changed errors, fitted-state
 handling and mask boundaries.
 
@@ -15,7 +15,9 @@ Sparse encoders and scalers reject extra masks. Sparse one-hot encoding supports
 independent category blocks for multiple input columns, with flat
 `categories_` and output-to-input `feature_groups_` metadata. Dense numeric
 input to this encoder observes every non-NaN value, including zero; it returns
-the same sparse indicator representation.
+the same sparse indicator representation. Dense columns may also hold text;
+each column must then hold only text. Python lists that mix text and NaN become
+text in NumPy, so pass missing cells in an object array or a table.
 
 Use a leading `ObservationMasker` to consume explicit Boolean masks before
 these transformers. It produces dense NaNs or sparse stored observations and
@@ -143,8 +145,8 @@ ObservationMasker explicitly refuses raw object output in Polars mode because
 the native adapter's inference cannot safely represent those buffers. Numeric
 masker output and subsequent encoded/projection outputs support Polars.
 Polars input nulls in object columns are converted to canonical NaNs before
-encoding; this can require an owned input copy. It does not reinterpret
-ordinary NumPy/Pandas object-category values. AutoEncoder's private nested
+encoding, and so is `pandas.NA` in any object column; this can require an owned
+input copy. Other NumPy/Pandas object-category values are not reinterpreted. AutoEncoder's private nested
 encoders stay in default mode, avoiding repeated internal table wrapping.
 The [executed example](https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/example_feature_output.py)
 demonstrates names, indices and matching numerical results with both outputs.

@@ -147,16 +147,15 @@ def canonical_table_nulls(original: object, checked: InputArray) -> InputArray:
     """
     if checked.dtype != object:
         return checked
-    library = type(original).__module__.split(".")[0]
-    if library == "pandas":
-        missing = np.array(
-            [type(value).__name__ == "NAType" for value in checked.flat], dtype=bool
-        ).reshape(checked.shape)
-        if missing.any():
-            checked = checked.copy()
-            checked[missing] = np.nan
-        return checked
-    if library != "polars":
+    unknown = np.fromiter(
+        (type(value).__name__ == "NAType" for value in checked.flat),
+        dtype=bool,
+        count=checked.size,
+    ).reshape(checked.shape)
+    if unknown.any():
+        checked = checked.copy()
+        checked[unknown] = np.nan
+    if type(original).__module__.split(".")[0] != "polars":
         return checked
     null_count = getattr(original, "null_count", None)
     if null_count is None:
