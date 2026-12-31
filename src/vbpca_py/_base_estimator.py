@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import cast
 
 import numpy as np
+from scipy.linalg import solve_triangular
 from sklearn.utils import Tags  # type: ignore[import-untyped]  # noqa: TC002 - runtime annotation resolution
 from sklearn.utils.validation import check_array, check_is_fitted, validate_data  # type: ignore[import-untyped]
 
@@ -167,6 +168,49 @@ class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
     def _cell_variance(self, rows: IndexArray, columns: IndexArray) -> Float64Array:
         """Return the posterior variance of the reconstruction of checked cells."""
         raise NotImplementedError
+
+    def get_covariance(self) -> Float64Array:
+        """Return the feature covariance of the fitted model.
+
+        This is ``components_.T @ components_ + noise_variance_ * I``, the
+        covariance used by ``score_samples``. It treats the loading means as
+        exact.
+
+        Returns:
+            Dense array of shape (n_features, n_features).
+        """
+        covariance = self._feature_square("Model covariance")
+        np.matmul(self.components_.T, self.components_, out=covariance)
+        covariance.flat[:: covariance.shape[0] + 1] += self.noise_variance_
+        return covariance
+
+    def get_precision(self) -> Float64Array:
+        """Return the inverse of ``get_covariance``.
+
+        It is computed from a system of size n_components, not n_features.
+
+        Returns:
+            Dense array of shape (n_features, n_features).
+        """
+        precision = self._feature_square("Model precision")
+        loadings = self.components_
+        inner = loadings @ loadings.T
+        inner.flat[:: inner.shape[0] + 1] += self.noise_variance_
+        half = solve_triangular(np.linalg.cholesky(inner), loadings, lower=True)
+        np.matmul(half.T, -half, out=precision)
+        precision.flat[:: precision.shape[0] + 1] += 1.0
+        precision /= self.noise_variance_
+        return precision
+
+    def _feature_square(self, operation: str) -> Float64Array:
+        check_is_fitted(self, ["components_", "noise_variance_"])
+        size = self.components_.shape[1]
+        check_dense_output_budget(
+            (size, size),
+            resolve_max_dense_bytes(self.max_dense_bytes),
+            operation=operation,
+        )
+        return np.empty((size, size), dtype=np.float64)
 
     def score_samples(self, X: object, *, mask: object | None = None) -> Float64Array:
         """Return observed-row plug-in Gaussian log densities; empty rows give 0.

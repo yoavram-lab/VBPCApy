@@ -57,6 +57,9 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   chosen training cells, and their posterior variance, without forming the full
   table. It also works after `return_diagnostics=False` (#20).
   `inverse_transform` is unchanged.
+- `VBPCA` and `FactorialVBPCA` have `get_covariance()` and `get_precision()`,
+  as scikit-learn's `PCA` does. They match the density used by
+  `score_samples`.
 - `MissingAwareSparseOneHotEncoder` accepts text columns in dense arrays and
   tables (#21). `inverse_transform` then returns an object array; numeric
   categories still give a sparse matrix. Digits stored as text, such as `"1"`,

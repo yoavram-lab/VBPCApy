@@ -118,6 +118,22 @@ This output contains latent features (`vbpca0` for one component), not
 reconstructed input variables. Inverse transforms and `transform_posterior`
 retain their documented array/record outputs.
 
+## Read the model covariance
+
+`get_covariance()` and `get_precision()` return the feature covariance of the
+fitted model and its inverse, as scikit-learn's `PCA` does:
+
+```python
+model = VBPCA(n_components=2, **fit_options).fit(x)
+covariance = model.get_covariance()
+precision = model.get_precision()
+print(np.allclose(covariance @ precision, np.eye(x.shape[1])))
+```
+
+They use the loading means and the noise variance, like `score_samples`, and
+leave out the uncertainty of the loadings. Both are dense
+features x features arrays; `max_dense_bytes` limits their size.
+
 ## Route observation masks before preprocessing
 
 A leading `ObservationMasker` consumes masks in original-feature coordinates.
