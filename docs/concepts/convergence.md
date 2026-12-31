@@ -20,10 +20,13 @@ change per iteration of both $AA^\top$ ($A$ is the loading matrix) and the
 noise variance to be at most `1e-8`, and no component to be growing by more
 than 0.1% per iteration. The last check keeps a component that is recovering
 from near zero from being missed because it is still small. Loosening
-`minangle` does not loosen these checks. They are skipped when the loadings are not growing, are
-negligible against the noise (squared norm at most `1e-8` times the noise
-variance) and the noise variance changes by at most 1% per iteration, because a fit without any remaining signal has nothing left to
-settle.
+`minangle` does not loosen these checks. If the RMS plateau rule is turned off
+as well, slowly settling fits can therefore run until `maxiters`.
+
+A fit whose signal has vanished has nothing left to settle, so the checks are
+skipped when all of these hold: the loadings are not growing, their squared
+norm is at most `1e-8` times the noise variance, and the noise variance changes
+by at most 1% per iteration.
 
 | Option | Default | Description |
 |--------|---------|-------------|
