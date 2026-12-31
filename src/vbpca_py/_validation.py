@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import os
 import warnings
 from numbers import Integral
 from pathlib import Path
@@ -22,7 +23,10 @@ from ._types import BoolArray, InputMask, InputMatrix, Matrix  # noqa: TC001 - r
 # A rough guide: outside it, default fits of rescaled simulated tables lost
 # components or signal. One-hot tables reach about 0.1 with 100 levels.
 _SCALE_RANGE = (0.05, 100.0)
-_LIBRARIES = (str(Path(__file__).parent), str(Path(sklearn.__file__).parent))
+# The separator keeps user folders such as ``vbpca_py_analysis`` out.
+_LIBRARIES = tuple(
+    str(Path(file).parent) + os.sep for file in (__file__, sklearn.__file__)
+)
 _SCALE_BLOCK = 1 << 20
 
 
@@ -61,7 +65,7 @@ def _overall_spread(data: Matrix, *, bias: bool) -> float:
         for part in parts:
             squares += np.nansum((part - mean) ** 2, axis=0)
     # Centering a constant column leaves only rounding error.
-    squares[squares <= count * (1e-12 * mean) ** 2] = 0.0
+    squares[np.sqrt(squares) <= np.sqrt(count) * 1e-12 * np.abs(mean)] = 0.0
     return float(np.sqrt(np.sum(squares) / max(1.0, float(count.sum()))))
 
 

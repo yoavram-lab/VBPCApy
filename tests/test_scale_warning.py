@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import os
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
 import scipy.sparse as sp
 from sklearn.pipeline import make_pipeline
 
+import vbpca_py
 from vbpca_py import (
     VBPCA,
     CVConfig,
@@ -75,6 +78,16 @@ def test_pipelines_report_the_caller():
     with pytest.warns(UserWarning, match="overall standard deviation") as caught:
         make_pipeline(VBPCA(2, **FAST)).fit(1e3 * _table())
     _assert_one_warning_here(caught)
+
+
+def test_a_folder_named_like_the_package_is_user_code():
+    folder = Path(vbpca_py.__file__).parent
+    script = f"{folder}_analysis{os.sep}user.py"
+    code = compile("model.fit(x)", script, "exec")
+    with pytest.warns(UserWarning, match="overall standard deviation") as caught:
+        exec(code, {"model": VBPCA(2, **FAST), "x": 1e3 * _table()})  # noqa: S102 - fixed code with a chosen file name
+    found = [w for w in caught if "standard deviation" in str(w.message)]
+    assert found[0].filename == script
 
 
 def test_library_presets_do_not_hide_the_warning():

@@ -217,7 +217,8 @@ def select_n_components(
     )
     data, template, fit_options = _selection_input(x, mask, opts)
     capacities = _native_capacities(components, data.shape)
-    warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
+    if capacities is None or any(capacities):
+        warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
     best, metrics, trace, selected = _selection_core.select_n_components(
         _transpose_matrix(data),
         mask=None,
@@ -285,7 +286,8 @@ def cross_validate_components(
         raise ValueError(msg)
     data, template, fit_options = _selection_input(x, mask, opts)
     capacities = _native_capacities(components, data.shape)
-    warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
+    if capacities is None or any(capacities):
+        warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
     return _selection_core.cross_validate_components(
         _transpose_matrix(data),
         mask=None,
