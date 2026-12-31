@@ -27,7 +27,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   and other numeric columns are scaled. It treated every such column as
   categorical, with one indicator per distinct number (#401). Declare
   `column_types` to keep a numeric column categorical; a column with declared
-  `column_levels` stays categorical too.
+  `column_levels` stays categorical too. Text in new rows of a scaled column
+  raises an error instead of counting as an unknown category.
 
 ### Fixed
 
