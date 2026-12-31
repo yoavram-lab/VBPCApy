@@ -28,6 +28,16 @@ and normalized approximations, not a fitted categorical likelihood or an
 established calibration result. Use the original-variable validation target
 when that is what you intend to predict; see [model selection](concepts/model-selection.md).
 
+The priors and starting values are absolute numbers that suit features with
+standard deviations near one. In three simulated tables, multiplying
+standardized data by 1000 or by 0.001 removed or badly distorted the signal,
+and factors of 0.1 and 300 already changed the retained components in some.
+`VBPCA`, `select_n_components` and `cross_validate_components` warn when the
+overall standard deviation is outside 0.05 to 100. This is a rough guide: no
+warning does not mean that the scale is suitable, and features on very different
+scales are not detected. Standardize continuous features first. Changing
+`va_init` alone does not correct for small values.
+
 Initialization can lead to different local solutions. Repeat seeds and compare
 held-out prediction as appropriate. A heuristic stopping event, including an
 RMS plateau, does not establish posterior stability. Compare relevant means,

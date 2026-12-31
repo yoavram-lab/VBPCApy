@@ -31,6 +31,7 @@ from ._validation import (
     observed_matrix,
     require_training_observations,
     validate_rank,
+    warn_if_badly_scaled,
 )
 from .configuration import PCAOptions
 from .legacy import _component_relevance, _warn_deprecated_tol
@@ -552,6 +553,8 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
                 data, self.xprobe_fraction, np.random.default_rng(self.random_state)
             )
         require_training_observations(data, probe)
+        if rank:
+            warn_if_badly_scaled(data, bias=bool(options.bias))
         if probe is not None:
             options = replace(options, xprobe=_transpose_matrix(probe))
         result = pca_full(_transpose_matrix(data), rank, options=options)
