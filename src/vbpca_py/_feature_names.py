@@ -137,13 +137,25 @@ def named_table_input(
 
 
 def canonical_table_nulls(original: object, checked: InputArray) -> InputArray:
-    """Translate Polars object-column nulls to canonical NaNs on owned storage.
+    """Translate table nulls in object columns to NaN on owned storage.
+
+    This covers Polars nulls and ``pandas.NA``.
 
     Returns:
         The original validated array, or an owned copy when nulls need replacing.
         Ordinary NumPy/Pandas object-category semantics are unchanged.
     """
-    if type(original).__module__.split(".")[0] != "polars" or checked.dtype != object:
+    if checked.dtype != object:
+        return checked
+    unknown = np.fromiter(
+        (type(value).__name__ == "NAType" for value in checked.flat),
+        dtype=bool,
+        count=checked.size,
+    ).reshape(checked.shape)
+    if unknown.any():
+        checked = checked.copy()
+        checked[unknown] = np.nan
+    if type(original).__module__.split(".")[0] != "polars":
         return checked
     null_count = getattr(original, "null_count", None)
     if null_count is None:

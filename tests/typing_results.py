@@ -93,6 +93,7 @@ def check_configuration_types(estimator: VBPCA) -> None:
 
 
 def check_preprocessor_parameter_types() -> None:
+    import numpy.typing as npt
     import scipy.sparse as sp
 
     from vbpca_py import MissingAwareLogTransformer, MissingAwareStandardScaler
@@ -110,7 +111,10 @@ def check_preprocessor_parameter_types() -> None:
     assert_type(encoder.fit([[0.0], [1.0]]), MissingAwareSparseOneHotEncoder)
     assert_type(encoder.fit_transform([[0.0], [1.0]]), sp.csr_matrix)
     assert_type(encoder.transform(np.ones((2, 1))), sp.csr_matrix)
-    assert_type(encoder.inverse_transform(sp.csr_matrix((2, 1))), sp.csr_matrix)
+    assert_type(
+        encoder.inverse_transform(sp.csr_matrix((2, 1))),
+        sp.csr_matrix | npt.NDArray[np.object_],
+    )
 
 
 def check_numerical_helper_contracts() -> None:
