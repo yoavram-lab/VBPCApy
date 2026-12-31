@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, SupportsFloat, SupportsIndex, SupportsInt, cas
 import numpy as np
 import scipy.sparse as sp
 
+from ._sparsity import is_csr
 from ._types import (
     CountArray,
     Float64Array,
@@ -30,6 +31,7 @@ from ._types import (
     InputMask,
     InputMatrix,
     MaskMatrix,
+    SparseInput,
 )
 
 if TYPE_CHECKING:
@@ -131,7 +133,7 @@ from .results import LearningCurve, PCAResult  # noqa: TC001 - runtime annotatio
 logger = logging.getLogger(__name__)
 
 Array = Float64Array
-Sparse = sp.csr_matrix
+Sparse = sp.csr_array
 Matrix = Array | Sparse
 _ALLOWED_COMPAT_MODES = {mode.value for mode in CompatMode}
 _PHASE_TIMING_KEYS: tuple[PhaseTimingKey, ...] = (
@@ -374,12 +376,12 @@ class TrainingState:
     model: ModelState
     lc: LearningCurve
     dsph: dict[str, object]
-    err_mx: Float64Array | sp.spmatrix | None
+    err_mx: Float64Array | SparseInput | None
     a_old: Float64Array
     time_start: float
     runtime_report: dict[str, object] | None
     sparse_view_source: Matrix | None = None
-    sparse_csc: sp.csc_matrix | None = None
+    sparse_csc: sp.csc_array | None = None
     endpoint_s_xv: float | None = None
 
 
@@ -1348,8 +1350,8 @@ def _autotune_sparse_runtime(
 
 
 def _build_sparse_cov_inputs(ctx: _AutotuneContext) -> SparseAutotuneInputs:
-    x_csc = sp.csc_matrix(ctx.prepared.x_data)
-    x_csr = sp.csr_matrix(ctx.prepared.x_data)
+    x_csc = sp.csc_array(ctx.prepared.x_data)
+    x_csr = sp.csr_array(ctx.prepared.x_data)
     prior_prec = _prior_precision_matrix(
         ctx.training.model.va, ctx.training.model.noise_var
     )
@@ -1889,7 +1891,7 @@ def _update_loadings_phase(ctx: IterationContext, x_data: Matrix) -> float:
     cfg = ctx.cfg
     loadings_start = time.perf_counter()
     # Loading updates consume rows only; constructing a CSC here was wasted.
-    loadings_x_csr = sp.csr_matrix(x_data, copy=False) if sp.issparse(x_data) else None
+    loadings_x_csr = sp.csr_array(x_data, copy=False) if sp.issparse(x_data) else None
     m.a, m.av = _update_loadings(
         LoadingsUpdateState(
             x_data=x_data,
@@ -2148,23 +2150,23 @@ def _append_phase_timings(
 
 def _score_sparse_views(
     training: TrainingState, x_data: Matrix
-) -> tuple[sp.csr_matrix | None, sp.csc_matrix | None]:
+) -> tuple[sp.csr_array | None, sp.csc_array | None]:
     if not sp.issparse(x_data):
         return None, None
     if training.sparse_view_source is not x_data or training.sparse_csc is None:
         x_csr, training.sparse_csc = _coerce_sparse_views(x_data)
         training.sparse_view_source = x_data
         return x_csr, training.sparse_csc
-    return sp.csr_matrix(x_data, copy=False), training.sparse_csc
+    return sp.csr_array(x_data, copy=False), training.sparse_csc
 
 
 def _coerce_sparse_views(
     x_data: Matrix,
-) -> tuple[sp.csr_matrix | None, sp.csc_matrix | None]:
+) -> tuple[sp.csr_array | None, sp.csc_array | None]:
     if not sp.issparse(x_data):
         return None, None
 
-    x_csr = x_data if isinstance(x_data, sp.csr_matrix) else sp.csr_matrix(x_data)
+    x_csr = x_data if is_csr(x_data) else sp.csr_array(x_data)
     return x_csr, x_csr.tocsc()
 
 

@@ -23,6 +23,7 @@ from ._preprocessing_state import (
     _check_sparse_structure,
     _finite_observations,
 )
+from ._sparsity import like_input, to_csr
 from ._types import BoolArray, InputArray, InputMask, InputMatrix  # noqa: TC001 - runtime annotation resolution
 from ._validation import observed_matrix
 
@@ -142,9 +143,9 @@ class ObservationMasker(PreprocessorState):
         _check_sparse_structure(X, check_infinity=False)
         check_named_columns(X)
         sparse = sp.issparse(X)
-        observed: BoolArray | sp.csr_matrix | None = None
+        observed: BoolArray | sp.csr_array | None = None
         if sparse:
-            raw = cast("sp.csr_matrix | sp.csc_matrix | sp.coo_matrix", X)
+            raw = cast("sp.csr_array | sp.csc_array | sp.coo_array", X)
             observed = _observation_mask(raw.shape, mask, sparse=True)
             _check_observed_infinity(raw, observed)
         with named_table_input(self, X, reset=reset) as (validator, values):
@@ -164,9 +165,8 @@ class ObservationMasker(PreprocessorState):
             msg = "X has duplicate feature names"
             raise ValueError(msg)
         if sparse:
-            return observed_matrix(
-                checked, cast("InputMask | None", observed), None
-            ), None
+            matrix = observed_matrix(checked, cast("InputMask | None", observed), None)
+            return like_input(cast("sp.csr_array", matrix), X), None
         dense = canonical_table_nulls(X, cast("InputArray", checked))
         dense_mask = cast(
             "BoolArray | None", _observation_mask(dense.shape, mask, sparse=False)
@@ -180,7 +180,7 @@ class ObservationMasker(PreprocessorState):
 
 def _observation_mask(
     shape: tuple[int, ...], mask: object | None, *, sparse: bool
-) -> BoolArray | sp.csr_matrix | None:
+) -> BoolArray | sp.csr_array | None:
     if mask is None:
         return None
     if sp.issparse(mask):
@@ -188,14 +188,14 @@ def _observation_mask(
         if not sparse:
             msg = "mask must be dense for dense input"
             raise ValueError(msg)
-        raw = cast("sp.csr_matrix", mask)
+        raw = cast("sp.csr_array", mask)
         if raw.dtype != np.bool_:
             msg = "observation mask must have Boolean dtype"
             raise TypeError(msg)
         if raw.shape != shape:
             msg = f"mask shape {raw.shape} does not match data shape {shape}"
             raise ValueError(msg)
-        return sp.csr_matrix(raw, copy=True)
+        return to_csr(raw, copy=True)
     observed = np.asarray(mask)
     if observed.dtype != np.bool_:
         msg = "observation mask must have Boolean dtype"

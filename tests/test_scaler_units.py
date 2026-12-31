@@ -49,8 +49,10 @@ def test_observed_scaling_is_invariant_under_positive_unit_changes(
     transformed = scaler.transform(values, mask=mask)
     reconstructed = scaler.inverse_transform(transformed, mask=mask)
     if storage in {"csr", "csc"}:
-        assert sp.isspmatrix_csr(transformed)
-        assert sp.isspmatrix_csr(reconstructed)
+        assert sp.issparse(transformed)
+        assert transformed.format == "csr"
+        assert sp.issparse(reconstructed)
+        assert reconstructed.format == "csr"
         # Numerical zeros remain stored observations, not missing cells.
         for result in (transformed, reconstructed):
             np.testing.assert_array_equal(result.indptr, original.indptr)
@@ -118,7 +120,9 @@ def test_sparse_centered_moments_bound_entry_chunks_without_densifying(monkeypat
         pytest.fail("Sparse scaler fit densified the logical matrix")
 
     monkeypatch.setattr(sp.csc_matrix, "toarray", forbid_dense)
+    monkeypatch.setattr(sp.csc_array, "toarray", forbid_dense)
     monkeypatch.setattr(sp.csc_matrix, "todense", forbid_dense)
+    monkeypatch.setattr(sp.csc_array, "todense", forbid_dense)
     scaler = MissingAwareStandardScaler().fit(x)
     np.testing.assert_allclose(
         scaler.mean_, [0.0, 0.0, np.nan, 1.0], rtol=0.0, atol=0.0

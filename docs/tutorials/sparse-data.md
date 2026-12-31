@@ -1,6 +1,6 @@
 # Sparse Data Workflows
 
-This tutorial uses SciPy sparse matrices whose **stored entries are the
+This tutorial uses SciPy sparse arrays whose **stored entries are the
 observed values** and whose unstored positions are missing. Sparse storage is
 appropriate only when that pattern matches what was measured.
 
@@ -24,7 +24,7 @@ X_full = signal + 0.3 * rng.standard_normal((n_samples, n_features))
 
 observed = rng.random((n_samples, n_features)) < 0.20
 rows, cols = np.nonzero(observed)
-X_sparse = sp.csr_matrix((X_full[rows, cols], (rows, cols)), shape=X_full.shape)
+X_sparse = sp.csr_array((X_full[rows, cols], (rows, cols)), shape=X_full.shape)
 
 print(f"Shape: {X_sparse.shape}")
 print(f"Stored entries: {X_sparse.nnz}")
@@ -38,7 +38,7 @@ are the observed values. Positions that are not stored are treated as
 missing.
 
 !!! warning "Observed zeros must be stored explicitly"
-    Converting a dense array with `sp.csr_matrix(dense)` drops its zeros. Do
+    Converting a dense array with `sp.csr_array(dense)` drops its zeros. Do
     not use that conversion for genotype dosages, counts, one-hot indicators
     or other data in which zero is a measured value, unless every observed
     zero is kept in the sparse structure. Dense data with an explicit mask are
@@ -96,7 +96,7 @@ as sparse numeric codes:
 from vbpca_py import MissingAwareSparseOneHotEncoder
 
 codes = rng.choice([0, 1, 2, 3], size=100).astype(float)
-column = sp.csr_matrix(
+column = sp.csr_array(
     (codes, (np.arange(100), np.zeros(100, dtype=int))), shape=(100, 1)
 )
 
@@ -107,7 +107,12 @@ print(f"Encoded shape: {encoded.shape}")
 print(f"Encoded type: {type(encoded).__name__}")
 ```
 
-SciPy sparse matrices store only numbers. Pass text columns as a dense array or
+Sparse results have the kind of the input: a CSR array for sparse arrays, and a
+CSR matrix for the older `csr_matrix` classes and for dense input. The two
+differ in `*`, which multiplies arrays element by element; `@` is the matrix
+product for both.
+
+SciPy sparse arrays store only numbers. Pass text columns as a dense array or
 a table; the output is still sparse, and missing cells store nothing:
 
 ```python
@@ -120,7 +125,7 @@ print(encoder.get_feature_names_out())
 print(encoder.inverse_transform(encoded))
 ```
 
-`inverse_transform` returns a sparse matrix when all categories are numbers, and
+`inverse_transform` returns sparse output when all categories are numbers, and
 otherwise a dense object array with NaN for missing cells.
 
 ## Compatibility modes

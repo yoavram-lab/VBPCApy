@@ -289,6 +289,7 @@ def test_make_xprobe_mask_sparse_respects_mask_and_preserves_observed_zero() -> 
         mask=mask,
     )
 
-    assert sp.isspmatrix_csr(xprobe)
+    assert sp.issparse(xprobe)
+    assert xprobe.format == "csr"
     assert xprobe.nnz == 4
     assert np.count_nonzero(np.isclose(xprobe.data, 0.0)) == 2

@@ -23,7 +23,7 @@ def test_sparse_explicit_mask_counts_and_zero_preserved():
         mask_override=mask_prepared,
     )
 
-    assert sp.isspmatrix(mask_out)
+    assert sp.issparse(mask_out)
     assert mask_out.count_nonzero() == int(mask.sum())
     np.testing.assert_array_equal(n_obs_row, np.array([2.0, 1.0]))
     assert n_data == pytest.approx(float(mask.sum()))
@@ -47,7 +47,7 @@ def test_sparse_implicit_zero_legacy_counts_nonzero_only():
         mask_override=mask_prepared,
     )
 
-    assert sp.isspmatrix(mask_out)
+    assert sp.issparse(mask_out)
     # Only the stored nonzeros should be counted here (legacy behavior)
     assert mask_out.count_nonzero() == 2
     np.testing.assert_array_equal(n_obs_row, np.array([1.0, 1.0]))

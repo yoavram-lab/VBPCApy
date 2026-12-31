@@ -37,7 +37,9 @@ def test_csr_filter_preserves_zero_entries_empty_rows_and_ownership(
         pytest.fail("CSR filtering must not densify")
 
     monkeypatch.setattr(sp.csr_matrix, "toarray", reject_dense)
+    monkeypatch.setattr(sp.csr_array, "toarray", reject_dense)
     monkeypatch.setattr(sp.csr_matrix, "todense", reject_dense)
+    monkeypatch.setattr(sp.csr_array, "todense", reject_dense)
     selected = np.asarray(keep)
     result = _filter_csr_entries(matrix, selected)
     assert result.shape == matrix.shape

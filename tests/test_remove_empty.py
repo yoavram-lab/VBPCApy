@@ -138,7 +138,8 @@ def test_sparse_remove_empty_rows_and_columns() -> None:
     assert np.array_equal(ir, np.array([0, 2]))
     assert np.array_equal(ic, np.array([0, 3]))
 
-    assert sp.isspmatrix_csr(x_out)
+    assert sp.issparse(x_out)
+    assert x_out.format == "csr"
     assert x_out.shape == (2, 2)
 
     # The non-zero pattern should compress into a 2x2 matrix:
@@ -153,7 +154,8 @@ def test_sparse_remove_empty_rows_and_columns() -> None:
     assert np.allclose(x_out.toarray(), expected_dense)
 
     assert x_probe_out is not None
-    assert sp.isspmatrix_csr(x_probe_out)
+    assert sp.issparse(x_probe_out)
+    assert x_probe_out.format == "csr"
     assert np.allclose(x_probe_out.toarray(), expected_dense)
 
     # Init arrays/lists sliced consistently (compare to originals)
@@ -269,10 +271,12 @@ def test_sparse_remove_empty_rows_only() -> None:
 
     assert np.array_equal(ir, np.array([0, 2]))
     assert np.array_equal(ic, np.array([0, 1]))
-    assert sp.isspmatrix_csr(x_out)
+    assert sp.issparse(x_out)
+    assert x_out.format == "csr"
     assert x_out.shape == (2, 2)
     assert x_probe_out is not None
-    assert sp.isspmatrix_csr(x_probe_out)
+    assert sp.issparse(x_probe_out)
+    assert x_probe_out.format == "csr"
 
 
 def test_sparse_remove_empty_columns_only_and_ndarray_covariances() -> None:
@@ -302,7 +306,8 @@ def test_sparse_remove_empty_columns_only_and_ndarray_covariances() -> None:
 
     assert np.array_equal(ir, np.array([0, 1]))
     assert np.array_equal(ic, np.array([0, 2]))
-    assert sp.isspmatrix_csr(x_out)
+    assert sp.issparse(x_out)
+    assert x_out.format == "csr"
     assert x_out.shape == (2, 2)
 
     assert np.array_equal(init_out["A"], a_orig)

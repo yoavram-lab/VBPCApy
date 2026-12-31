@@ -620,4 +620,4 @@ def _transpose_matrix(matrix: Matrix) -> Matrix:
     Returns:
         A transposed dense view or CSR representation retaining stored zeros.
     """
-    return sp.csr_matrix(matrix.T) if sp.issparse(matrix) else matrix.T
+    return sp.csr_array(matrix.T) if sp.issparse(matrix) else matrix.T

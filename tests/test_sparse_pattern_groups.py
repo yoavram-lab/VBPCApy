@@ -26,7 +26,9 @@ def test_sparse_groups_are_sample_columns_without_densification(monkeypatch) -> 
         pytest.fail("Pattern grouping must not densify the sparse mask")
 
     monkeypatch.setattr(sp.csc_matrix, "toarray", reject_dense)
+    monkeypatch.setattr(sp.csc_array, "toarray", reject_dense)
     monkeypatch.setattr(sp.csc_matrix, "todense", reject_dense)
+    monkeypatch.setattr(sp.csc_array, "todense", reject_dense)
     count, groups, index = _patterns_from_csc(mask)
     assert count == 3
     assert groups == [[0, 1, 4], [2], [3]]

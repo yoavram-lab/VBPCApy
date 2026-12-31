@@ -144,7 +144,7 @@ def _save_mat_for_octave(
         "update_bias": float(1.0 if update_bias else 0.0),
     }
 
-    payload["X"] = X if sp.isspmatrix(X) else np.asarray(X, dtype=float)
+    payload["X"] = X if sp.issparse(X) else np.asarray(X, dtype=float)
     payload["M"] = np.asarray(M, dtype=float)
 
     if Xprobe is None:
@@ -152,7 +152,7 @@ def _save_mat_for_octave(
         payload["Mprobe"] = np.array([], dtype=float)
     else:
         payload["Xprobe"] = (
-            Xprobe if sp.isspmatrix(Xprobe) else np.asarray(Xprobe, dtype=float)
+            Xprobe if sp.issparse(Xprobe) else np.asarray(Xprobe, dtype=float)
         )
         payload["Mprobe"] = (
             np.asarray(Mprobe, dtype=float)
@@ -183,7 +183,7 @@ def _load_octave_out(mat_out: Path) -> tuple[Any, Any]:
 
 
 def _as_dense(obj: Any) -> np.ndarray:
-    if sp.isspmatrix(obj):
+    if sp.issparse(obj):
         return obj.toarray()
     if hasattr(obj, "toarray"):
         return obj.toarray()
@@ -256,7 +256,8 @@ def test_subtract_mu_sparse_zero_becomes_eps_sharp_edge() -> None:
     mask = np.ones((1, 1))
 
     x_out, _ = subtract_mu(mu, x, mask, update_bias=True)
-    assert sp.isspmatrix_csr(x_out)
+    assert sp.issparse(x_out)
+    assert x_out.format == "csr"
     assert x_out.nnz == 1
     val = float(x_out.data[0])
     assert val != pytest.approx(0.0, abs=1e-300)

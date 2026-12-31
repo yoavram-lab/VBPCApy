@@ -79,12 +79,12 @@ def _make_sparse(
     n_features: int,
     n_samples: int,
     missing_rate: float,
-) -> sp.csr_matrix:
+) -> sp.csr_array:
     observed_prob = max(0.01, 1.0 - missing_rate)
     dense = rng.standard_normal((n_features, n_samples))
     keep = rng.random((n_features, n_samples)) < observed_prob
     dense[~keep] = 0.0
-    return sp.csr_matrix(dense)
+    return sp.csr_array(dense)
 
 
 def _run_case(

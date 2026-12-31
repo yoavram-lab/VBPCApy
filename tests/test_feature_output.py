@@ -413,7 +413,9 @@ def test_sparse_outputs_are_refused_without_densification(kind, output, monkeypa
         pytest.fail("container wrapping must not densify sparse output")
 
     monkeypatch.setattr(sp.csr_matrix, "toarray", forbidden)
+    monkeypatch.setattr(sp.csr_array, "toarray", forbidden)
     monkeypatch.setattr(sp.csr_matrix, "todense", forbidden)
+    monkeypatch.setattr(sp.csr_array, "todense", forbidden)
     with pytest.raises(ValueError, match="sparse matrix"):
         model.fit_transform(x)
 

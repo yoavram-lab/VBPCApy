@@ -46,7 +46,7 @@ def _training_support_backbone(
     col_position = np.empty(n_cols, dtype=int)
     row_position[row_order] = np.arange(n_rows)
     col_position[col_order] = np.arange(n_cols)
-    graph = sp.csr_matrix(
+    graph = sp.csr_array(
         (
             np.ones(len(obs_rows), dtype=np.int8),
             (row_position[obs_rows], col_position[obs_cols]),

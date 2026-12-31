@@ -115,7 +115,8 @@ def test_select_n_components_mask_budget_overflow() -> None:
         max_dense_bytes=10_000,
         opts={},
     )
-    assert sp.isspmatrix_csr(out_sparse_mask)
+    assert sp.issparse(out_sparse_mask)
+    assert out_sparse_mask.format == "csr"
 
 
 def test_select_n_components_metric_reversal_and_patience(

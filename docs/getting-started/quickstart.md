@@ -51,11 +51,11 @@ Sparse stored entries, including stored zeros, are observations; absent entries
 are missing. Construct coordinates explicitly when zeros are observed:
 
 ```python
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 
 values = np.array([[0.0, 1.0, 2.0], [2.0, 0.0, 3.0], [1.0, 2.0, 0.0]])
 rows, columns = np.indices(values.shape)
-sparse = csr_matrix((values.ravel(), (rows.ravel(), columns.ravel())),
+sparse = csr_array((values.ravel(), (rows.ravel(), columns.ravel())),
                     shape=values.shape)
 sparse_model = VBPCA(1, maxiters=4, niter_broadprior=0, verbose=0,
                      random_state=23, num_cpu=1, runtime_tuning="off").fit(sparse)

@@ -26,6 +26,13 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   every such column as categorical, with one indicator per distinct number
   (#401). Declare `column_types` to keep a numeric column categorical.
 
+- Sparse results follow the input: a SciPy sparse array gives a CSR array and
+  anything else gives a CSR matrix. The preprocessing classes,
+  `ObservationMasker` and `make_xprobe_mask` always returned matrices, so
+  matrix users see no change. For arrays, `*` multiplies element by element and
+  `@` is the matrix product; wrap a result in `scipy.sparse.csr_matrix` to
+  restore the earlier type.
+
 ### Fixed
 
 - The encoders and `ObservationMasker` treat `pandas.NA` in object columns as

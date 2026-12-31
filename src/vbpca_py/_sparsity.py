@@ -2,15 +2,65 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, TypeGuard, cast
 
 import numpy as np
 import numpy.typing as npt
 import scipy.sparse as sp
 
-from ._types import DenseMask  # noqa: TC001 - runtime annotation resolution
+from ._types import CsrOutput, DenseMask  # noqa: TC001 - runtime annotation resolution
 
-__all__ = ["validate_mask_compatibility"]
+__all__ = [
+    "is_csr",
+    "like_input",
+    "narrow_indices",
+    "to_csr",
+    "validate_mask_compatibility",
+]
+
+
+def is_csr(x: object) -> TypeGuard[sp.csr_array]:
+    """Return whether ``x`` is stored by row, as a SciPy array or matrix.
+
+    Both have the same buffers. Internal code uses only operations that mean the
+    same for both, so matrices passed to low-level functions need no conversion.
+    """
+    return sp.issparse(x) and cast("sp.csr_array", x).format == "csr"
+
+
+def to_csr(
+    x: object, dtype: type[bool | np.float64] | None = None, *, copy: bool = False
+) -> sp.csr_array:
+    """Return ``x`` as a CSR array, sharing its buffers when it already is CSR."""
+    return narrow_indices(
+        sp.csr_array(cast("Any", x), dtype=cast("Any", dtype), copy=copy)
+    )
+
+
+def narrow_indices(matrix: sp.csr_array) -> sp.csr_array:
+    """Store the positions of an owned CSR array in 32 bits when they fit.
+
+    NumPy coordinates are 64-bit. SciPy narrows them for matrices but not for
+    arrays, which would use more memory and be converted again for each kernel.
+
+    Returns:
+        The same array.
+    """
+    narrow = matrix.indices.dtype == matrix.indptr.dtype == np.int32
+    if not narrow and max(matrix.nnz, *matrix.shape) <= np.iinfo(np.int32).max:
+        matrix.indices = matrix.indices.astype(np.int32)
+        matrix.indptr = matrix.indptr.astype(np.int32)
+    return matrix
+
+
+def like_input(result: sp.csr_array, source: object) -> CsrOutput:
+    """Return a CSR array for sparse-array input and a CSR matrix otherwise.
+
+    Matrices keep their different meaning of ``*`` for existing callers. The
+    buffers are shared, not copied.
+    """
+    result = narrow_indices(result)
+    return result if isinstance(source, sp.sparray) else sp.csr_matrix(result)
 
 
 def _as_dense_mask(mask: object) -> DenseMask:
@@ -89,8 +139,8 @@ def validate_mask_compatibility(  # noqa: PLR0913
     if mask is None or data is None:
         return
 
-    data_is_sparse = sp.isspmatrix(data)
-    mask_is_sparse = sp.isspmatrix(mask)
+    data_is_sparse = sp.issparse(data)
+    mask_is_sparse = sp.issparse(mask)
     data_shape = _shape(data)
     mask_shape = _shape(mask)
 

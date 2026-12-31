@@ -14,14 +14,17 @@ from typing import TYPE_CHECKING, Literal, Protocol, Self, TypedDict, cast
 import numpy as np
 import scipy.sparse as sp
 
+from ._sparsity import like_input, to_csr
 from ._types import (
     BoolArray,
+    CsrOutput,
     EncodedArray,
     Float64Array,
     IndexArray,
     InputArray,
     ObjectArray,
     SparseIndexArray,
+    SparseInput,
 )
 
 if TYPE_CHECKING:
@@ -51,17 +54,17 @@ __all__ = [
 _BOOLEANS = (bool, np.bool_)
 
 Mask = BoolArray
-ArrayLike = InputArray | sp.spmatrix
+ArrayLike = InputArray | SparseInput
 
 _SCALER_MOMENT_CHUNK_ENTRIES = 65_536
 
 
-def _to_csr(x: ArrayLike, *, copy: bool = False) -> sp.csr_matrix:
-    return sp.csr_matrix(cast("sp.csr_matrix", x), copy=copy)
+def _to_csr(x: ArrayLike, *, copy: bool = False) -> sp.csr_array:
+    return to_csr(x, copy=copy)
 
 
-def _to_csc(x: ArrayLike) -> sp.csc_matrix:
-    return sp.csc_matrix(cast("sp.csr_matrix", x))
+def _to_csc(x: ArrayLike) -> sp.csc_array:
+    return sp.csc_array(cast("sp.csr_array", x))
 
 
 def _is_sparse(x: object) -> bool:
@@ -116,29 +119,29 @@ def _category_values(values: InputArray, column: int) -> InputArray:
     raise ValueError(f"column {column} must hold only numbers or only text")
 
 
-def _sparse_col_counts(mat: sp.csc_matrix) -> SparseIndexArray:
+def _sparse_col_counts(mat: sp.csc_array) -> SparseIndexArray:
     """Return nonzero counts per column for a CSC matrix."""
     return np.diff(mat.indptr)
 
 
-def _sparse_safe_min(mat: sp.csc_matrix, counts: SparseIndexArray) -> Float64Array:
+def _sparse_safe_min(mat: sp.csc_array, counts: SparseIndexArray) -> Float64Array:
     mins = np.full(mat.shape[1], np.nan, dtype=float)
     if mat.nnz:
         for j in range(mat.shape[1]):
             if counts[j] == 0:
                 continue
-            col = mat.getcol(j)
+            col = mat[:, [j]]
             mins[j] = float(col.data.min()) if col.data.size else np.nan
     return mins
 
 
-def _sparse_safe_max(mat: sp.csc_matrix, counts: SparseIndexArray) -> Float64Array:
+def _sparse_safe_max(mat: sp.csc_array, counts: SparseIndexArray) -> Float64Array:
     maxs = np.full(mat.shape[1], np.nan, dtype=float)
     if mat.nnz:
         for j in range(mat.shape[1]):
             if counts[j] == 0:
                 continue
-            col = mat.getcol(j)
+            col = mat[:, [j]]
             maxs[j] = float(col.data.max()) if col.data.size else np.nan
     return maxs
 
@@ -160,7 +163,7 @@ def _observed_mean_var(values: npt.NDArray[np.float64]) -> tuple[float, float]:
     return float(np.mean(values)), float(np.var(values))
 
 
-def _sparse_mean_var(mat: sp.csc_matrix) -> tuple[Float64Array, Float64Array]:  # noqa: PLR0914
+def _sparse_mean_var(mat: sp.csc_array) -> tuple[Float64Array, Float64Array]:  # noqa: PLR0914
     """Compute centered moments of stored observations in bounded chunks.
 
     Unstored entries are missing; stored numeric zeros remain observed. Shift
@@ -546,7 +549,7 @@ class MissingAwareOneHotEncoder(PreprocessorState):
 
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
-    ) -> InputArray | sp.csr_matrix:
+    ) -> InputArray | CsrOutput:
         """Fit on the training table and return its transformed representation.
 
         Args:
@@ -670,17 +673,17 @@ class _BaseScaler(PreprocessorState):
 
     def transform(
         self, x: object, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         raise NotImplementedError
 
     def inverse_transform(
         self, z: object, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         raise NotImplementedError
 
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         return self.fit(x, y, mask=mask).transform(x, mask)
 
 
@@ -819,7 +822,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             self.feature_kinds_ = ["categorical"] * self.n_features_in_
             return self
 
-    def transform(self, x: object, mask: Mask | None = None) -> sp.csr_matrix:
+    def transform(self, x: object, mask: Mask | None = None) -> CsrOutput:
         """Apply the fitted preprocessing state without estimating it again.
 
         Args:
@@ -831,15 +834,16 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             transformer's dense or sparse output representation.
         """
         self._check_fitted()
+        source = x
         x = self._validate_input(x, mask, reset=False)
         if mask is not None:
             msg = "mask must be None for sparse one-hot encoder"
             raise ValueError(msg)
-        return self._transform_multicat_sparse(x)
+        return like_input(self._transform_multicat_sparse(x), source)
 
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
-    ) -> sp.csr_matrix:
+    ) -> CsrOutput:
         """Fit on the training table and return its transformed representation.
 
         Args:
@@ -854,7 +858,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
 
     def inverse_transform(
         self, z: object, mask: Mask | None = None
-    ) -> sp.csr_matrix | ObjectArray:
+    ) -> CsrOutput | ObjectArray:
         """Map transformed rows back using the fitted preprocessing state.
 
         Args:
@@ -867,12 +871,16 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             missing cells.
         """
         self._check_fitted()
+        source = z
         z = self._validate_inverse(z, mask, width=len(self.categories_))
         if mask is not None:
             msg = "mask must be None for sparse one-hot encoder"
             raise ValueError(msg)
         z_csr = _to_csr(z)
-        return self._inverse_multicat_sparse(z_csr, z_csr.shape[0])
+        decoded = self._inverse_multicat_sparse(z_csr, z_csr.shape[0])
+        if isinstance(decoded, np.ndarray):
+            return decoded
+        return like_input(decoded, source)
 
     def _output_columns(
         self, values: InputArray, column: int, start: int, stop: int
@@ -896,7 +904,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         targets = np.array(found, dtype=np.int64)
         return targets if position is None else targets[position]
 
-    def _transform_multicat_sparse(self, x: ArrayLike) -> sp.csr_matrix:
+    def _transform_multicat_sparse(self, x: ArrayLike) -> sp.csr_array:
         if self.feature_groups_ is None or self.n_features_in_ is None:
             raise RuntimeError("Encoder not fitted")
         widths = np.bincount(self.feature_groups_, minlength=self.n_features_in_)
@@ -909,7 +917,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
                 rows.append(np.asarray(observed[found >= 0], dtype=np.int64))
                 cols.append(found[found >= 0])
         indices = (np.concatenate(rows), np.concatenate(cols))
-        out: sp.csr_matrix = sp.csr_matrix(
+        out: sp.csr_array = sp.csr_array(
             (np.ones(indices[0].size, dtype=self.dtype), indices),
             shape=(cast("InputArray", x).shape[0], len(self.categories_)),
         )
@@ -917,9 +925,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             out.data -= self.column_means_[out.indices]
         return out
 
-    def _inverse_binary_sparse(
-        self, z_csr: sp.csr_matrix, n_rows: int
-    ) -> sp.csr_matrix:
+    def _inverse_binary_sparse(self, z_csr: sp.csr_array, n_rows: int) -> sp.csr_array:
         means = (
             cast("EncodedArray | None", self.column_means_)
             if self.mean_center
@@ -939,17 +945,17 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             data_out.append(cast("float", cat_val))
 
         if not data_out:
-            return sp.csr_matrix((n_rows, 1), dtype=self.dtype)
+            return sp.csr_array((n_rows, 1), dtype=self.dtype)
 
         cols_out = np.zeros(len(data_out), dtype=int)
-        return sp.csr_matrix(
+        return sp.csr_array(
             (np.array(data_out, dtype=self.dtype), (np.array(row_idx_out), cols_out)),
             shape=(n_rows, 1),
         )
 
     def _inverse_multicat_sparse(
-        self, z_csr: sp.csr_matrix, n_rows: int
-    ) -> sp.csr_matrix | ObjectArray:
+        self, z_csr: sp.csr_array, n_rows: int
+    ) -> sp.csr_array | ObjectArray:
         if self.feature_groups_ is None or self.n_features_in_ is None:
             raise RuntimeError("Encoder not fitted")
         means = (
@@ -985,7 +991,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             table = np.full((n_rows, self.n_features_in_), np.nan, dtype=object)
             table[row_idx_out, col_idx_out] = data_out
             return table
-        return sp.csr_matrix(
+        return sp.csr_array(
             (np.asarray(data_out, dtype=self.dtype), (row_idx_out, col_idx_out)),
             shape=(n_rows, self.n_features_in_),
         )
@@ -1074,7 +1080,7 @@ class MissingAwareStandardScaler(_BaseScaler):
 
     def transform(
         self, x: object, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         """Apply the fitted preprocessing state without estimating it again.
 
         Args:
@@ -1086,6 +1092,7 @@ class MissingAwareStandardScaler(_BaseScaler):
             transformer's dense or sparse output representation.
         """
         self._check_fitted()
+        source = x
         x = self._validate_input(x, mask, reset=False)
         if self.mean_ is None or self.scale_ is None:
             raise RuntimeError("Scaler not fitted")
@@ -1097,7 +1104,7 @@ class MissingAwareStandardScaler(_BaseScaler):
             cols = x_csr.indices
             data = (data - self.mean_[cols]) / self.scale_[cols]
             x_csr.data = data
-            return x_csr
+            return like_input(x_csr, source)
         x_arr = np.asarray(x, dtype=float)
         obs_mask = _ensure_mask(x_arr, mask)
         z: Float64Array = (x_arr - self.mean_) / self.scale_
@@ -1106,7 +1113,7 @@ class MissingAwareStandardScaler(_BaseScaler):
 
     def inverse_transform(
         self, z: object, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         """Map transformed rows back using the fitted preprocessing state.
 
         Args:
@@ -1118,6 +1125,7 @@ class MissingAwareStandardScaler(_BaseScaler):
             not reproduce the original input exactly.
         """
         self._check_fitted()
+        source = z
         z = self._validate_inverse(z, mask, width=cast("int", self.n_features_in_))
         if self.mean_ is None or self.scale_ is None:
             raise RuntimeError("Scaler not fitted")
@@ -1127,7 +1135,7 @@ class MissingAwareStandardScaler(_BaseScaler):
             cols = z_csr.indices
             data = data * self.scale_[cols] + self.mean_[cols]
             z_csr.data = data
-            return z_csr
+            return like_input(z_csr, source)
         z_arr = np.asarray(z, dtype=float)
         obs_mask = _ensure_mask(z_arr, mask)
         x: Float64Array = z_arr * self.scale_ + self.mean_
@@ -1213,7 +1221,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
 
     def transform(
         self, x: object, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         """Apply the fitted preprocessing state without estimating it again.
 
         Args:
@@ -1225,6 +1233,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
             transformer's dense or sparse output representation.
         """
         self._check_fitted()
+        source = x
         x = self._validate_input(x, mask, reset=False)
         if self.data_min_ is None or self.data_range_ is None:
             raise RuntimeError("Scaler not fitted")
@@ -1236,7 +1245,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
             cols = x_csr.indices
             data = (data - self.data_min_[cols]) / self.data_range_[cols]
             x_csr.data = data
-            return x_csr
+            return like_input(x_csr, source)
         x_arr = np.asarray(x, dtype=float)
         obs_mask = _ensure_mask(x_arr, mask)
         z: Float64Array = (x_arr - self.data_min_) / self.data_range_
@@ -1245,7 +1254,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
 
     def inverse_transform(
         self, z: object, mask: Mask | None = None
-    ) -> Float64Array | sp.csr_matrix:
+    ) -> Float64Array | CsrOutput:
         """Map transformed rows back using the fitted preprocessing state.
 
         Args:
@@ -1257,6 +1266,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
             not reproduce the original input exactly.
         """
         self._check_fitted()
+        source = z
         z = self._validate_inverse(z, mask, width=cast("int", self.n_features_in_))
         if self.data_min_ is None or self.data_range_ is None:
             raise RuntimeError("Scaler not fitted")
@@ -1266,7 +1276,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
             cols = z_csr.indices
             data = data * self.data_range_[cols] + self.data_min_[cols]
             z_csr.data = data
-            return z_csr
+            return like_input(z_csr, source)
         z_arr = np.asarray(z, dtype=float)
         obs_mask = _ensure_mask(z_arr, mask)
         x: Float64Array = z_arr * self.data_range_ + self.data_min_
@@ -1609,7 +1619,7 @@ class AutoEncoder(PreprocessorState):
         return "continuous"
 
     def _infer_kind_sparse(
-        self, col: sp.spmatrix, idx: int
+        self, col: SparseInput, idx: int
     ) -> Literal["categorical", "continuous", "ordinal"]:
         if self.column_types is not None:
             return self.column_types[idx]
@@ -1664,7 +1674,7 @@ class AutoEncoder(PreprocessorState):
                 self.feature_names_out_ = []
                 col_start = 0
                 for j in range(self.n_features_in_):
-                    kind = self._infer_kind_sparse(x_csr.getcol(j), j)
+                    kind = self._infer_kind_sparse(x_csr[:, [j]], j)
                     if kind == "ordinal":
                         msg = "ordinal columns are only supported for dense input"
                         raise ValueError(msg)
@@ -1680,7 +1690,7 @@ class AutoEncoder(PreprocessorState):
                             if self.continuous_scaler == "standard"
                             else MissingAwareMinMaxScaler()
                         )
-                    col_mat = _to_csr(x_csr.getcol(j))
+                    col_mat = _to_csr(x_csr[:, [j]])
                     encoder.set_output(transform="default")
                     encoder.fit(col_mat, mask=None)
                     z = encoder.transform(col_mat, mask=None)
@@ -1836,9 +1846,7 @@ class AutoEncoder(PreprocessorState):
         self.feature_groups_ = np.repeat(np.arange(len(self._plan)), widths)
         self.feature_kinds_ = [plan.kind for plan in self._plan]
 
-    def transform(
-        self, x: object, mask: Mask | None = None
-    ) -> InputArray | sp.spmatrix:
+    def transform(self, x: object, mask: Mask | None = None) -> InputArray | CsrOutput:
         """Apply the fitted preprocessing state without estimating it again.
 
         Args:
@@ -1850,6 +1858,7 @@ class AutoEncoder(PreprocessorState):
             transformer's dense or sparse output representation.
         """
         self._check_fitted()
+        source = x
         x = self._validate_input(x, mask, reset=False)
         if self.n_features_in_ is None:
             raise RuntimeError("AutoEncoder not fitted")
@@ -1858,16 +1867,16 @@ class AutoEncoder(PreprocessorState):
             if mask is not None:
                 raise ValueError("mask must be None when transforming sparse data")
             x_csr = _to_csr(x)
-            parts_sparse: list[sp.csr_matrix] = []
+            parts_sparse: list[sp.csr_array] = []
             for col_idx, plan in enumerate(self._plan):
                 z_part = cast(
                     "SparseColumnEncoder",
                     plan.encoder,
-                ).transform(x_csr.getcol(col_idx), mask=None)
-                parts_sparse.append(cast("sp.csr_matrix", z_part))
+                ).transform(x_csr[:, [col_idx]], mask=None)
+                parts_sparse.append(cast("sp.csr_array", z_part))
             if not parts_sparse:
-                return sp.csr_matrix((x_csr.shape[0], 0))
-            return sp.hstack(parts_sparse, format="csr")  # type: ignore[no-any-return]
+                return like_input(sp.csr_array((x_csr.shape[0], 0)), source)
+            return like_input(sp.hstack(parts_sparse, format="csr"), source)
 
         x_dense = np.asarray(x)
         obs_mask = _ensure_mask(x_dense, mask)
@@ -1883,7 +1892,7 @@ class AutoEncoder(PreprocessorState):
 
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
-    ) -> InputArray | sp.spmatrix:
+    ) -> InputArray | CsrOutput:
         """Fit on the training table and return its transformed representation.
 
         Args:
@@ -1898,7 +1907,7 @@ class AutoEncoder(PreprocessorState):
 
     def inverse_transform(
         self, z: object, mask: Mask | None = None
-    ) -> InputArray | sp.csr_matrix:
+    ) -> InputArray | CsrOutput:
         """Map transformed rows back using the fitted preprocessing state.
 
         Args:
@@ -1910,6 +1919,7 @@ class AutoEncoder(PreprocessorState):
             not reproduce the original input exactly.
         """
         self._check_fitted()
+        source = z
         z = self._validate_inverse(
             z,
             mask,
@@ -1923,7 +1933,7 @@ class AutoEncoder(PreprocessorState):
                 msg = "mask must be None when inverse_transform on sparse data"
                 raise ValueError(msg)
             z_csr = _to_csr(z)
-            col_blocks: list[sp.csr_matrix] = []
+            col_blocks: list[sp.csr_array] = []
             for plan in self._plan:
                 col_idx = np.arange(plan.slice_start, plan.slice_end, dtype=int)
                 block_csr = z_csr[:, col_idx]
@@ -1931,13 +1941,13 @@ class AutoEncoder(PreprocessorState):
                     "SparseColumnEncoder",
                     plan.encoder,
                 ).inverse_transform(block_csr, mask=None)
-                if not sp.isspmatrix(inv):
+                if not sp.issparse(inv):
                     msg = (
                         "sparse inverse_transform requires encoder to return a"
                         f" sparse matrix (column kind={plan.kind})"
                     )
                     raise ValueError(msg)
-                inv_csr = sp.csr_matrix(inv)
+                inv_csr = sp.csr_array(inv)
                 if inv_csr.shape[1] != 1:
                     msg = (
                         "encoder inverse must output a single column for sparse decode"
@@ -1945,8 +1955,8 @@ class AutoEncoder(PreprocessorState):
                     raise ValueError(msg)
                 col_blocks.append(inv_csr)
             if not col_blocks:
-                return sp.csr_matrix((z_csr.shape[0], 0))
-            return cast("sp.csr_matrix", sp.hstack(col_blocks, format="csr"))
+                return like_input(sp.csr_array((z_csr.shape[0], 0)), source)
+            return like_input(sp.hstack(col_blocks, format="csr"), source)
 
         z_arr = np.asarray(z)
         out_cols: list[InputArray] = []

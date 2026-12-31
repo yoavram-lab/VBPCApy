@@ -114,7 +114,8 @@ def test_sparse_masks_preserve_stored_and_requested_zeros_without_densification(
         monkeypatch.setattr(cls, "toarray", forbid)
         monkeypatch.setattr(cls, "todense", forbid)
     output = ObservationMasker().fit_transform(x, mask=mask)
-    assert isinstance(output, sp.csr_matrix)
+    expected = sp.csr_array if isinstance(x, sp.sparray) else sp.csr_matrix
+    assert isinstance(output, expected)
     coo = output.tocoo()
     entries = dict(zip(zip(coo.row, coo.col, strict=True), coo.data, strict=True))
     expected = {(0, 0): 0.0, (0, 2): 2.0, (2, 2): 4.0}

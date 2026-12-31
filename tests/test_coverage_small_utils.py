@@ -159,4 +159,4 @@ def test_compute_rms_sparse_mask_validation_and_mismatch() -> None:
     # Valid sparse flow.
     rms, err = compute_rms(data, loadings, scores, mask=None, config=cfg)
     assert np.isfinite(rms)
-    assert isinstance(err, sp.csr_matrix)
+    assert sp.issparse(err)

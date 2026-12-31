@@ -10,6 +10,7 @@ import scipy.sparse as sp
 from scipy.linalg import cho_factor, cho_solve
 
 from ._memory import check_dense_output_budget
+from ._sparsity import to_csr
 from ._types import Float64Array, IndexArray, Matrix  # noqa: TC001 - runtime annotation resolution
 
 
@@ -56,7 +57,7 @@ class ProjectionPosterior:
 def observed_rows(data: Matrix) -> Iterator[tuple[IndexArray, Float64Array]]:
     """Yield each row's observed feature indices and values, retaining zeros."""
     if sp.issparse(data):
-        matrix = sp.csr_matrix(data)
+        matrix = to_csr(data)
         for row in range(matrix.shape[0]):
             start, stop = matrix.indptr[row : row + 2]
             yield (

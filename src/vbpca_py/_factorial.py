@@ -79,7 +79,7 @@ class CompressedRows:
     data: Float64Array
 
     @classmethod
-    def from_csr(cls, matrix: sp.csr_matrix) -> CompressedRows:
+    def from_csr(cls, matrix: sp.csr_array) -> CompressedRows:
         """Borrow values and widen indices once, before iterating.
 
         Returns:

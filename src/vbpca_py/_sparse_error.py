@@ -15,6 +15,7 @@ import scipy.sparse as sp
 
 from vbpca_py.errpca_pt import errpca_pt as _errpca_pt_ext
 
+from ._sparsity import is_csr
 from ._types import Float64Array  # noqa: TC001 - runtime annotation resolution
 
 
@@ -45,11 +46,11 @@ def _resolve_num_cpu(num_cpu: int) -> int:
 
 
 def sparse_reconstruction_error(
-    x_csr: sp.csr_matrix,
+    x_csr: sp.csr_array,
     loadings: Float64Array,
     scores: Float64Array,
     num_cpu: int = 1,
-) -> sp.csr_matrix:
+) -> sp.csr_array:
     """Compute sparse reconstruction error matrix (X - A @ S) on stored entries of X.
 
     Parameters
@@ -74,7 +75,7 @@ def sparse_reconstruction_error(
         ValueError: If shapes of ``loadings`` or ``scores`` are incompatible
             with ``x_csr``.
     """
-    if not sp.isspmatrix_csr(x_csr):
+    if not is_csr(x_csr):
         err_msg = "x_csr must be a scipy.sparse.csr_matrix"
         raise TypeError(err_msg)
 
@@ -118,4 +119,4 @@ def sparse_reconstruction_error(
         raise ValueError(err_msg)
 
     # CSR construction; structure should match input by design
-    return sp.csr_matrix((data, indices, indptr), shape=shape)
+    return sp.csr_array((data, indices, indptr), shape=shape)

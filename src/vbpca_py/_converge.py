@@ -15,16 +15,15 @@ import time
 import numpy as np
 import scipy.sparse as sp
 from scipy.linalg import subspace_angles
-from scipy.sparse import spmatrix
 
 from ._cost import CostParams, compute_full_cost
 from ._monitoring import display_progress, log_step
 from ._sparsity import validate_mask_compatibility
-from ._types import Float64Array, IndexArray, MaskMatrix
+from ._types import Float64Array, IndexArray, MaskMatrix, SparseInput
 from .options import AngleRule, Criterion
 
 Array = Float64Array
-Sparse = spmatrix
+Sparse = SparseInput
 Matrix = Array | Sparse
 
 logger = logging.getLogger(__name__)
@@ -786,7 +785,7 @@ def _append_cost_value(state: ConvergenceState) -> None:
     )
 
     if sp.issparse(state.mask):
-        mask_csr = sp.csr_matrix(state.mask)
+        mask_csr = sp.csr_array(state.mask)
         mask_csr.data = np.asarray(mask_csr.data, dtype=bool)
         mask_arg: Matrix = mask_csr
     else:
