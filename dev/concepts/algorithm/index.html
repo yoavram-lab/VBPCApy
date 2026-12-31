@@ -1546,6 +1546,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#factorial-posterior-vbpcad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Factorial posterior (VBPCAd)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#missing-data-handling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2505,6 +2516,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#factorial-posterior-vbpcad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Factorial posterior (VBPCAd)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#missing-data-handling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2680,6 +2702,72 @@ not estimated from, and the returned <span class="arithmatex">\(V_a\)</span> nee
 components. <code>variance_update_order="post_rotation"</code> (selected by
 <code>compat_mode="modern"</code>) re-estimates them after the rotation and once more from
 the returned loadings, so <code>prior_variances_</code> matches the returned components.</p>
+<h2 id="factorial-posterior-vbpcad">Factorial posterior (VBPCAd)<a class="headerlink" href="#factorial-posterior-vbpcad" title="Permanent link">&para;</a></h2>
+<p><code>FactorialVBPCA</code> fits the same generative model and priors with a simpler
+approximation, the VBPCAd algorithm of Ilin and Raiko (2010, Section 6.3 and
+Appendix D). Every loading, score and mean has its own independent Gaussian:</p>
+<div class="arithmatex">\[
+q(A, S, \mu) = \prod_{i,k} q(a_{ik}) \prod_{k,j} q(s_{kj}) \prod_i q(\mu_i).
+\]</div>
+<p>No covariance between components is stored. With <span class="arithmatex">\(n_{\text{obs}}\)</span> observed
+entries, an iteration costs about <span class="arithmatex">\(n_{\text{obs}} K\)</span> operations instead of
+<span class="arithmatex">\(n_{\text{obs}} K^2\)</span>, and memory grows with the size of the factors.</p>
+<p>The paper minimizes the objective by a gradient method, because updating one
+parameter at a time can be slow. This implementation does update one mean and
+variance at a time:</p>
+<div class="arithmatex">\[
+\tilde s_{kj} = V \Big/ \Big(V + \sum_{i \in O_j} (\bar a_{ik}^2 + \tilde a_{ik})\Big),
+\qquad
+\bar s_{kj} = \frac{\tilde s_{kj}}{V} \sum_{i \in O_j} \bar a_{ik}
+  \Big(x_{ij} - \bar\mu_i - \sum_{l \ne k} \bar a_{il} \bar s_{lj}\Big),
+\]</div>
+<p>where <span class="arithmatex">\(O_j\)</span> holds the features observed in sample <span class="arithmatex">\(j\)</span>, bars are means and tildes
+variances. Loadings are updated the same way with prior variances <span class="arithmatex">\(V_{a,k}\)</span>.
+No step size is needed and, once the broad-prior iterations end, the objective
+never increases, up to rounding. Its value after each iteration is stored in
+<code>objective_</code>. The price is that some fits need many iterations.</p>
+<p>There are further differences from the paper. Two joint moves usually
+speed up convergence: each iteration moves scale between loadings and scores to where the
+objective is smallest, and the factors are rotated once to principal axes when
+the broad-prior iterations end. The hyperparameters add inverse-gamma penalties on the
+noise and prior variances. The data are divided internally by one overall
+factor.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">FactorialVBPCA</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">300</span><span class="p">,</span> <span class="mi">80</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">scores</span><span class="p">,</span> <span class="n">loadings</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">*</span> <span class="n">loadings</span><span class="p">[</span><span class="n">columns</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">values</span> <span class="o">+=</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">x</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">((</span><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">80</span><span class="p">))</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">model</span> <span class="o">=</span> <span class="n">FactorialVBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">effective_rank</span><span class="p">())</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">mean</span><span class="p">,</span> <span class="n">variance</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_cells</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="n">return_variance</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<p>Things to know before choosing it:</p>
+<ul>
+<li>It is a different approximation, not a faster route to the <code>VBPCA</code> result.
+  Retained components, reconstructions and variances can all differ. Any
+  procedure calibrated on <code>VBPCA</code> output needs its own check.</li>
+<li>Leaving out covariances can understate uncertainty.</li>
+<li><code>converged_</code> means that the last change was small, not that the fit has reached
+  its final values. We compared default fits with runs of 6000 iterations in 72
+  simulated settings with 200 × 40 tables. In half of the converged fits the
+  reconstructions differed by at most 0.2% of their standard deviation. With 10
+  true components and 80% of cells missing, where little of the signal can be
+  recovered, they differed by 1% to 20% and one retained component could differ.
+  In all settings the error against the simulated signal was at most 1.2% larger
+  than after the long run. Six low-noise or slowly settling fits reached the
+  default <code>maxiters</code>.</li>
+<li>Data are standardized internally by one overall factor, so the fit does not
+  depend on measurement units. <code>hp_va</code>, <code>hp_v</code> and <code>va_init</code> refer to the
+  standardized values, so settings tuned for <code>VBPCA</code> do not carry over. Features
+  on very different scales should still be standardized separately.</li>
+<li>Component selection by <code>select_n_components</code> still uses <code>VBPCA</code>.</li>
+</ul>
 <h2 id="missing-data-handling">Missing data handling<a class="headerlink" href="#missing-data-handling" title="Permanent link">&para;</a></h2>
 <p>When entries of <span class="arithmatex">\(X\)</span> are unobserved, VB-PCA restricts the likelihood terms to
 observed entries only. Each update equation sums only over the observed subset,

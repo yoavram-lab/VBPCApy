@@ -3925,6 +3925,14 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   iterations, most of all on data with little signal, and their results change.
   Pass <code>angle_rule="subspace"</code> to restore the earlier behavior.
   <code>vbpca_py.legacy</code> and <code>compat_mode="strict_legacy"</code> are unchanged (#331).</li>
+<li><code>AutoEncoder</code> without <code>column_types</code> judges the numeric columns of a table
+  stored as objects, such as one that also holds text, by their values: integer
+  columns with at most <code>cardinality_threshold</code> distinct values stay categorical
+  and other numeric columns are scaled. It treated every such column as
+  categorical, with one indicator per distinct number (#401). Declare
+  <code>column_types</code> to keep a numeric column categorical; a column with declared
+  <code>column_levels</code> stays categorical too. Text in new rows of a scaled column
+  raises an error instead of counting as an unknown category.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3936,7 +3944,14 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>MissingAwareSparseOneHotEncoder</code> accepts text columns in dense arrays and
+<li>
+<p><code>FactorialVBPCA</code>, the fully factorial posterior (VBPCAd) of Ilin and Raiko
+  (2010), for large sparse data with many components. An iteration costs time
+  proportional to observed entries x components. It is a different
+  approximation from <code>VBPCA</code>, whose results are unchanged (#16).</p>
+</li>
+<li>
+<p><code>MissingAwareSparseOneHotEncoder</code> accepts text columns in dense arrays and
   tables (#21). <code>inverse_transform</code> then returns an object array; numeric
   categories still give a sparse matrix. Digits stored as text, such as <code>"1"</code>,
   are now text categories instead of being read as numbers, so they no longer
@@ -3944,7 +3959,8 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   <code>handle_unknown="ignore"</code>, text passed to a numeric column is encoded as
   missing instead of raising an error. Date and time-difference columns are
   refused; they were encoded as integer counts. <code>handle_unknown="raise"</code> names
-  the smallest unknown value of the first affected column.</li>
+  the smallest unknown value of the first affected column.</p>
+</li>
 <li>
 <p>Optionally save reconstruction, scree, absolute explained-variance and
   candidate training-RMS selection plots from the existing feature-first

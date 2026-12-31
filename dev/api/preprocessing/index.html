@@ -4026,8 +4026,13 @@ entries without making a dense copy of the data.</p>
         <p>Column-wise router that applies missing-aware OHE or scaling.</p>
 <p>After fitting, <code>feature_groups_</code> gives the input column of every
 output column and <code>feature_kinds_</code> the kind of every input column
-(<code>"categorical"</code>, <code>"continuous"</code> or <code>"ordinal"</code>). Ordinal columns
-are never inferred: list them in <code>column_types</code>, and they are coded as
+(<code>"categorical"</code>, <code>"continuous"</code> or <code>"ordinal"</code>). Without
+<code>column_types</code>, text columns are categorical, integer columns are
+categorical up to <code>cardinality_threshold</code> distinct values, and other numeric
+columns are continuous, also in tables that mix text and numbers. NumPy
+stores a table that holds only numbers, with a decimal column among them, as
+decimals; its integer columns are then continuous. Ordinal
+columns are never inferred: list them in <code>column_types</code>, and they are coded as
 scaled numeric scores (see :class:<code>MissingAwareOrdinalEncoder</code>) with the
 <code>continuous_scaler</code>. <code>binary</code>, <code>drop</code> and
 <code>block_weighting</code> are passed to the dense one-hot encoder (see

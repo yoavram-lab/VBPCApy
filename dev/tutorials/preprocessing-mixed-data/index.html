@@ -2555,12 +2555,17 @@ between rows where another feature is missing and rows where it is observed
 data are not missing completely at random; no flag does not prove that they
 are.</p>
 <h2 id="encode-with-autoencoder">Encode with AutoEncoder<a class="headerlink" href="#encode-with-autoencoder" title="Permanent link">&para;</a></h2>
-<p><code>AutoEncoder</code> routes each column through the appropriate transformer based on
-its cardinality:</p>
+<p><code>AutoEncoder</code> chooses a transformer for each column from its observed values:</p>
 <ul>
-<li>Columns with ≤ <code>cardinality_threshold</code> unique values → one-hot encoded.</li>
-<li>Remaining columns → scaled (standard or min-max).</li>
+<li>Text columns, and integer columns with ≤ <code>cardinality_threshold</code> unique
+  values → one-hot encoded.</li>
+<li>Other numeric columns → scaled (standard or min-max).</li>
 </ul>
+<p>Numbers that stand for categories but are stored as decimals, such as <code>1.0</code>,
+need <code>column_types</code>. So do integer columns of an all-numeric table that also has a
+decimal column, because NumPy stores the whole table as decimals. In an object
+array, mark missing numbers with NaN or <code>pandas.NA</code>: <code>None</code> is a category of its
+own, which makes the column categorical.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoEncoder</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">auto</span> <span class="o">=</span> <span class="n">AutoEncoder</span><span class="p">(</span>
