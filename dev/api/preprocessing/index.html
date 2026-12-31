@@ -4210,7 +4210,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.AutoEncoder.transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">spmatrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4276,7 +4276,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="scipy.sparse.spmatrix">spmatrix</span></code>
+                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4286,7 +4286,7 @@ Sparse paths reject an extra mask.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="scipy.sparse.spmatrix">spmatrix</span></code>
+                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4310,7 +4310,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.AutoEncoder.fit_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">spmatrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4392,7 +4392,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="scipy.sparse.spmatrix">spmatrix</span></code>
+                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4416,7 +4416,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.AutoEncoder.inverse_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4482,7 +4482,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4492,7 +4492,7 @@ Sparse paths reject an extra mask.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4930,7 +4930,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.MissingAwareOneHotEncoder.fit_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InputArray</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5012,7 +5012,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.InputArray">InputArray</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5318,7 +5318,7 @@ NaNs or sparse stored entries.</p>
 
 
 <a href="#vbpca_py.MissingAwareSparseOneHotEncoder.transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5384,7 +5384,7 @@ NaNs or sparse stored entries.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5394,7 +5394,7 @@ NaNs or sparse stored entries.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5418,7 +5418,7 @@ NaNs or sparse stored entries.</p>
 
 
 <a href="#vbpca_py.MissingAwareSparseOneHotEncoder.fit_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5500,7 +5500,7 @@ NaNs or sparse stored entries.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5524,7 +5524,7 @@ NaNs or sparse stored entries.</p>
 
 
 <a href="#vbpca_py.MissingAwareSparseOneHotEncoder.inverse_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span> <span class="o">|</span> <span class="n">ObjectArray</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CsrOutput</span> <span class="o">|</span> <span class="n">ObjectArray</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5590,7 +5590,7 @@ NaNs or sparse stored entries.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
+                  <code><span title="vbpca_py._types.CsrOutput">CsrOutput</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5600,7 +5600,7 @@ NaNs or sparse stored entries.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
+                  <code><span title="vbpca_py._types.CsrOutput">CsrOutput</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5610,7 +5610,7 @@ NaNs or sparse stored entries.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
+                  <code><span title="vbpca_py._types.CsrOutput">CsrOutput</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6358,7 +6358,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.MissingAwareStandardScaler.transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6424,7 +6424,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6434,7 +6434,7 @@ Sparse paths reject an extra mask.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6458,7 +6458,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.MissingAwareStandardScaler.inverse_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6524,7 +6524,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6534,7 +6534,7 @@ Sparse paths reject an extra mask.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6728,7 +6728,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.MissingAwareMinMaxScaler.transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6794,7 +6794,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6804,7 +6804,7 @@ Sparse paths reject an extra mask.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6828,7 +6828,7 @@ Sparse paths reject an extra mask.</p>
 
 
 <a href="#vbpca_py.MissingAwareMinMaxScaler.inverse_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">CsrOutput</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6894,7 +6894,7 @@ Sparse paths reject an extra mask.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -6904,7 +6904,7 @@ Sparse paths reject an extra mask.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">

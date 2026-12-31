@@ -3933,9 +3933,17 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   <code>column_types</code> to keep a numeric column categorical; a column with declared
   <code>column_levels</code> stays categorical too. Text in new rows of a scaled column
   raises an error instead of counting as an unknown category.</li>
+<li>Sparse results follow the input: a SciPy sparse array gives a CSR array and
+  anything else gives a CSR matrix. The preprocessing classes,
+  <code>ObservationMasker</code> and <code>make_xprobe_mask</code> always returned matrices, so
+  matrix users see no change. For arrays, <code>*</code> multiplies element by element and
+  <code>@</code> is the matrix product; wrap a result in <code>scipy.sparse.csr_matrix</code> to
+  restore the earlier type.</li>
+<li>SciPy 1.11 is the oldest supported version, up from 1.10.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>Fits without components work with SciPy 1.11 to 1.13. They raised an error.</li>
 <li>The encoders and <code>ObservationMasker</code> treat <code>pandas.NA</code> in object columns as
   missing. Encoding such columns failed with a <code>TypeError</code>.</li>
 <li>Treat an empty release-tag environment value as absent during nonpublishing

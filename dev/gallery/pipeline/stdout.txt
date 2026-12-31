@@ -5,5 +5,5 @@ Reconstructed rows (region, size):
 [['west' 92.56492855143397]
  ['north' 100.09085971813084]
  ['north' 100.20145841262064]
- ['east' 111.03135672976939]]
+ ['east' 111.0313567297694]]
 Masked Pipeline, row CV, GridSearchCV and new-row projection passed

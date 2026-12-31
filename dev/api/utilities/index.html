@@ -2504,7 +2504,7 @@
 
 
 <a href="#vbpca_py.make_xprobe_mask" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">make_xprobe_mask</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">InputMatrix</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">InputMask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">compat_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">CompatMode</span> <span class="o">=</span> <span class="n">CompatMode</span><span class="o">.</span><span class="n">MODERN</span><span class="p">,</span> <span class="n">preserve_training_support</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">,</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">make_xprobe_mask</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">InputMatrix</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">InputMask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">compat_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">CompatMode</span> <span class="o">=</span> <span class="n">CompatMode</span><span class="o">.</span><span class="n">MODERN</span><span class="p">,</span> <span class="n">preserve_training_support</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Float64Array</span> <span class="o">|</span> <span class="n">CsrOutput</span><span class="p">,</span> <span class="n">Float64Array</span> <span class="o">|</span> <span class="n">CsrOutput</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -2654,7 +2654,7 @@ support for originally empty axes.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>x_masked</code></td>            <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2665,7 +2665,7 @@ removed (sparse).</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>xprobe</code></td>            <td>
-                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span> | <span title="vbpca_py._types.CsrOutput">CsrOutput</span></code>
             </td>
             <td>
               <div class="doc-md-description">
