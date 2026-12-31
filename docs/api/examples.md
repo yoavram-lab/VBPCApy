@@ -68,8 +68,8 @@ for transformer in (
 
 ## Categorical and mixed tables
 
-Dense encoders accept labels. The sparse one-hot encoder accepts numeric
-categories and represents missing observations by absent entries.
+The encoders accept labels. The sparse one-hot encoder needs dense input for
+text, returns sparse indicators and represents missing observations by absent entries.
 
 ```python
 # API: MissingAwareOneHotEncoder MissingAwareOrdinalEncoder MissingAwareSparseOneHotEncoder AutoEncoder EncodedVariable EncodingSchema

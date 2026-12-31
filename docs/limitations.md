@@ -66,7 +66,9 @@ rather than assuming a speed or memory advantage over another method.
 
 - **`inverse_transform()` always returns dense output**, even when the input was sparse CSR/CSC.
 
-- **`MissingAwareSparseOneHotEncoder` requires numeric categories.** String categories cannot survive the CSR round-trip.
+- **`MissingAwareSparseOneHotEncoder` needs dense input for text categories**,
+  because SciPy sparse matrices store only numbers. Its output is sparse, but
+  `inverse_transform` then returns a dense object array.
 
 - **Data convention.** `AutoEncoder` and the native `vbpca_py.VBPCA` estimator
   use samples × features. The explicit `vbpca_py.legacy.VBPCA` adapter and the

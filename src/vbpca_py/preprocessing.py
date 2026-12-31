@@ -4,9 +4,11 @@ from __future__ import annotations
 
 # ruff: noqa: D107, DOC201, DOC501, TRY003, EM101, EM102, TC003
 import warnings as _warnings_mod
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
 from itertools import pairwise
+from numbers import Real
 from typing import TYPE_CHECKING, Literal, Protocol, Self, TypedDict, cast
 
 import numpy as np
@@ -45,6 +47,8 @@ __all__ = [
     "ObservationMasker",
     "check_data",
 ]
+
+_NUMBERS = (Real, Decimal, np.bool_)
 
 Mask = BoolArray
 ArrayLike = InputArray | sp.spmatrix
@@ -92,6 +96,19 @@ def _declared_levels(levels: Sequence[object]) -> list[object]:
         msg = "declared levels must be nonempty, unique and nonmissing"
         raise ValueError(msg)
     return values
+
+
+def _category_values(values: InputArray, column: int) -> InputArray:
+    """Return one column's observed categories as floats or as text objects."""
+    if values.dtype.kind in "biuf":
+        return np.asarray(values, dtype=float)
+    if all(isinstance(value, str) for value in values):
+        return np.asarray(values, dtype=object)
+    if all(isinstance(value, _NUMBERS) for value in values) and not any(
+        isinstance(value, np.timedelta64) for value in values
+    ):
+        return np.asarray(values, dtype=float)
+    raise ValueError(f"column {column} must hold only numbers or only text")
 
 
 def _sparse_col_counts(mat: sp.csc_matrix) -> SparseIndexArray:
@@ -663,16 +680,19 @@ class _BaseScaler(PreprocessorState):
 
 
 class MissingAwareSparseOneHotEncoder(PreprocessorState):
-    """Encode numeric categorical columns into sparse indicator blocks.
+    """Encode categorical columns into sparse indicator blocks.
 
     CSR/CSC/COO input stores observations explicitly, including zeros; absent
     entries and stored NaNs are missing. Dense input treats every non-NaN
-    value as observed, including zero. Each input column has its own sorted
+    value as observed, including zero, and may hold text columns; SciPy sparse
+    matrices store only numbers. Each column must hold either numbers or text.
+    Each input column has its own sorted
     category block, with no reference drop. ``categories_`` retains the flat
     output-column category list; ``feature_groups_`` maps each output column
     to its input variable. Missing/ignored unknown values have no stored
     indicator. Centering adjusts stored indicators without densifying.
-
+    ``inverse_transform`` returns a CSR matrix when all categories are numbers,
+    and otherwise an object array with NaN for missing cells.
 
     Examples:
         >>> import numpy as np
@@ -681,11 +701,16 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         >>> transformed = MissingAwareSparseOneHotEncoder().fit_transform(values)
         >>> transformed.shape[0]
         4
+        >>> text = np.array([["red"], [None], ["blue"]], dtype=object)
+        >>> encoder = MissingAwareSparseOneHotEncoder()
+        >>> encoder.inverse_transform(encoder.fit_transform(text)).tolist()
+        [['red'], [nan], ['blue']]
     """
 
     _accept_sparse = True
+    _numeric_input = False
 
-    categories_: list[float]
+    categories_: list[object]
     feature_names_out_: list[str]
     feature_groups_: IndexArray | None
     feature_kinds_: list[str]
@@ -705,14 +730,24 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         self.dtype = dtype
 
     @staticmethod
-    def _observed_csr(x: ArrayLike) -> sp.csr_matrix:
+    def _observed_columns(
+        x: ArrayLike,
+    ) -> Iterator[tuple[SparseIndexArray, InputArray]]:
+        """Yield each column's observed rows and values, as floats or text."""
         if sp.issparse(x):
-            return _to_csr(x)
-        values = np.asarray(x, dtype=float)
-        rows, columns = np.nonzero(~np.isnan(values))
-        return sp.csr_matrix(
-            (values[rows, columns], (rows, columns)), shape=values.shape
-        )
+            columns = _to_csc(x)
+            for start, stop in pairwise(columns.indptr):
+                values = np.asarray(columns.data[start:stop], dtype=float)
+                yield columns.indices[start:stop], values
+            return
+        table = np.asarray(x)
+        for j in range(table.shape[1]):
+            column = table[:, j]
+            observed = _ensure_mask(column, None)
+            if column.dtype.kind == "O":
+                observed &= np.array([value is not None for value in column])
+            rows = np.flatnonzero(observed)
+            yield rows, _category_values(column[rows], j)
 
     def _output_feature_names(self, input_features: ObjectArray) -> ObjectArray:
         groups = self.feature_groups_
@@ -757,23 +792,23 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             if self.handle_unknown not in {"ignore", "raise"}:
                 msg = "handle_unknown must be 'ignore' or 'raise'"
                 raise ValueError(msg)
-            x_csc = self._observed_csr(x).tocsc()
+            n_rows, n_columns = cast("InputArray", x).shape
             self.categories_ = []
             self.feature_names_out_ = []
             widths = []
             means = []
-            for j in range(x_csc.shape[1]):
-                values = x_csc.data[x_csc.indptr[j] : x_csc.indptr[j + 1]]
-                cats, counts = np.unique(
-                    np.asarray(values, dtype=float), return_counts=True
-                )
-                categories = [float(c) for c in cats.tolist()]
+            for j, (_, values) in enumerate(self._observed_columns(x)):
+                if not values.size:
+                    widths.append(0)
+                    continue
+                cats, counts = np.unique(values, return_counts=True)
+                categories = cats.tolist()
                 self.categories_.extend(categories)
                 self.feature_names_out_.extend(f"col{j}_{c}" for c in categories)
                 widths.append(len(categories))
-                means.extend((counts / float(x_csc.shape[0])).tolist())
+                means.extend((counts / float(n_rows)).tolist())
             self.column_means_ = np.asarray(means, dtype=self.dtype)
-            self.n_features_in_ = x_csc.shape[1]
+            self.n_features_in_ = n_columns
             self._output_width = len(self.categories_)
             self.feature_groups_ = np.repeat(np.arange(self.n_features_in_), widths)
             self.feature_kinds_ = ["categorical"] * self.n_features_in_
@@ -795,8 +830,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         if mask is not None:
             msg = "mask must be None for sparse one-hot encoder"
             raise ValueError(msg)
-        x_csr = self._observed_csr(x)
-        return self._transform_multicat_sparse(x_csr, x_csr.shape[0])
+        return self._transform_multicat_sparse(x)
 
     def fit_transform(
         self, x: object, y: object = None, *, mask: Mask | None = None
@@ -813,7 +847,9 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         """
         return self.fit(x, y, mask=mask).transform(x, mask=mask)
 
-    def inverse_transform(self, z: object, mask: Mask | None = None) -> sp.csr_matrix:
+    def inverse_transform(
+        self, z: object, mask: Mask | None = None
+    ) -> sp.csr_matrix | ObjectArray:
         """Map transformed rows back using the fitted preprocessing state.
 
         Args:
@@ -821,8 +857,9 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             mask: Must be None; sparse indicator storage determines observations.
 
         Returns:
-            Decoded rows in the original feature layout. Lossy encodings need
-            not reproduce the original input exactly.
+            Decoded rows in the original feature layout: a CSR matrix when all
+            categories are numbers, otherwise an object array with NaN for
+            missing cells.
         """
         self._check_fitted()
         z = self._validate_inverse(z, mask, width=len(self.categories_))
@@ -832,32 +869,44 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
         z_csr = _to_csr(z)
         return self._inverse_multicat_sparse(z_csr, z_csr.shape[0])
 
-    def _transform_multicat_sparse(
-        self, x_csr: sp.csr_matrix, n_rows: int
-    ) -> sp.csr_matrix:
+    def _output_columns(
+        self, values: InputArray, column: int, start: int, stop: int
+    ) -> IndexArray:
+        """Return each value's output column, or -1 for an unknown category."""
+        lookup = {
+            category: start + k
+            for k, category in enumerate(self.categories_[start:stop])
+        }
+        if values.size > 64:
+            # Look up each distinct value once.
+            distinct, position = np.unique(values, return_inverse=True)
+        else:
+            distinct, position = values, None
+        keys = distinct.tolist()
+        found = [lookup.get(key, -1) for key in keys]
+        if self.handle_unknown == "raise" and -1 in found:
+            value = min(k for k, target in zip(keys, found, strict=True) if target < 0)
+            msg = f"Unknown category {value!r} in sparse column {column}"
+            raise ValueError(msg)
+        targets = np.array(found, dtype=np.int64)
+        return targets if position is None else targets[position]
+
+    def _transform_multicat_sparse(self, x: ArrayLike) -> sp.csr_matrix:
         if self.feature_groups_ is None or self.n_features_in_ is None:
             raise RuntimeError("Encoder not fitted")
         widths = np.bincount(self.feature_groups_, minlength=self.n_features_in_)
-        offsets = np.concatenate(([0], np.cumsum(widths)))
-        lookups = [
-            {cat: start + k for k, cat in enumerate(self.categories_[start:stop])}
-            for start, stop in pairwise(offsets)
-        ]
-        rows: list[int] = []
-        cols: list[int] = []
-        coo = x_csr.tocoo(copy=False)
-        for row, column, val in zip(coo.row, coo.col, coo.data, strict=True):
-            cat_idx = lookups[column].get(float(val), -1)
-            if cat_idx < 0:
-                if self.handle_unknown == "raise":
-                    msg = f"Unknown category {val!r} in sparse column {column}"
-                    raise ValueError(msg)
-                continue
-            rows.append(int(row))
-            cols.append(int(cat_idx))
+        offsets = np.concatenate(([0], np.cumsum(widths))).tolist()
+        rows: list[IndexArray] = [np.zeros(0, dtype=np.int64)]
+        cols: list[IndexArray] = [np.zeros(0, dtype=np.int64)]
+        for j, (observed, values) in enumerate(self._observed_columns(x)):
+            if values.size:
+                found = self._output_columns(values, j, offsets[j], offsets[j + 1])
+                rows.append(np.asarray(observed[found >= 0], dtype=np.int64))
+                cols.append(found[found >= 0])
+        indices = (np.concatenate(rows), np.concatenate(cols))
         out: sp.csr_matrix = sp.csr_matrix(
-            (np.ones(len(rows), dtype=self.dtype), (rows, cols)),
-            shape=(n_rows, len(self.categories_)),
+            (np.ones(indices[0].size, dtype=self.dtype), indices),
+            shape=(cast("InputArray", x).shape[0], len(self.categories_)),
         )
         if self.mean_center and self.column_means_ is not None and out.data.size:
             out.data -= self.column_means_[out.indices]
@@ -882,7 +931,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
                 row_data += means[z_csr.indices[start:end]]
             cat_val = self.categories_[int(np.argmax(row_data))]
             row_idx_out.append(row)
-            data_out.append(cat_val)
+            data_out.append(cast("float", cat_val))
 
         if not data_out:
             return sp.csr_matrix((n_rows, 1), dtype=self.dtype)
@@ -895,7 +944,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
 
     def _inverse_multicat_sparse(
         self, z_csr: sp.csr_matrix, n_rows: int
-    ) -> sp.csr_matrix:
+    ) -> sp.csr_matrix | ObjectArray:
         if self.feature_groups_ is None or self.n_features_in_ is None:
             raise RuntimeError("Encoder not fitted")
         means = (
@@ -903,7 +952,7 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
             if self.mean_center
             else None
         )
-        data_out: list[float] = []
+        data_out: list[object] = []
         row_idx_out: list[int] = []
         col_idx_out: list[int] = []
         for row in range(n_rows):
@@ -927,6 +976,10 @@ class MissingAwareSparseOneHotEncoder(PreprocessorState):
                 row_idx_out.append(row)
                 col_idx_out.append(int(groups[first]))
                 data_out.append(self.categories_[indices[chosen]])
+        if any(isinstance(category, str) for category in self.categories_):
+            table = np.full((n_rows, self.n_features_in_), np.nan, dtype=object)
+            table[row_idx_out, col_idx_out] = data_out
+            return table
         return sp.csr_matrix(
             (np.asarray(data_out, dtype=self.dtype), (row_idx_out, col_idx_out)),
             shape=(n_rows, self.n_features_in_),
