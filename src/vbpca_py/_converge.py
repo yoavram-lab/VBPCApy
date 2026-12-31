@@ -37,6 +37,12 @@ DEFAULT_CRITERION_ORDER: list[str] = [criterion.value for criterion in Criterion
 _STABLE_CHANGE = 1e-8
 # Squared loadings below this fraction of the noise variance carry no signal.
 _NEGLIGIBLE_SIGNAL = 1e-8
+# Largest relative change of the noise variance at which they may be ignored.
+_NEGLIGIBLE_NOISE_CHANGE = 1e-2
+# A component is growing if it is at least this large relative to the largest
+# component (pruned ones are at machine precision) and grows by this fraction.
+_RESOLVED_COMPONENT = 1e-12
+_GROWTH = 1e-3
 
 _VALID_CRITERION_NAMES: frozenset[str] = frozenset(DEFAULT_CRITERION_ORDER)
 
@@ -666,10 +672,11 @@ def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
     The angle compares only the directions spanned by successive loadings. It is
     blind to components growing or shrinking, and is identically zero once the
     loadings span the whole feature space. ``angle_rule="stable"`` therefore
-    also requires the scale of the loadings and the noise variance to settle.
-    Loadings that are negligible against the noise and not growing carry no
-    signal; their relative change never settles while they decay to zero, so it
-    is ignored.
+    also requires the scale of the loadings and the noise variance to settle,
+    and no component to be growing.
+    Loadings that are negligible against a roughly settled noise variance, and
+    are not growing, carry no signal; their relative change never settles while
+    they decay to zero, so it is ignored.
     """
     if str(state.opts.get("angle_rule", "subspace")) != AngleRule.STABLE:
         return True
@@ -682,12 +689,33 @@ def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
         return False
     size = float(np.linalg.norm(state.loadings))
     size_old = float(np.linalg.norm(state.loadings_old))
-    # Growing loadings may be recovering a signal, however small they still are.
-    if size <= size_old and size_old**2 <= _NEGLIGIBLE_SIGNAL * noise:
+    noise_change = abs(noise - previous)
+    # Small loadings may still recover a signal while they grow, or while the
+    # noise variance falls steeply from a poor starting value.
+    if (
+        size <= size_old
+        and size_old**2 <= _NEGLIGIBLE_SIGNAL * noise
+        and noise_change <= _NEGLIGIBLE_NOISE_CHANGE * noise
+    ):
         return True
-    if abs(noise - previous) > _STABLE_CHANGE * abs(noise):
+    if noise_change > _STABLE_CHANGE * abs(noise):
         return False
-    return _loading_change(state.loadings, state.loadings_old) <= _STABLE_CHANGE
+    return _loading_change(
+        state.loadings, state.loadings_old
+    ) <= _STABLE_CHANGE and not _component_growing(state.loadings, state.loadings_old)
+
+
+def _component_growing(loadings: Float64Array, loadings_old: Float64Array) -> bool:
+    """Return whether any component above rounding level is still growing.
+
+    A component recovering from near zero grows by a large factor per iteration
+    while it is still far too small to register in the overall change. Pruned
+    components fluctuate at about machine precision relative to the largest.
+    """
+    size = np.linalg.svd(loadings, compute_uv=False)
+    size_old = np.linalg.svd(loadings_old, compute_uv=False)
+    resolved = size > _RESOLVED_COMPONENT * np.max(size, initial=0.0)
+    return bool(np.any(resolved & (size > (1.0 + _GROWTH) * size_old)))
 
 
 def _loading_change(loadings: Float64Array, loadings_old: Float64Array) -> float:

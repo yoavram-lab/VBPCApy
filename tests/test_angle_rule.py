@@ -132,18 +132,23 @@ def test_fit_whose_signal_collapses_still_stops(seed):
     assert np.linalg.norm(model.components_) ** 2 < 1e-8 * model.noise_variance_
 
 
-def test_signal_recovering_from_near_zero_is_not_cut_off():
-    # Without a warm-up, small-scale loadings first shrink almost to zero and
-    # then grow back. They must not be taken for a collapsed fit in between.
-    rng = np.random.default_rng(1)
-    x = rng.normal(size=(80, 2)) @ rng.normal(size=(2, 10))
+@pytest.mark.parametrize(
+    ("shape", "n_components", "seed"),
+    [((80, 10), 4, 1), ((150, 6), 6, 0), ((150, 6), 6, 1), ((150, 6), 6, 2)],
+    ids=["regrowing", "full-0", "full-1", "full-2"],
+)
+def test_signal_recovering_from_near_zero_is_not_cut_off(shape, n_components, seed):
+    # Without a warm-up, small-scale loadings first shrink almost to zero while
+    # the noise variance falls, then grow back. Neither phase is a collapsed fit.
+    rng = np.random.default_rng(seed)
+    x = rng.normal(size=(shape[0], 2)) @ rng.normal(size=(2, shape[1]))
     x = 0.002 * (x + 0.3 * rng.normal(size=x.shape))
     common = {"niter_broadprior": 0, "random_state": 0, **_SERIAL}
-    model = VBPCA(4, **common).fit(x)
-    reference = VBPCA(4, maxiters=600, convergence_criteria=_NO_STOPPING, **common).fit(
-        x
-    )
-    assert reference.effective_rank() == model.effective_rank() == 2
+    model = VBPCA(n_components, **common).fit(x)
+    reference = VBPCA(
+        n_components, maxiters=600, convergence_criteria=_NO_STOPPING, **common
+    ).fit(x)
+    assert model.effective_rank() == reference.effective_rank() > 0
     assert _relative_error(model, reference) < 1e-5
 
 
