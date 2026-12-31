@@ -266,8 +266,8 @@ jobs:
         run: sudo apt-get install -y libeigen3-dev
       - name: Sync environment
         run: uv sync --extra dev --extra plot --python 3.11
-      - name: Install SciPy 1.11
-        run: uv pip install 'scipy==1.11.4' 'numpy==1.26.4'
+      - name: Install SciPy 1.11 with matching NumPy and pandas
+        run: uv pip install 'scipy==1.11.4' 'numpy==1.26.4' 'pandas==2.2.3'
       - name: Sparse input, estimators and preprocessing
         # The deselected checks need one-dimensional sparse arrays or SciPy 1.14.
         run: >-
