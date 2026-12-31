@@ -2538,8 +2538,8 @@ missing; a leading masker can exclude placeholders before a Pipeline.</p>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">transformed</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 </code></pre></div>
 <h2 id="categorical-and-mixed-tables">Categorical and mixed tables<a class="headerlink" href="#categorical-and-mixed-tables" title="Permanent link">&para;</a></h2>
-<p>Dense encoders accept labels. The sparse one-hot encoder accepts numeric
-categories and represents missing observations by absent entries.</p>
+<p>The encoders accept labels. The sparse one-hot encoder needs dense input for
+text, returns sparse indicators and represents missing observations by absent entries.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># API: MissingAwareOneHotEncoder MissingAwareOrdinalEncoder MissingAwareSparseOneHotEncoder AutoEncoder EncodedVariable EncodingSchema</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">MissingAwareOneHotEncoder</span><span class="p">,</span> <span class="n">MissingAwareOrdinalEncoder</span><span class="p">,</span>

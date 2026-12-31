@@ -202,7 +202,7 @@
       "new-rows.npz": "04f821beb5de928c027fc9d526681d4d85a087a1508d7122cedaa0ea6da0642f",
       "primary-fit.npz": "cd0d512dfe0bf55ef781e35ee9c7dd78c79373c8969a76526a875e269a7b8449",
       "reference-fit.npz": "daaf6eb04af7bd58d87ec32f6a8a1e243e03cb4b7f4b623843253ab4f25f6179",
-      "uncertainty.pdf": "d295196bbe37bdd50e0d3fe6fc71cf98b66d199b92a787a931b80e360973eb7c"
+      "uncertainty.pdf": "75dc9964fae7650a4d74adeee8c519900fe4f5b32f014331993148c4dde643ce"
     },
     "summary": {
       "training_shape": [
@@ -253,16 +253,16 @@
       "penguins.png"
     ],
     "artifacts": {
-      "comparison.npz": "0ad559468aededa51cc1cbb01a28817fa2b06a7a4ccfec97c525b331b4c12986",
-      "endpoint-changes.txt": "6d4ef14d13e6e8a8ae31628adaee3ae3d17d8b7d8f2f99bbebef808f5fa8736b",
+      "comparison.npz": "2e55505794a89d4c32d4b3716581a663218e58a37511929bfad2b569a6c9f838",
+      "endpoint-changes.txt": "1f2c6617ee864cfa0c565032e589d788334678969de32c6000eafc7f729fdbbf",
       "fold-0.npz": "e7f516b30681513fad29f534934d65b8c8a5e658aded2e3c607343669514da92",
       "fold-1.npz": "6a25aadeb759208925e46beae0b93b4ce5709dcc0c3247cf4953e04a1f4e37aa",
       "inputs.npz": "fcab1989802df0ae212dba5ff01c2fa8fb7e9bcbe5879ff2ed64ac73cc877906",
       "penguins.csv": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
-      "penguins.pdf": "c5ab181e766f6dfd49c19938e6da420d28c2b1b729bf52b1abfc50f195d262fb",
-      "primary.npz": "ad4ee01c3211b4052b3a4a32aa83926b56680963cf4b7e1e2ec01b12d0817b4c",
+      "penguins.pdf": "e4932ea6304086da2b2eb880599e93c70c397797eb55819f75d6b1450f114b21",
+      "primary.npz": "05ae30ff288790d6db0ff392f40fc9d0957d038e635d3af54a0db19b6ab3a12b",
       "raw-cv-records.txt": "ce8ea573693981c8cec81fd0c3c74ede599c16d00542e031928f2f53d4b0504c",
-      "reference.npz": "836f7a005200dc323c1412debd6df5398a90dd24d31eac238dfb22b67ae61a9e"
+      "reference.npz": "d50f8ba9820d501f2ef795b345acbf8bad5075ea7929441f314c8a470c646589"
     },
     "summary": {
       "data_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
@@ -279,12 +279,12 @@
       },
       "assessment_cells": 80,
       "selected_capacity": 3,
-      "primary_iterations": 130,
+      "primary_iterations": 132,
       "primary_stop": "rms_plateau",
       "reference_iterations": 4000,
       "relative_endpoint_changes": [
-        7.144170269802367e-15,
-        1.6158413182896082e-15
+        4.097269147422212e-15,
+        2.4678344527034974e-15
       ],
       "complete_case_training_rows": 262,
       "complete_case_assessment_score": null,
@@ -318,19 +318,19 @@
         {
           "variable": "bill_length_mm",
           "n": 21,
-          "vb_rmse": 3.3273749850516317,
+          "vb_rmse": 3.327374985051632,
           "imputation_pca_rmse": 3.7307112364591783
         },
         {
           "variable": "bill_depth_mm",
           "n": 22,
-          "vb_rmse": 1.0478334232603397,
+          "vb_rmse": 1.0478334232603388,
           "imputation_pca_rmse": 1.0312137494596634
         },
         {
           "variable": "flipper_length_mm",
           "n": 19,
-          "vb_rmse": 6.298983538940908,
+          "vb_rmse": 6.298983538940903,
           "imputation_pca_rmse": 6.455229216121199
         },
         {

@@ -3928,12 +3928,23 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>The encoders and <code>ObservationMasker</code> treat <code>pandas.NA</code> in object columns as
+  missing. Encoding such columns failed with a <code>TypeError</code>.</li>
 <li>Treat an empty release-tag environment value as absent during nonpublishing
   development wheel qualification. Real release tags still refuse development
   versions.</li>
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>MissingAwareSparseOneHotEncoder</code> accepts text columns in dense arrays and
+  tables (#21). <code>inverse_transform</code> then returns an object array; numeric
+  categories still give a sparse matrix. Digits stored as text, such as <code>"1"</code>,
+  are now text categories instead of being read as numbers, so they no longer
+  match the numeric categories of an already fitted encoder. With
+  <code>handle_unknown="ignore"</code>, text passed to a numeric column is encoded as
+  missing instead of raising an error. Date and time-difference columns are
+  refused; they were encoded as integer counts. <code>handle_unknown="raise"</code> names
+  the smallest unknown value of the first affected column.</li>
 <li>
 <p>Optionally save reconstruction, scree, absolute explained-variance and
   candidate training-RMS selection plots from the existing feature-first

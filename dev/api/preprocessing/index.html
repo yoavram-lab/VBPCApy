@@ -3740,8 +3740,8 @@
 <p>Transformers validate nonempty 2-D input at fit and inference.
 Transforms check fitted feature counts and supplied string feature names/order;
 inverse transforms check encoded output width. Numeric transformers reject
-non-numeric input, infinity in observed entries and complex data. Dense
-categorical encoders also accept string/object labels. NaNs remain missing.
+non-numeric input, infinity in observed entries and complex data. Categorical
+encoders also accept string/object labels in dense input. NaNs remain missing.
 See the <a href="../migration-05/">0.5 migration guide</a> for changed errors, fitted-state
 handling and mask boundaries.</p>
 <p>Sparse inputs use stored-entry observations, including stored zeros. Supported
@@ -3751,7 +3751,9 @@ Sparse encoders and scalers reject extra masks. Sparse one-hot encoding supports
 independent category blocks for multiple input columns, with flat
 <code>categories_</code> and output-to-input <code>feature_groups_</code> metadata. Dense numeric
 input to this encoder observes every non-NaN value, including zero; it returns
-the same sparse indicator representation.</p>
+the same sparse indicator representation. Dense columns may also hold text;
+each column must then hold only text. Python lists that mix text and NaN become
+text in NumPy, so pass missing cells in an object array or a table.</p>
 <p>Use a leading <code>ObservationMasker</code> to consume explicit Boolean masks before
 these transformers. It produces dense NaNs or sparse stored observations and
 leaves downstream steps to infer missingness after any feature expansion.
@@ -5147,14 +5149,18 @@ Sparse paths reject an extra mask.</p>
 
 
 
-        <p>Encode numeric categorical columns into sparse indicator blocks.</p>
+        <p>Encode categorical columns into sparse indicator blocks.</p>
 <p>CSR/CSC/COO input stores observations explicitly, including zeros; absent
 entries and stored NaNs are missing. Dense input treats every non-NaN
-value as observed, including zero. Each input column has its own sorted
+value as observed, including zero, and may hold text columns; SciPy sparse
+matrices store only numbers. Each column must hold either numbers or text.
+Each input column has its own sorted
 category block, with no reference drop. <code>categories_</code> retains the flat
 output-column category list; <code>feature_groups_</code> maps each output column
 to its input variable. Missing/ignored unknown values have no stored
-indicator. Centering adjusts stored indicators without densifying.</p>
+indicator. Centering adjusts stored indicators without densifying.
+<code>inverse_transform</code> returns a CSR matrix when all categories are numbers,
+and otherwise an object array with NaN for missing cells.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
@@ -5164,6 +5170,10 @@ indicator. Centering adjusts stored indicators without densifying.</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">transformed</span> <span class="o">=</span> <span class="n">MissingAwareSparseOneHotEncoder</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">transformed</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">4</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="s2">"red"</span><span class="p">],</span> <span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="p">[</span><span class="s2">"blue"</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">encoder</span> <span class="o">=</span> <span class="n">MissingAwareSparseOneHotEncoder</span><span class="p">()</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">encoder</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">text</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">[['red'], [nan], ['blue']]</span>
 </code></pre></div>
 
 
@@ -5509,7 +5519,7 @@ NaNs or sparse stored entries.</p>
 
 
 <a href="#vbpca_py.MissingAwareSparseOneHotEncoder.inverse_transform" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_matrix</span> <span class="o">|</span> <span class="n">ObjectArray</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5575,21 +5585,31 @@ NaNs or sparse stored entries.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Decoded rows in the original feature layout. Lossy encodings need</p>
+                <p>Decoded rows in the original feature layout: a CSR matrix when all</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>not reproduce the original input exactly.</p>
+                <p>categories are numbers, otherwise an object array with NaN for</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span> | <span title="vbpca_py._types.ObjectArray">ObjectArray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>missing cells.</p>
               </div>
             </td>
           </tr>
@@ -8146,8 +8166,8 @@ the remaining Pipeline uses Polars:</p>
 the native adapter's inference cannot safely represent those buffers. Numeric
 masker output and subsequent encoded/projection outputs support Polars.
 Polars input nulls in object columns are converted to canonical NaNs before
-encoding; this can require an owned input copy. It does not reinterpret
-ordinary NumPy/Pandas object-category values. AutoEncoder's private nested
+encoding, and so is <code>pandas.NA</code> in any object column; this can require an owned
+input copy. Other NumPy/Pandas object-category values are not reinterpreted. AutoEncoder's private nested
 encoders stay in default mode, avoiding repeated internal table wrapping.
 The <a href="https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/example_feature_output.py">executed example</a>
 demonstrates names, indices and matching numerical results with both outputs.
