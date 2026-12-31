@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import inspect
+import os
+import warnings
 from numbers import Integral
+from pathlib import Path
 from typing import cast
 
 import numpy as np
 import scipy.sparse as sp
+import sklearn  # type: ignore[import-untyped]
 
 from ._full_update import _filter_csr_entries
 from ._memory import exceeds_budget
@@ -14,6 +19,86 @@ from ._missing import make_xprobe_mask
 from ._preprocessing_state import _check_observed_infinity, _check_sparse_structure
 from ._sparsity import validate_mask_compatibility
 from ._types import BoolArray, InputMask, InputMatrix, Matrix  # noqa: TC001 - runtime annotation resolution
+
+# A rough guide: outside it, default fits of rescaled simulated tables lost
+# components or signal. One-hot tables reach about 0.1 with 100 levels.
+_SCALE_RANGE = (0.05, 100.0)
+# The separator keeps user folders such as ``vbpca_py_analysis`` out.
+_LIBRARIES = tuple(
+    str(Path(file).parent) + os.sep for file in (__file__, sklearn.__file__)
+)
+_SCALE_BLOCK = 1 << 20
+
+
+def _overall_spread(data: Matrix, *, bias: bool) -> float:
+    """Return the root mean square of observed values, about column means if biased.
+
+    Blocks keep the temporary memory small for large tables. Spread that is
+    only rounding error of a constant column counts as zero.
+    """
+    n_columns = data.shape[1]
+    if sp.issparse(data):
+        stored = sp.csr_matrix(data)
+        blocks = [
+            (stored.data[i : i + _SCALE_BLOCK], stored.indices[i : i + _SCALE_BLOCK])
+            for i in range(0, stored.nnz, _SCALE_BLOCK)
+        ]
+        count = np.zeros(n_columns)
+        total = np.zeros(n_columns)
+        for values, index in blocks:
+            count += np.bincount(index, minlength=n_columns)
+            total += np.bincount(index, values, n_columns)
+        mean = total / np.maximum(count, 1) if bias else np.zeros(n_columns)
+        squares = np.zeros(n_columns)
+        for values, index in blocks:
+            squares += np.bincount(index, (values - mean[index]) ** 2, n_columns)
+    else:
+        rows = max(1, _SCALE_BLOCK // max(1, n_columns))
+        parts = [data[i : i + rows] for i in range(0, data.shape[0], rows)]
+        count = np.zeros(n_columns)
+        total = np.zeros(n_columns)
+        for part in parts:
+            count += np.sum(~np.isnan(part), axis=0)
+            total += np.nansum(part, axis=0)
+        mean = total / np.maximum(count, 1) if bias else np.zeros(n_columns)
+        squares = np.zeros(n_columns)
+        for part in parts:
+            squares += np.nansum((part - mean) ** 2, axis=0)
+    # Centering a constant column leaves only rounding error.
+    squares[np.sqrt(squares) <= np.sqrt(count) * 1e-12 * np.abs(mean)] = 0.0
+    return float(np.sqrt(np.sum(squares) / max(1.0, float(count.sum()))))
+
+
+def _caller_level() -> int:
+    """Return the warning level of the nearest frame in the user's own code."""
+    level, frame = 1, inspect.currentframe()
+    while frame is not None and frame.f_code.co_filename.startswith(_LIBRARIES):
+        level, frame = level + 1, frame.f_back
+    return level - 1
+
+
+def warn_if_badly_scaled(data: Matrix, *, bias: bool) -> None:
+    """Warn when absolute priors and starting values do not suit the data.
+
+    They are chosen for data with unit-order variance. Data on a much larger or
+    smaller scale can lose real components or keep spurious ones. One overall
+    number cannot detect features on different scales.
+    """
+    with np.errstate(over="ignore", invalid="ignore"):
+        spread = _overall_spread(data, bias=bias)
+    smallest, largest = _SCALE_RANGE
+    # Constant or empty data has no scale to correct.
+    if spread == 0 or smallest <= spread <= largest:
+        return
+    warnings.warn(
+        f"The observed values have an overall standard deviation of {spread:.3g}. "
+        "The priors and starting values are absolute and suit values near one, so "
+        "this fit can lose real components or keep spurious ones. Rescale the "
+        "data first, for example with MissingAwareStandardScaler, or divide "
+        "one-hot columns by one common constant.",
+        UserWarning,
+        stacklevel=_caller_level(),
+    )
 
 
 def check_raw_sparse_observations(x: object, mask: object | None) -> None:
