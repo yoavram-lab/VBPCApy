@@ -28,6 +28,13 @@ and normalized approximations, not a fitted categorical likelihood or an
 established calibration result. Use the original-variable validation target
 when that is what you intend to predict; see [model selection](concepts/model-selection.md).
 
+The default priors and starting values are absolute numbers that suit features
+with standard deviations near one. In simulated examples, multiplying
+standardized data by 0.1 or less, or by 300 or more, changed the retained
+components or removed the signal entirely. `VBPCA` and the selection functions
+warn when the overall standard deviation is outside 0.2 to 100. Standardize the
+features first.
+
 Initialization can lead to different local solutions. Repeat seeds and compare
 held-out prediction as appropriate. A heuristic stopping event, including an
 RMS plateau, does not establish posterior stability. Compare relevant means,

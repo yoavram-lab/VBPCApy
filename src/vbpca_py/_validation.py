@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from numbers import Integral
 from typing import cast
 
@@ -14,6 +15,74 @@ from ._missing import make_xprobe_mask
 from ._preprocessing_state import _check_observed_infinity, _check_sparse_structure
 from ._sparsity import validate_mask_compatibility
 from ._types import BoolArray, InputMask, InputMatrix, Matrix  # noqa: TC001 - runtime annotation resolution
+
+# Overall standard deviations within which default fits of rescaled data agreed.
+_SCALE_RANGE = (0.2, 100.0)
+_DEFAULT_VA_INIT = 1000.0
+_SCALE_BLOCK = 1 << 20
+
+
+def _overall_spread(data: Matrix, *, bias: bool) -> float:
+    """Return the root mean square of observed values, about column means if biased.
+
+    Blocks keep the temporary memory small for large tables. Spread that is
+    only rounding error of a constant column counts as zero.
+    """
+    n_columns = data.shape[1]
+    if sp.issparse(data):
+        stored = sp.csr_matrix(data)
+        blocks = [
+            (stored.data[i : i + _SCALE_BLOCK], stored.indices[i : i + _SCALE_BLOCK])
+            for i in range(0, stored.nnz, _SCALE_BLOCK)
+        ]
+        count = np.zeros(n_columns)
+        total = np.zeros(n_columns)
+        for values, index in blocks:
+            count += np.bincount(index, minlength=n_columns)
+            total += np.bincount(index, values, n_columns)
+        mean = total / np.maximum(count, 1) if bias else np.zeros(n_columns)
+        squares = sum(float(np.sum((v - mean[i]) ** 2)) for v, i in blocks)
+    else:
+        rows = max(1, _SCALE_BLOCK // max(1, n_columns))
+        parts = [data[i : i + rows] for i in range(0, data.shape[0], rows)]
+        count = np.zeros(n_columns)
+        total = np.zeros(n_columns)
+        for part in parts:
+            count += np.sum(~np.isnan(part), axis=0)
+            total += np.nansum(part, axis=0)
+        mean = total / np.maximum(count, 1) if bias else np.zeros(n_columns)
+        squares = sum(float(np.nansum((part - mean) ** 2)) for part in parts)
+    spread = float(np.sqrt(squares / max(1.0, float(count.sum()))))
+    rounding = 1e-12 * float(np.max(np.abs(mean), initial=0.0))
+    return 0.0 if spread <= rounding else spread
+
+
+def warn_if_badly_scaled(
+    data: Matrix, *, bias: bool, va_init: float, stacklevel: int
+) -> None:
+    """Warn when the default priors and starting values do not suit the data.
+
+    They are absolute numbers chosen for data with unit-order variance. Data on
+    a much larger or smaller scale can lose real components or keep spurious
+    ones. A changed ``va_init`` means the caller has already chosen a scale.
+    """
+    if va_init != _DEFAULT_VA_INIT:
+        return
+    with np.errstate(over="ignore", invalid="ignore"):
+        spread = _overall_spread(data, bias=bias)
+    smallest, largest = _SCALE_RANGE
+    # Constant or empty data has no scale to correct.
+    if spread == 0 or smallest <= spread <= largest:
+        return
+    warnings.warn(
+        f"The observed values have an overall standard deviation of {spread:.3g}. "
+        f"The default priors and starting values suit about {smallest:g} to "
+        f"{largest:g}; outside that range fits can lose real components or keep "
+        "spurious ones. Standardize the features first, for example with "
+        "MissingAwareStandardScaler, or set va_init for this scale.",
+        UserWarning,
+        stacklevel=stacklevel,
+    )
 
 
 def check_raw_sparse_observations(x: object, mask: object | None) -> None:

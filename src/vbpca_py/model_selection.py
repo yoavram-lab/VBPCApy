@@ -18,7 +18,11 @@ from ._selection_core import (
     SelectionConfig,
 )
 from ._types import Float64Array, Matrix  # noqa: TC001 - runtime annotation resolution
-from ._validation import require_training_observations, validate_rank
+from ._validation import (
+    require_training_observations,
+    validate_rank,
+    warn_if_badly_scaled,
+)
 from .estimators import VBPCA, _transpose_matrix
 from .legacy import VBPCA as LegacyVBPCA  # noqa: N811, TC001 - runtime annotation resolution
 
@@ -48,7 +52,7 @@ def _selection_input(
     constructor = dict(fit_options)
     constructor.pop("selection_verbose", None)
     template = VBPCA(0, **constructor)  # type: ignore[arg-type]
-    template.get_config()
+    config = template.get_config()
     if not 0 <= template.xprobe_fraction < 1:
         msg = "xprobe_fraction must be in [0, 1)"
         raise ValueError(msg)
@@ -65,6 +69,9 @@ def _selection_input(
             raise ValueError(msg)
         fit_options["xprobe"] = _transpose_matrix(native_probe)
     require_training_observations(data, native_probe)
+    warn_if_badly_scaled(
+        data, bias=bool(config.bias), va_init=config.va_init, stacklevel=4
+    )
     return data, template, fit_options
 
 
