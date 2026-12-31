@@ -738,7 +738,7 @@ class VBPCA(TypedEstimator):
             resolve_max_dense_bytes(self.max_dense_bytes),
             operation="Inverse reconstruction",
         )
-        recon = self.components_ @ scores_arr
+        recon: Float64Array = self.components_ @ scores_arr
         if self.bias:
             recon += self.mean_
         return recon

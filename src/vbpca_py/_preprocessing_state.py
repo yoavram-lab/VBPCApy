@@ -20,7 +20,7 @@ from ._feature_names import (
     named_table_input,
 )
 from ._native import TypedEstimator
-from ._types import BoolArray, InputArray  # noqa: TC001 - runtime annotation resolution
+from ._types import BoolArray, Float64Array, InputArray  # noqa: TC001 - runtime annotation resolution
 
 _PRIVATE_FIT_STATE = frozenset({"_output_width", "_output_widths", "_plan", "_scaler"})
 
@@ -338,7 +338,7 @@ def _finite_observations(
             if isinstance(value, float | np.floating) and np.isinf(value):
                 msg = "Input contains infinity in observed entries"
                 raise ValueError(msg)
-    if values.dtype.kind in "biufc" and np.any(np.isinf(values)):
+    if values.dtype.kind in "biufc" and np.any(np.isinf(cast("Float64Array", values))):
         msg = "Input contains infinity in observed entries"
         raise ValueError(msg)
     return array

@@ -927,7 +927,7 @@ def _initialize_parameters(
     noise_var = float(init_result.v)
     loading_covariances = init_result.av
     score_covariances = init_result.sv
-    mu_variances = init_result.muv.reshape(-1, 1)
+    mu_variances: Float64Array = init_result.muv.reshape(-1, 1)
 
     # Priors on loadings and mu
     va_init = float(cast("float", ctx.opts.get("va_init", 1000.0)))

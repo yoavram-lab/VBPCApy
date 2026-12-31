@@ -163,11 +163,12 @@ def _verbose_enabled(val: object) -> bool:
 
 
 def _is_metric_reversal(previous: float, current: float) -> bool:
-    return (np.isfinite(previous) and not np.isfinite(current)) or (
-        np.isfinite(previous)
-        and np.isfinite(current)
-        and current > previous
-        and not np.isclose(current, previous, equal_nan=False)
+    if not np.isfinite(previous):
+        return False
+    if not np.isfinite(current):
+        return True
+    return bool(
+        current > previous and not np.isclose(current, previous, equal_nan=False)
     )
 
 

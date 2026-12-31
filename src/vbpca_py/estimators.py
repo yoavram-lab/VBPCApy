@@ -695,7 +695,8 @@ class VBPCA(FeatureNamesMixin, TypedEstimator):
             resolve_max_dense_bytes(self.max_dense_bytes),
             operation="Inverse reconstruction",
         )
-        return scores @ self.components_ + self.mean_
+        restored: Float64Array = scores @ self.components_ + self.mean_
+        return restored
 
     def score_samples(self, X: object, *, mask: object | None = None) -> Float64Array:
         """Return observed-row plug-in Gaussian log densities; empty rows give 0.

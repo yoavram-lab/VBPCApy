@@ -78,7 +78,7 @@ class EncodedVariable:
         ):
             msg = "decode needs a categorical block matching its fitted columns"
             raise ValueError(msg)
-        decoded = np.asarray(block, dtype=float) / self.weight
+        decoded: Float64Array = np.asarray(block, dtype=float) / self.weight
         decoded += np.asarray(self.offset)[:, np.newaxis]
         if self.reference is not None:
             reference = 1.0 - decoded.sum(axis=0)

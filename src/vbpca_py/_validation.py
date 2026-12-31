@@ -137,7 +137,9 @@ def _sparse_observations(
         ):
             msg = "Dense mask would exceed max_dense_bytes"
             raise ValueError(msg)
-        pattern = sp.csr_matrix(mask, dtype=bool, copy=True)
+        pattern = sp.csr_matrix(
+            cast("BoolArray | sp.csr_matrix", mask), dtype=bool, copy=True
+        )
         pattern.sum_duplicates()
         pattern.eliminate_zeros()
         pattern.sort_indices()

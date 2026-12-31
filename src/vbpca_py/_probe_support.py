@@ -68,11 +68,13 @@ def _training_support_backbone(
     col_covered = np.bincount(obs_cols[support], minlength=n_cols) > 0
     row_counts = np.bincount(obs_rows, minlength=n_rows)
     col_counts = np.bincount(obs_cols, minlength=n_cols)
-    for row in rng.permutation(np.flatnonzero((row_counts > 0) & ~row_covered)):
+    uncovered = np.flatnonzero((row_counts > 0) & ~row_covered)
+    for row in rng.permutation(uncovered).tolist():
         candidates = np.flatnonzero(obs_rows == row)
         support[int(rng.choice(candidates))] = True
     col_covered = np.bincount(obs_cols[support], minlength=n_cols) > 0
-    for column in rng.permutation(np.flatnonzero((col_counts > 0) & ~col_covered)):
+    uncovered = np.flatnonzero((col_counts > 0) & ~col_covered)
+    for column in rng.permutation(uncovered).tolist():
         candidates = np.flatnonzero(obs_cols == column)
         support[int(rng.choice(candidates))] = True
     return support
