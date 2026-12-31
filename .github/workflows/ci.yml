@@ -127,6 +127,10 @@ jobs:
             .venv/bin/python -m mypy --strict --platform "$platform" \
               --cache-dir ".mypy_cache/numpy24-$platform" src tests/typing_results.py
           done
+      - name: Check with the mypy version that the wheel tests install
+        run: |
+          uv pip install 'mypy==2.5.0'
+          .venv/bin/python -m mypy --strict src tests/typing_results.py
       - name: Match the newest qualified typing environment
         run: uv pip install 'numpy==2.6.0' 'scipy==1.18.1' 'scipy-stubs==1.18.1.3' 'mypy==2.5.0'
       - name: Check the same source with the newer stubs

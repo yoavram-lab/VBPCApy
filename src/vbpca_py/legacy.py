@@ -795,6 +795,6 @@ def _component_relevance(loadings: Float64Array, scores: Float64Array) -> Float6
     energy = np.linalg.norm(loadings, axis=0) * np.linalg.norm(scores, axis=1)
     total = float(energy.sum())
     if total <= 0.0:
-        return np.zeros_like(energy)
+        return np.zeros(energy.shape, dtype=np.float64)
     shares: Float64Array = energy / total
     return shares

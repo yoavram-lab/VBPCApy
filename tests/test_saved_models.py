@@ -9,6 +9,7 @@ import pytest
 from sklearn.base import clone
 
 from vbpca_py import VBPCA, legacy
+from vbpca_py.configuration import PCAOptions
 
 
 @pytest.mark.parametrize("cls", [VBPCA, legacy.VBPCA])
@@ -21,3 +22,11 @@ def test_models_saved_before_angle_rule_keep_the_old_rule(cls):
     assert "angle_rule='subspace'" in repr(restored)
     assert clone(restored).angle_rule == "subspace"
     restored.fit(x)
+
+
+def test_options_saved_before_angle_rule_keep_the_old_rule():
+    options = PCAOptions(maxiters=7)
+    assert pickle.loads(pickle.dumps(options)) == options
+    restored = object.__new__(PCAOptions)
+    restored.__setstate__(options.__getstate__()[:-1])
+    assert restored == PCAOptions(maxiters=7, angle_rule="subspace")
