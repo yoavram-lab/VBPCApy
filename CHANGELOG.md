@@ -32,6 +32,11 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- `FactorialVBPCA`, the fully factorial posterior (VBPCAd) of Ilin and Raiko
+  (2010), for large sparse data with many components. An iteration costs time
+  proportional to observed entries x components. It is a different
+  approximation from `VBPCA`, whose results are unchanged (#16).
+
 - `MissingAwareSparseOneHotEncoder` accepts text columns in dense arrays and
   tables (#21). `inverse_transform` then returns an object array; numeric
   categories still give a sparse matrix. Digits stored as text, such as `"1"`,

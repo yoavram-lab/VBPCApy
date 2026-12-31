@@ -10,6 +10,13 @@ For reconstruction and observation variances, descriptive held-out interval
 coverage and new-row latent covariance, see the
 [uncertainty tutorial](../tutorials/posterior-uncertainty.md).
 
+## Factorial posterior for many components
+
+::: vbpca_py.FactorialVBPCA
+
+See [Factorial posterior](../concepts/algorithm.md#factorial-posterior-vbpcad)
+for the model and for how it differs from `VBPCA`.
+
 ## Conditional projection records
 
 ::: vbpca_py.ProjectionPosterior

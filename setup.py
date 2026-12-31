@@ -111,6 +111,13 @@ ext_modules = [
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),
+    Extension(
+        name="vbpca_py.factorial_update_kernels",
+        sources=["src/vbpca_py/factorial_update_kernels.cpp"],
+        include_dirs=[get_pybind_include()],
+        language="c++",
+        extra_compile_args=["-O3", "-std=c++14"],
+    ),
 ]
 
 setup(

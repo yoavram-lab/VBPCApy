@@ -23,8 +23,8 @@ from vbpca_py import (
     VBPCA,
     AutoEncoder,
     ObservationMasker,
+    _base_estimator,
     _preprocessing_state,
-    estimators,
     masking,
 )
 from vbpca_py import preprocessing as p
@@ -174,7 +174,7 @@ def test_overlapping_polars_validation_does_not_hide_fitted_names(kind, monkeypa
     table = pl.DataFrame(pandas.to_numpy(), schema=list(pandas.columns))
     model = _make(kind).fit(table)
     module = (
-        estimators
+        _base_estimator
         if kind.startswith("native")
         else masking
         if kind == "masker"

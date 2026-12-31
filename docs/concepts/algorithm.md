@@ -107,6 +107,82 @@ components. `variance_update_order="post_rotation"` (selected by
 `compat_mode="modern"`) re-estimates them after the rotation and once more from
 the returned loadings, so `prior_variances_` matches the returned components.
 
+## Factorial posterior (VBPCAd)
+
+`FactorialVBPCA` fits the same generative model and priors with a simpler
+approximation, the VBPCAd algorithm of Ilin and Raiko (2010, Section 6.3 and
+Appendix D). Every loading, score and mean has its own independent Gaussian:
+
+$$
+q(A, S, \mu) = \prod_{i,k} q(a_{ik}) \prod_{k,j} q(s_{kj}) \prod_i q(\mu_i).
+$$
+
+No covariance between components is stored. With $n_{\text{obs}}$ observed
+entries, an iteration costs about $n_{\text{obs}} K$ operations instead of
+$n_{\text{obs}} K^2$, and memory grows with the size of the factors.
+
+The paper minimizes the objective by a gradient method, because updating one
+parameter at a time can be slow. This implementation does update one mean and
+variance at a time:
+
+$$
+\tilde s_{kj} = V \Big/ \Big(V + \sum_{i \in O_j} (\bar a_{ik}^2 + \tilde a_{ik})\Big),
+\qquad
+\bar s_{kj} = \frac{\tilde s_{kj}}{V} \sum_{i \in O_j} \bar a_{ik}
+  \Big(x_{ij} - \bar\mu_i - \sum_{l \ne k} \bar a_{il} \bar s_{lj}\Big),
+$$
+
+where $O_j$ holds the features observed in sample $j$, bars are means and tildes
+variances. Loadings are updated the same way with prior variances $V_{a,k}$.
+No step size is needed and, once the broad-prior iterations end, the objective
+never increases, up to rounding. Its value after each iteration is stored in
+`objective_`. The price is that some fits need many iterations.
+
+There are further differences from the paper. Two joint moves usually
+speed up convergence: each iteration moves scale between loadings and scores to where the
+objective is smallest, and the factors are rotated once to principal axes when
+the broad-prior iterations end. The hyperparameters add inverse-gamma penalties on the
+noise and prior variances. The data are divided internally by one overall
+factor.
+
+```python
+import numpy as np
+import scipy.sparse as sp
+from vbpca_py import FactorialVBPCA
+
+rng = np.random.default_rng(0)
+rows, columns = np.nonzero(rng.random((300, 80)) < 0.3)
+scores, loadings = rng.normal(size=(300, 3)), rng.normal(size=(80, 3))
+values = np.sum(scores[rows] * loadings[columns], axis=1)
+values += 0.3 * rng.normal(size=values.size)
+x = sp.csr_matrix((values, (rows, columns)), shape=(300, 80))
+
+model = FactorialVBPCA(n_components=20, random_state=0).fit(x)
+print(model.effective_rank())
+mean, variance = model.predict_cells([0, 1], [5, 6], return_variance=True)
+```
+
+Things to know before choosing it:
+
+- It is a different approximation, not a faster route to the `VBPCA` result.
+  Retained components, reconstructions and variances can all differ. Any
+  procedure calibrated on `VBPCA` output needs its own check.
+- Leaving out covariances can understate uncertainty.
+- `converged_` means that the last change was small, not that the fit has reached
+  its final values. We compared default fits with runs of 6000 iterations in 72
+  simulated settings with 200 × 40 tables. In half of the converged fits the
+  reconstructions differed by at most 0.2% of their standard deviation. With 10
+  true components and 80% of cells missing, where little of the signal can be
+  recovered, they differed by 1% to 20% and one retained component could differ.
+  In all settings the error against the simulated signal was at most 1.2% larger
+  than after the long run. Six low-noise or slowly settling fits reached the
+  default `maxiters`.
+- Data are standardized internally by one overall factor, so the fit does not
+  depend on measurement units. `hp_va`, `hp_v` and `va_init` refer to the
+  standardized values, so settings tuned for `VBPCA` do not carry over. Features
+  on very different scales should still be standardized separately.
+- Component selection by `select_n_components` still uses `VBPCA`.
+
 ## Missing data handling
 
 When entries of $X$ are unobserved, VB-PCA restricts the likelihood terms to
