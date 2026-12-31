@@ -22,9 +22,13 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   Pass `angle_rule="subspace"` to restore the earlier behavior.
   `vbpca_py.legacy` and `compat_mode="strict_legacy"` are unchanged (#331).
 - `AutoEncoder` without `column_types` judges the numeric columns of a table
-  that also holds text by their values, as in an all-numeric table. It treated
-  every such column as categorical, with one indicator per distinct number
-  (#401). Declare `column_types` to keep a numeric column categorical.
+  stored as objects, such as one that also holds text, by their values: integer
+  columns with at most `cardinality_threshold` distinct values stay categorical
+  and other numeric columns are scaled. It treated every such column as
+  categorical, with one indicator per distinct number (#401). Declare
+  `column_types` to keep a numeric column categorical; a column with declared
+  `column_levels` stays categorical too. Text in new rows of a scaled column
+  raises an error instead of counting as an unknown category.
 - Sparse results follow the input: a SciPy sparse array gives a CSR array and
   anything else gives a CSR matrix. The preprocessing classes,
   `ObservationMasker` and `make_xprobe_mask` always returned matrices, so
