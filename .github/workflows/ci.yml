@@ -127,6 +127,14 @@ jobs:
             .venv/bin/python -m mypy --strict --platform "$platform" \
               --cache-dir ".mypy_cache/numpy24-$platform" src tests/typing_results.py
           done
+      - name: Match the newest qualified typing environment
+        run: uv pip install 'numpy==2.6.0' 'scipy==1.18.1' 'scipy-stubs==1.18.1.3' 'mypy==2.5.0'
+      - name: Check the same source with the newer stubs
+        run: |
+          for platform in linux darwin win32; do
+            .venv/bin/python -m mypy --strict --platform "$platform" \
+              --cache-dir ".mypy_cache/numpy26-$platform" src tests/typing_results.py
+          done
 
   native-platform:
     name: native (${{ matrix.os }}, Python 3.12)

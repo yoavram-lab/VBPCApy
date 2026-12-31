@@ -390,7 +390,8 @@ def _center_x_by_mu(
     m_bool = mask_out if isinstance(mask_out, np.ndarray) else np.asarray(mask_out)
     m_bool = _coerce_dense_mask_to_bool(np.asarray(m_bool))
     x_arr = np.asarray(x_clean, dtype=float)
-    return x_arr - (mu[:, None] * m_bool)
+    centered: Float64Array = x_arr - (mu[:, None] * m_bool)
+    return centered
 
 
 def _sxv_identity_contrib(
@@ -682,7 +683,7 @@ def _loading_cost_no_prior(
             cost_a -= 0.5 * logdet
         else:
             cost_a -= 0.5 * (-np.inf)
-    return cost_a  # type: ignore[no-any-return]
+    return float(cost_a)
 
 
 def _loading_cost_with_prior(

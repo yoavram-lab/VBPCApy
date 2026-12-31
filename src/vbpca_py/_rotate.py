@@ -218,7 +218,7 @@ def _build_cov_s(
     _, n_samples = scores.shape
     if isv.size > 0 and isv.size != n_samples:
         raise ValueError(ERR_ISV_LENGTH)
-    cov_s = scores @ scores.T
+    cov_s: Float64Array = scores @ scores.T
 
     if isv.size == 0:
         if len(score_covariances) != n_samples:
@@ -281,7 +281,8 @@ def _build_r(
     sqrt_eig = np.sqrt(np.clip(eigvals_s, 0.0, None))
     inv_sqrt = 1.0 / np.maximum(sqrt_eig, _EPS_EIG)
     # Equivalent to v_a.T @ diag(inv_sqrt) @ v_s.T, but avoids building diag().
-    return (v_a.T * inv_sqrt[np.newaxis, :]) @ v_s.T
+    whitened: Float64Array = (v_a.T * inv_sqrt[np.newaxis, :]) @ v_s.T
+    return whitened
 
 
 def _transform_covariances(
