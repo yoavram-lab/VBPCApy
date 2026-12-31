@@ -22,7 +22,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   the loadings and the noise variance to settle. Affected fits run for more
   iterations, most of all on data with little signal, and their results change.
   Pass `angle_rule="subspace"` to restore the earlier behavior.
-  `vbpca_py.legacy` and `compat_mode="strict_legacy"` are unchanged (#331).
+  `compat_mode="strict_legacy"`, the default in `vbpca_py.legacy`, is unchanged.
+  Models saved with 0.5 load with `angle_rule="subspace"` (#331).
 - `AutoEncoder` without `column_types` judges the numeric columns of a table
   stored as objects, such as one that also holds text, by their values: integer
   columns with at most `cardinality_threshold` distinct values stay categorical

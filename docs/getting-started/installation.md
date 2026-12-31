@@ -11,7 +11,7 @@
 
 Pre-built wheels are available for Python 3.11–3.14 on Linux (x86_64 and
 aarch64), macOS (arm64 and x86_64) and Windows (amd64). Linux aarch64 and macOS
-x86_64 wheels start with release 0.6.0:
+x86_64 wheels start with release 0.6.0. To install:
 
 ```bash
 pip install vbpca-py

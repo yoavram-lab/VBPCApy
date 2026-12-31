@@ -423,6 +423,10 @@ class VBPCA(TypedEstimator):
         """
         return PCAOptions.from_kwargs(**self._solver_kwargs())
 
+    def __setstate__(self, state: dict[str, object]) -> None:
+        """Give models saved before 0.6 the stopping rule they were fitted with."""
+        super().__setstate__({"angle_rule": "subspace", **state})
+
     def fit(  # noqa: C901, PLR0912, PLR0914, PLR0915
         self,
         x: InputMatrix,

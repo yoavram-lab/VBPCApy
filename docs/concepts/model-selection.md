@@ -32,8 +32,8 @@ If a later analysis depends on the capacity, fix it, or the rule that selects
 it, before looking at that analysis. Selecting it again on every resampled or
 simulated table is a different procedure from selecting it once.
 
-Training error is not evidence for a capacity. Use entries that the model has
-not seen.
+Training error is not evidence for a capacity. Compare capacities on held-out
+entries or, with its limits in mind, on the variational cost.
 
 ## Example data
 
