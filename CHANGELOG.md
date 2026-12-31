@@ -24,12 +24,18 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Fixed
 
+- The encoders accept pandas tables whose `string` columns contain `pandas.NA`,
+  which they treat as missing, instead of failing with a `TypeError`.
 - Treat an empty release-tag environment value as absent during nonpublishing
   development wheel qualification. Real release tags still refuse development
   versions.
 
 ### Added
 
+- `MissingAwareSparseOneHotEncoder` accepts text columns in dense arrays and
+  tables (#21). `inverse_transform` then returns an object array; numeric
+  categories still give a sparse matrix. Digits stored as text, such as `"1"`,
+  are now text categories instead of being read as numbers.
 - Optionally save reconstruction, scree, absolute explained-variance and
   candidate training-RMS selection plots from the existing feature-first
   missing-data example with `--save DIRECTORY`; fitting defaults and component

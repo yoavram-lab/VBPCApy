@@ -418,6 +418,7 @@ def test_native_input_tags_match_missing_and_representation_checks(cls):
     categorical = cls in {
         p.MissingAwareOneHotEncoder,
         p.MissingAwareOrdinalEncoder,
+        p.MissingAwareSparseOneHotEncoder,
         p.AutoEncoder,
     }
     assert tags.input_tags.string == categorical

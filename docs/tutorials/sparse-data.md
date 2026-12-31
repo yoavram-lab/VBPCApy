@@ -107,9 +107,21 @@ print(f"Encoded shape: {encoded.shape}")
 print(f"Encoded type: {type(encoded).__name__}")
 ```
 
-!!! warning "Numeric categories only"
-    The sparse encoder requires numeric category codes; strings cannot be
-    stored in a SciPy sparse matrix.
+SciPy sparse matrices store only numbers. Pass text columns as a dense array or
+a table; the output is still sparse, and missing cells store nothing:
+
+```python
+text = np.array([["red"], [None], ["blue"]], dtype=object)
+
+encoder = MissingAwareSparseOneHotEncoder()
+encoded = encoder.fit_transform(text)
+
+print(encoder.get_feature_names_out())
+print(encoder.inverse_transform(encoded))
+```
+
+`inverse_transform` returns a sparse matrix when all categories are numbers, and
+otherwise a dense object array with NaN for missing cells.
 
 ## Compatibility modes
 
