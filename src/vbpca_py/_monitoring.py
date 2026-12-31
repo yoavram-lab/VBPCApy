@@ -219,7 +219,9 @@ def _init_a_av(
         a = np.asarray(init_dict["A"], dtype=float)
     else:
         # Orthogonal random A, as in original MATLAB code.
-        a = orth(rng.standard_normal((n_features, n_components)))
+        a = rng.standard_normal((n_features, n_components))
+        if n_components:  # SciPy before 1.14 cannot orthogonalize an empty array.
+            a = orth(a)
 
     av_raw = init_dict.get("Av")
     if av_raw is None or np.size(cast("npt.ArrayLike", av_raw)) == 0:

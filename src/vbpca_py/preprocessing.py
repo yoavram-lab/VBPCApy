@@ -1884,7 +1884,7 @@ class AutoEncoder(PreprocessorState):
                 parts_sparse.append(cast("sp.csr_array", z_part))
             if not parts_sparse:
                 return like_input(sp.csr_array((x_csr.shape[0], 0)), source)
-            return like_input(sp.hstack(parts_sparse, format="csr"), source)
+            return like_input(to_csr(sp.hstack(parts_sparse, format="csr")), source)
 
         x_dense = np.asarray(x)
         obs_mask = _ensure_mask(x_dense, mask)
@@ -1965,7 +1965,7 @@ class AutoEncoder(PreprocessorState):
                 col_blocks.append(inv_csr)
             if not col_blocks:
                 return like_input(sp.csr_array((z_csr.shape[0], 0)), source)
-            return like_input(sp.hstack(col_blocks, format="csr"), source)
+            return like_input(to_csr(sp.hstack(col_blocks, format="csr")), source)
 
         z_arr = np.asarray(z)
         out_cols: list[InputArray] = []

@@ -35,9 +35,11 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   matrix users see no change. For arrays, `*` multiplies element by element and
   `@` is the matrix product; wrap a result in `scipy.sparse.csr_matrix` to
   restore the earlier type.
+- SciPy 1.11 is the oldest supported version, up from 1.10.
 
 ### Fixed
 
+- Fits without components work with SciPy 1.11 to 1.13. They raised an error.
 - The encoders and `ObservationMasker` treat `pandas.NA` in object columns as
   missing. Encoding such columns failed with a `TypeError`.
 - Treat an empty release-tag environment value as absent during nonpublishing

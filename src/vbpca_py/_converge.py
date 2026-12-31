@@ -881,9 +881,11 @@ def _max_subspace_angle(loadings: Float64Array, loadings_old: Float64Array) -> f
     Returns:
         Maximum principal angle in radians.
     """
-    angles = subspace_angles(loadings, loadings_old)
-    if angles.size:
-        return float(np.max(angles))
-    if loadings.shape[1] == 0 and loadings_old.shape[1] == 0:
+    # SciPy before 1.14 raises an error for matrices without columns.
+    if loadings.shape[1] and loadings_old.shape[1]:
+        angles = subspace_angles(loadings, loadings_old)
+        if angles.size:
+            return float(np.max(angles))
+    elif loadings.shape[1] == loadings_old.shape[1]:
         return 0.0
     return float(np.pi / 2.0)
