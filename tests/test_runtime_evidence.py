@@ -236,11 +236,15 @@ def test_concurrent_profile_writers_preserve_each_distinct_rule(tmp_path):
     path = tmp_path / "profile.json"
     code = """
 import sys
+import time
 from pathlib import Path
 from vbpca_py import _runtime_profiles as p
 p.runtime_environment = lambda: {"fixed_test_context": True}
 rule = {"match":{"min_features":int(sys.argv[2])},"threads":{}}
-assert p.save_profile_rule(Path(sys.argv[1]), rule)
+deadline = time.monotonic() + 20
+# A save gives up after half a second when others hold the lock.
+while not p.save_profile_rule(Path(sys.argv[1]), rule):
+    assert time.monotonic() < deadline
 """
     processes = [
         subprocess.Popen(

@@ -75,11 +75,17 @@ are.
 
 ## Encode with AutoEncoder
 
-`AutoEncoder` routes each column through the appropriate transformer based on
-its cardinality:
+`AutoEncoder` chooses a transformer for each column from its observed values:
 
-- Columns with ≤ `cardinality_threshold` unique values → one-hot encoded.
-- Remaining columns → scaled (standard or min-max).
+- Text columns, and integer columns with ≤ `cardinality_threshold` unique
+  values → one-hot encoded.
+- Other numeric columns → scaled (standard or min-max).
+
+Numbers that stand for categories but are stored as decimals, such as `1.0`,
+need `column_types`. So do integer columns of an all-numeric table that also has a
+decimal column, because NumPy stores the whole table as decimals. In an object
+array, mark missing numbers with NaN or `pandas.NA`: `None` is a category of its
+own, which makes the column categorical.
 
 ```python
 from vbpca_py import AutoEncoder
