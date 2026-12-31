@@ -5,6 +5,15 @@ optional diagnostics are documented under Attributes below. A completed fit
 and its stopping reason do not establish statistical calibration.
 
 ::: vbpca_py.VBPCA
+    options:
+      inherited_members:
+        - inverse_transform
+        - predict_cells
+        - get_covariance
+        - get_precision
+        - score_samples
+        - score
+        - effective_rank
 
 For reconstruction and observation variances, descriptive held-out interval
 coverage and new-row latent covariance, see the
@@ -13,6 +22,15 @@ coverage and new-row latent covariance, see the
 ## Factorial posterior for many components
 
 ::: vbpca_py.FactorialVBPCA
+    options:
+      inherited_members:
+        - inverse_transform
+        - predict_cells
+        - get_covariance
+        - get_precision
+        - score_samples
+        - score
+        - effective_rank
 
 See [Factorial posterior](../concepts/algorithm.md#factorial-posterior-vbpcad)
 for the model and for how it differs from `VBPCA`.

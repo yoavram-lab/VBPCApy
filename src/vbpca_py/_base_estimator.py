@@ -28,6 +28,7 @@ from ._types import (  # noqa: TC001 - runtime annotation resolution
 )
 from ._validation import check_raw_sparse_observations, observed_matrix
 
+# Cells evaluated at once by ``predict_cells``.
 _CELL_BLOCK = 65_536
 
 

@@ -28,6 +28,7 @@ def _sparse(x):
     ("convert", "options"),
     [
         (np.asarray, {}),
+        (np.asarray, {"n_components": 0}),
         (np.asarray, {"uniquesv": True}),
         (np.asarray, {"bias": False}),
         (np.asarray, {"compat_mode": "strict_legacy"}),
@@ -40,7 +41,8 @@ def test_all_cells_match_the_diagnostics(monkeypatch, convert, options):
     monkeypatch.setattr(_base_estimator, "_CELL_BLOCK", 50)
     monkeypatch.setattr(estimators, "_COVARIANCE_BLOCK", 70)
     x = convert(_data())
-    model = VBPCA(3, return_diagnostics=True, **options, **FAST).fit(x)
+    options = {"n_components": 3, **options}
+    model = VBPCA(return_diagnostics=True, **options, **FAST).fit(x)
     rows, columns = (index.ravel() for index in np.indices(x.shape))
     values, variances = model.predict_cells(rows, columns, return_variance=True)
     expected = model.inverse_transform(model.scores_)
