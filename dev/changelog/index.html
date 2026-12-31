@@ -3994,6 +3994,11 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>Speed up the score, loading and noise updates for data with missing values,
+  most of all with 10 or more components. Results agree with the earlier
+  kernels to floating-point rounding, up to the conditioning of each update.</li>
+<li>Starting covariances passed through <code>init</code> are replaced by their symmetric
+  part. Symmetric input is unchanged.</li>
 <li>Teach the native samples x features estimator in every tutorial, how-to and
   concept page; <code>vbpca_py.legacy</code> now appears only where a page explains or
   demonstrates the pre-0.5 interface. Each page defines its own example data,

@@ -1,9 +1,9 @@
 {
-  "iterations": 205,
+  "iterations": 185,
   "converged": true,
   "convergence_reason": "rms_plateau",
-  "noise_variance": 0.09474294708091265,
-  "noise_variance_status": "0.09474294708091265",
+  "noise_variance": 0.09474294708091274,
+  "noise_variance_status": "0.09474294708091274",
   "retained_arrays": [
     "reconstruction_",
     "variance_",
