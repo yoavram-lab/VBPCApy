@@ -2446,13 +2446,18 @@ does not restore the historical interface or serialized-model layout. The
 <td>Resolves to <code>post_factor</code>, updating the mean/RMS after the factor sweep.</td>
 </tr>
 <tr>
+<td><code>angle_rule="auto"</code></td>
+<td>Resolves to <code>subspace</code>: the subspace angle alone can stop a fit.</td>
+<td>Resolves to <code>stable</code>: the loadings' size and the noise variance must settle too.</td>
+</tr>
+<tr>
 <td><code>variance_update_order="auto"</code></td>
 <td>Resolves to <code>legacy</code>.</td>
 <td>Resolves to <code>post_rotation</code>, updating prior variances after component rotation.</td>
 </tr>
 </tbody>
 </table>
-<p>An explicit <code>bias_update_order</code> or <code>variance_update_order</code> overrides that
+<p>An explicit <code>angle_rule</code>, <code>bias_update_order</code> or <code>variance_update_order</code> overrides that
 mode's ordering default. The latter controls prior variances, not observation
 noise variance. The <a href="../../concepts/algorithm/#update-order">algorithm description</a>
 explains the relationship to returned components.</p>

@@ -2,5 +2,5 @@
   "iterations": 4000,
   "converged": false,
   "reason": "maxiters",
-  "noise": "0.14112496636348673"
+  "noise": "0.14112496636348662"
 }

@@ -2621,7 +2621,20 @@ is reached.</p>
 <h2 id="criteria-evaluated-in-priority-order">Criteria (evaluated in priority order)<a class="headerlink" href="#criteria-evaluated-in-priority-order" title="Permanent link">&para;</a></h2>
 <h3 id="1-subspace-angle-minangle">1. Subspace angle — <code>minangle</code><a class="headerlink" href="#1-subspace-angle-minangle" title="Permanent link">&para;</a></h3>
 <p>Stops when the principal angle between successive loading matrices falls below
-the threshold.</p>
+the threshold and, by default, the fit has otherwise settled.</p>
+<p>The angle compares only the <em>directions</em> spanned by the loadings. It does not
+change when a component shrinks, and it is always zero once the loadings span
+the whole feature space, as they do when <code>n_components</code> equals the number of
+features or exceeds the rank of one-hot indicators. With
+<code>angle_rule="stable"</code>, the criterion therefore also requires the relative
+change per iteration of both <span class="arithmatex">\(AA^\top\)</span> (<span class="arithmatex">\(A\)</span> is the loading matrix) and the
+noise variance to be at most <code>1e-8</code>, and no component to be growing by more
+than 0.1% per iteration. The last check keeps a component that is recovering
+from near zero from being missed because it is still small. Loosening
+<code>minangle</code> does not loosen these checks. They are skipped when the loadings are not growing, are
+negligible against the noise (squared norm at most <code>1e-8</code> times the noise
+variance) and the noise variance changes by at most 1% per iteration, because a fit without any remaining signal has nothing left to
+settle.</p>
 <table>
 <thead>
 <tr>
@@ -2636,8 +2649,15 @@ the threshold.</p>
 <td><code>1e-8</code></td>
 <td>Angle threshold in radians</td>
 </tr>
+<tr>
+<td><code>angle_rule</code></td>
+<td><code>"auto"</code></td>
+<td><code>"stable"</code>, or <code>"subspace"</code> to use the angle alone. <code>"auto"</code> is <code>"stable"</code> in modern mode and <code>"subspace"</code> in strict legacy mode</td>
+</tr>
 </tbody>
 </table>
+<p>Releases before 0.6 always used the angle alone. Pass <code>angle_rule="subspace"</code>
+to reproduce their stopping behavior.</p>
 <h3 id="2-early-stopping-on-probe-rms-earlystop">2. Early stopping on probe RMS — <code>earlystop</code><a class="headerlink" href="#2-early-stopping-on-probe-rms-earlystop" title="Permanent link">&para;</a></h3>
 <p>When a probe set is provided (via <code>xprobe</code> or <code>xprobe_fraction</code>), stops if the
 probe RMS starts increasing (overfitting signal). The returned factors are
@@ -2751,7 +2771,8 @@ which criteria must all be satisfied:</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
 </code></pre></div>
 <p>The valid keys are <code>angle</code>, <code>rms</code>, and <code>elbo_rel</code>; each value is a scalar
-threshold. The <code>rms</code> and <code>elbo_rel</code> checks require a non-worsening final step.</p>
+threshold. <code>angle</code> compares the angle alone here; <code>angle_rule</code> does not apply.
+The <code>rms</code> and <code>elbo_rel</code> checks require a non-worsening final step.</p>
 <h2 id="patience">Patience<a class="headerlink" href="#patience" title="Permanent link">&para;</a></h2>
 <p>All criteria support a <strong>criterion-specific patience window</strong>: the same
 criterion must be satisfied for <span class="arithmatex">\(N\)</span> consecutive eligible iterations before

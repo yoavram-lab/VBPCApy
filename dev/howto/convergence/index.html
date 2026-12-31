@@ -2723,9 +2723,9 @@ iteration with the lowest probe error. <code>best_probe_rms_</code> gives that e
    (<code>bias_update_order="post_factor"</code>).</li>
 <li><strong>Increase <code>maxiters</code>.</strong> The default of 1000 iterations may not be enough for
    large or noisy data.</li>
-<li><strong>Tighten or disable the angle criterion.</strong> On nearly singular problems the
-   subspace angle can settle before other quantities do. Try <code>minangle=1e-10</code>
-   or disable it (below).</li>
+<li><strong>Keep <code>angle_rule="stable"</code>.</strong> It is the default in modern mode. With
+   <code>angle_rule="subspace"</code> a fit can stop while its components are still
+   shrinking, because the subspace angle ignores their size.</li>
 <li><strong>Inspect the learning curve.</strong> <code>learning_curve_</code> holds RMS, probe RMS and
    (with <code>record_cost=True</code>) cost for every iteration.</li>
 </ol>
