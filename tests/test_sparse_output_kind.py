@@ -78,7 +78,7 @@ def test_dense_input_gives_a_matrix():
 @pytest.mark.parametrize("mask_kind", [None, sp.csr_matrix, sp.csr_array])
 def test_fits_do_not_depend_on_the_kind(mask_kind):
     x = _coo()
-    pattern = sp.coo_array((np.ones(x.nnz), x.coords), shape=x.shape)
+    pattern = sp.coo_array((np.ones(x.nnz), (x.row, x.col)), shape=x.shape)
     mask = None if mask_kind is None else mask_kind(pattern)
     for model in (VBPCA(2, **SETTINGS), FactorialVBPCA(2, **FAST)):
         expected = model.fit(sp.csr_matrix(x)).components_.copy()
