@@ -1,6 +1,8 @@
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 
+#include <Eigen/Dense>
+
 #include <algorithm>
 #include <cstdlib>
 #include <exception>
@@ -10,6 +12,7 @@
 #include <vector>
 
 
+#include "symmetric_accumulate.h"
 #include "thread_limits.h"
 #include "thread_workers.h"
 namespace py = pybind11;
@@ -20,11 +23,66 @@ int resolve_num_threads(int requested, int n_items) {
     return vbpca_threads::resolve_thread_count(requested, n_items);
 }
 
-std::size_t idx3(int a, int b, int c, int dim_b, int dim_c) {
-    return static_cast<std::size_t>(a) * static_cast<std::size_t>(dim_b) *
-               static_cast<std::size_t>(dim_c) +
-           static_cast<std::size_t>(b) * static_cast<std::size_t>(dim_c) +
-           static_cast<std::size_t>(c);
+using RowMatrix = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
+
+// Observations viewed as runs that share one sample (or one feature).
+// ``own`` and ``other`` index latent vectors and covariances; a null covariance
+// pointer means that factor has no posterior uncertainty.
+struct Grouping {
+    const int *own_index;
+    const int *other_index;
+    const double *own_mean;
+    const double *other_mean;
+    const double *own_cov;
+    const double *other_cov;
+    int rank;
+};
+
+// Sum over observations of
+//   w' C_x w + x' C_w x + trace(C_x C_w).
+// Within a run the own covariance C and vector m are constant, so the sum is
+//   <C, sum(o o') + sum(O)> + m' sum(O) m
+// for the other vectors o and covariances O. Accumulating the two inner sums
+// first leaves one vectorizable pass over each other covariance.
+double grouped_sum(const Grouping &g, int start, int end) {
+    const Eigen::Index rank = g.rank;
+    const Eigen::Index size = rank * rank;
+    Eigen::MatrixXd outer(rank, rank);
+    Eigen::MatrixXd covariance(rank, rank);
+    Eigen::MatrixXd gathered;
+    double total = 0.0;
+    int p = start;
+    while (p < end) {
+        const Eigen::Index own = g.own_index[p];
+        int stop = p + 1;
+        while (stop < end && g.own_index[stop] == own) ++stop;
+        const Eigen::Index n_run = stop - p;
+
+        if (g.other_cov != nullptr) {
+            covariance.setZero();
+            for (int q = p; q < stop; ++q) {
+                vbpca_linalg::add_covariance(
+                    covariance, g.other_cov + g.other_index[q] * size, 1.0);
+            }
+            covariance.triangularView<Eigen::StrictlyUpper>() = covariance.transpose();
+            const Eigen::Map<const Eigen::VectorXd> mean(g.own_mean + own * rank, rank);
+            total += mean.dot(covariance * mean);
+        }
+        if (g.own_cov != nullptr) {
+            const Eigen::Map<const Eigen::MatrixXd> cov(g.own_cov + own * size, rank, rank);
+            gathered.resize(rank, n_run);
+            for (int q = p; q < stop; ++q) {
+                gathered.col(q - p) = Eigen::Map<const Eigen::VectorXd>(
+                    g.other_mean + g.other_index[q] * rank, rank);
+            }
+            outer.setZero();
+            vbpca_linalg::add_outer_and_mirror(outer, gathered, 1.0);
+            total += cov.cwiseProduct(outer).sum();
+            if (g.other_cov != nullptr) total += cov.cwiseProduct(covariance).sum();
+        }
+        p = stop;
+    }
+    return total;
 }
 
 double noise_sxv_sum(
@@ -104,6 +162,21 @@ double noise_sxv_sum(
         }
     }
 
+    // Scores by sample, so that each latent vector is contiguous.
+    const RowMatrix scores_by_sample =
+        Eigen::Map<const RowMatrix>(s_ptr, n_components, n_samples).transpose();
+    const Grouping ordered_by_sample{jx_ptr, ix_ptr, scores_by_sample.data(), a_ptr,
+                                     sv_ptr, av_ptr, n_components};
+    const Grouping ordered_by_feature{ix_ptr, jx_ptr, a_ptr, scores_by_sample.data(),
+                                      av_ptr, sv_ptr, n_components};
+    long long sample_runs = 0;
+    long long feature_runs = 0;
+    for (int p = 1; p < n_obs; ++p) {
+        sample_runs += jx_ptr[p] != jx_ptr[p - 1];
+        feature_runs += ix_ptr[p] != ix_ptr[p - 1];
+    }
+    const bool by_sample = sample_runs <= feature_runs;
+
     const int threads = resolve_num_threads(num_cpu, std::max(1, n_obs));
     std::vector<double> partials(static_cast<std::size_t>(threads), 0.0);
 
@@ -112,64 +185,9 @@ double noise_sxv_sum(
 
     auto worker = [&](int worker_id, int p_start, int p_end) {
         try {
-            double local = 0.0;
-            for (int p = p_start; p < p_end; ++p) {
-                const int i = ix_ptr[p];
-                const int j = jx_ptr[p];
-
-                // a_i^T * Sv_j * a_i
-                double sv_term = 0.0;
-                for (int r = 0; r < n_components; ++r) {
-                    const double a_r = a_ptr[static_cast<std::size_t>(i) *
-                                             static_cast<std::size_t>(n_components) +
-                                             static_cast<std::size_t>(r)];
-                    if (a_r == 0.0) {
-                        continue;
-                    }
-                    for (int c = 0; c < n_components; ++c) {
-                        const double a_c = a_ptr[static_cast<std::size_t>(i) *
-                                                 static_cast<std::size_t>(n_components) +
-                                                 static_cast<std::size_t>(c)];
-                        sv_term += a_r *
-                                   sv_ptr[idx3(j, r, c, n_components, n_components)] *
-                                   a_c;
-                    }
-                }
-                local += sv_term;
-
-                if (av_ptr != nullptr) {
-                    // s_j^T * Av_i * s_j
-                    double cov_term = 0.0;
-                    for (int r = 0; r < n_components; ++r) {
-                        const double s_r = s_ptr[static_cast<std::size_t>(r) *
-                                                 static_cast<std::size_t>(n_samples) +
-                                                 static_cast<std::size_t>(j)];
-                        if (s_r == 0.0) {
-                            continue;
-                        }
-                        for (int c = 0; c < n_components; ++c) {
-                            const double s_c = s_ptr[static_cast<std::size_t>(c) *
-                                                     static_cast<std::size_t>(n_samples) +
-                                                     static_cast<std::size_t>(j)];
-                            cov_term += s_r *
-                                        av_ptr[idx3(i, r, c, n_components, n_components)] *
-                                        s_c;
-                        }
-                    }
-
-                    // trace(Sv_j * Av_i) == sum(Sv_j .* Av_i)
-                    double trace_term = 0.0;
-                    for (int r = 0; r < n_components; ++r) {
-                        for (int c = 0; c < n_components; ++c) {
-                            trace_term +=
-                                sv_ptr[idx3(j, r, c, n_components, n_components)] *
-                                av_ptr[idx3(i, r, c, n_components, n_components)];
-                        }
-                    }
-                    local += cov_term + trace_term;
-                }
-            }
-            partials[static_cast<std::size_t>(worker_id)] = local;
+            partials[static_cast<std::size_t>(worker_id)] =
+                by_sample ? grouped_sum(ordered_by_sample, p_start, p_end)
+                          : grouped_sum(ordered_by_feature, p_start, p_end);
         } catch (...) {
             std::lock_guard<std::mutex> lock(error_mutex);
             if (!worker_error) {
