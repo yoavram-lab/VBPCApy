@@ -19,6 +19,22 @@ pre-0.5 analyses. The
 [component-selection example](https://github.com/yoavram-lab/VBPCApy/blob/main/scripts/example_component_selection.py)
 runs in the test suite.
 
+## Three different numbers of components
+
+- **Fitted capacity**, `n_components`: an upper limit chosen before the fit.
+- **Retained components**, `effective_rank(threshold)`: how many of them stayed
+  above a relevance threshold you choose. Components can shrink towards zero
+  during a fit.
+- **Selected count**: the outcome of one of the procedures on this page.
+
+They answer different questions and need not agree, so say which one you report.
+If a later analysis depends on the capacity, fix it, or the rule that selects
+it, before looking at that analysis. Selecting it again on every resampled or
+simulated table is a different procedure from selecting it once.
+
+Training error is not evidence for a capacity. Use entries that the model has
+not seen.
+
 ## Example data
 
 The examples on this page use an incomplete matrix of 150 samples and 20

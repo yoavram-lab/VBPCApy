@@ -242,6 +242,10 @@ print(model.get_options()["convergence_criteria"])
 ```
 
 Record the VBPCApy version, the resolved options from `get_options()` and the
-random seeds with the results. A larger `maxiters` allows more iterations but
+random seeds with the results. When an analysis makes many fits, also keep
+`n_iter_`, `convergence_reason_` and `converged_` for each one, and report how
+many reached `maxiters`. Fits that stopped for different reasons may not be
+equally settled, so use the same policy for every fit that you compare, and do
+not drop the fits that reached the limit without saying so. A larger `maxiters` allows more iterations but
 does not stop another enabled criterion from ending the fit. To reproduce an
 earlier analysis, use the version and settings recorded with it.

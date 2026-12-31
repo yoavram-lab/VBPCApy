@@ -143,6 +143,7 @@ nav:
   - Development:
     - Numerical Validation: howto/numerical-validation.md
     - Contributing: https://github.com/yoavram-lab/VBPCApy/blob/main/CONTRIBUTING.md
+    - 0.6.0: releases/0.6.0.md
     - 0.5.0: releases/0.5.0.md
     - 0.4.12: releases/0.4.12.md
     - 0.4.11: releases/0.4.11.md
