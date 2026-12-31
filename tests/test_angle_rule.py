@@ -120,3 +120,20 @@ def test_loading_change_with_empty_loadings():
     assert _loading_change(empty, empty) == pytest.approx(0.0)
     assert _loading_change(empty, one) == float("inf")
     assert _loading_change(one, empty) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_fit_whose_signal_collapses_still_stops(seed):
+    # On this unstandardized scale every component is pruned. The vanishing
+    # loadings keep a large relative change, which must not block the stop.
+    model = VBPCA(5, random_state=0, **_SERIAL).fit(1500.0 * _low_rank(seed))
+    assert model.converged_
+    assert model.n_iter_ < 200
+    assert np.linalg.norm(model.components_) ** 2 < 1e-8 * model.noise_variance_
+
+
+def test_nonfinite_loadings_never_count_as_settled():
+    finite = np.ones((4, 2))
+    for bad in (np.nan, np.inf):
+        assert _loading_change(np.full((4, 2), bad), finite) == np.inf
+        assert _loading_change(finite, np.full((4, 2), bad)) == np.inf

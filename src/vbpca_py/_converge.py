@@ -35,6 +35,8 @@ DEFAULT_CRITERION_ORDER: list[str] = [criterion.value for criterion in Criterion
 #: Largest relative change per iteration in the loadings' size and in the noise
 #: variance at which ``angle_rule="stable"`` treats the fit as settled.
 _STABLE_CHANGE = 1e-8
+# Squared loadings below this fraction of the noise variance carry no signal.
+_NEGLIGIBLE_SIGNAL = 1e-8
 
 _VALID_CRITERION_NAMES: frozenset[str] = frozenset(DEFAULT_CRITERION_ORDER)
 
@@ -665,6 +667,8 @@ def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
     blind to components growing or shrinking, and is identically zero once the
     loadings span the whole feature space. ``angle_rule="stable"`` therefore
     also requires the scale of the loadings and the noise variance to settle.
+    Loadings that are negligible against the noise carry no signal; their
+    relative change never settles while they decay to zero, so it is ignored.
     """
     if str(state.opts.get("angle_rule", "subspace")) != AngleRule.STABLE:
         return True
@@ -673,7 +677,15 @@ def _angle_eligible(state: ConvergenceState, angle_a: float) -> bool:
     state.lc["_previous_noise_variance"] = noise
     if _angle_stop_message(state.opts, angle_a) is None:
         return True
-    if previous is None or abs(noise - previous) > _STABLE_CHANGE * abs(noise):
+    if previous is None:
+        return False
+    largest = max(
+        float(np.linalg.norm(state.loadings)), float(np.linalg.norm(state.loadings_old))
+    )
+    if largest**2 <= _NEGLIGIBLE_SIGNAL * noise:
+        return True
+    # Written so that a non-finite noise variance never counts as settled.
+    if not abs(noise - previous) <= _STABLE_CHANGE * abs(noise):
         return False
     return _loading_change(state.loadings, state.loadings_old) <= _STABLE_CHANGE
 
@@ -693,6 +705,8 @@ def _loading_change(loadings: Float64Array, loadings_old: Float64Array) -> float
     outer = new @ new.T
     change = float(np.linalg.norm(outer - old @ old.T))
     size = float(np.linalg.norm(outer))
+    if not np.isfinite(change) or not np.isfinite(size):
+        return float("inf")
     if size > 0.0:
         return change / size
     return float("inf") if change > 0.0 else 0.0

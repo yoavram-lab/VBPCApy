@@ -17,7 +17,10 @@ the whole feature space, as they do when `n_components` equals the number of
 features or exceeds the rank of one-hot indicators. With
 `angle_rule="stable"`, the criterion therefore also requires the relative
 change per iteration of both $AA^\top$ ($A$ is the loading matrix) and the
-noise variance to be at most `1e-8`.
+noise variance to be at most `1e-8`. Loosening `minangle` does not loosen
+these two checks. They are skipped when the loadings are negligible against the
+noise (squared norm at most `1e-8` times the noise variance), because a fit
+without any remaining signal has nothing left to settle.
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -94,7 +97,8 @@ model = VBPCA(
 ```
 
 The valid keys are `angle`, `rms`, and `elbo_rel`; each value is a scalar
-threshold. The `rms` and `elbo_rel` checks require a non-worsening final step.
+threshold. `angle` compares the angle alone here; `angle_rule` does not apply.
+The `rms` and `elbo_rel` checks require a non-worsening final step.
 
 ## Patience
 
