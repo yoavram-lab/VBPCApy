@@ -77,6 +77,7 @@ PUBLIC_MODULES: dict[str, set[str]] = {
     "vbpca_py.options": {
         "AccessorMode",
         "Algorithm",
+        "AngleRule",
         "BiasUpdateOrder",
         "CompatMode",
         "CostDiagnostics",

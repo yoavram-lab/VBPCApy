@@ -24,6 +24,7 @@ from vbpca_py.legacy import VBPCA
 from vbpca_py.options import (
     AccessorMode,
     Algorithm,
+    AngleRule,
     BiasUpdateOrder,
     CompatMode,
     CostDiagnostics,
@@ -75,6 +76,7 @@ def test_enum_configuration_matches_legacy_string_resolution():
     enum_values = {
         "algorithm": Algorithm.VB,
         "compat_mode": CompatMode.MODERN,
+        "angle_rule": AngleRule.AUTO,
         "bias_update_order": BiasUpdateOrder.AUTO,
         "variance_update_order": VarianceUpdateOrder.AUTO,
         "cost_diagnostics": CostDiagnostics.ENDPOINT,
@@ -101,6 +103,7 @@ def test_enum_configuration_matches_legacy_string_resolution():
             np.testing.assert_array_equal(value, strings[key])
         else:
             assert value == strings[key]
+    assert resolved["angle_rule"] == "stable"
     assert resolved["bias_update_order"] == "post_factor"
     assert resolved["variance_update_order"] == "post_rotation"
 

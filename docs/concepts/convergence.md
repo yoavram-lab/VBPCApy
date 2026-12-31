@@ -9,11 +9,23 @@ is reached.
 ### 1. Subspace angle — `minangle`
 
 Stops when the principal angle between successive loading matrices falls below
-the threshold.
+the threshold and, by default, the fit has otherwise settled.
+
+The angle compares only the *directions* spanned by the loadings. It does not
+change when a component shrinks, and it is always zero once the loadings span
+the whole feature space, as they do when `n_components` equals the number of
+features or exceeds the rank of one-hot indicators. With
+`angle_rule="stable"`, the criterion therefore also requires the relative
+change per iteration of both $AA^\top$ ($A$ is the loading matrix) and the
+noise variance to be at most `1e-8`.
 
 | Option | Default | Description |
 |--------|---------|-------------|
 | `minangle` | `1e-8` | Angle threshold in radians |
+| `angle_rule` | `"auto"` | `"stable"`, or `"subspace"` to use the angle alone. `"auto"` is `"stable"` in modern mode and `"subspace"` in strict legacy mode |
+
+Releases before 0.6 always used the angle alone. Pass `angle_rule="subspace"`
+to reproduce their stopping behavior.
 
 ### 2. Early stopping on probe RMS — `earlystop`
 

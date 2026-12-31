@@ -24,6 +24,7 @@ from ._memory import resolve_max_dense_bytes
 from .options import (
     AccessorMode,
     Algorithm,
+    AngleRule,
     BiasUpdateOrder,
     CompatMode,
     CostDiagnostics,
@@ -134,6 +135,7 @@ class PCAOptions:
     auto_pattern_masked: bool = False
     angle_every: int = 1
     minangle: float = 1e-8
+    angle_rule: AngleRule = AngleRule.AUTO
     algorithm: Algorithm = Algorithm.VB
     niter_broadprior: int = 100
     hp_va: float = 0.001
@@ -357,6 +359,7 @@ _ENUM_FIELDS: dict[
     str,
     type[
         Algorithm
+        | AngleRule
         | CompatMode
         | BiasUpdateOrder
         | VarianceUpdateOrder
@@ -375,6 +378,7 @@ _ENUM_FIELDS: dict[
     "noise_sufficient_statistics": StatisticsMode,
     "cov_writeback_mode": CovarianceWriteback,
     "accessor_mode": AccessorMode,
+    "angle_rule": AngleRule,
     "bias_update_order": BiasUpdateOrder,
     "variance_update_order": VarianceUpdateOrder,
     "compat_mode": CompatMode,
