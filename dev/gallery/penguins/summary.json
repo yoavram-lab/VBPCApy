@@ -13,12 +13,12 @@
   },
   "assessment_cells": 80,
   "selected_capacity": 3,
-  "primary_iterations": 132,
+  "primary_iterations": 130,
   "primary_stop": "rms_plateau",
   "reference_iterations": 4000,
   "relative_endpoint_changes": [
-    4.097269147422212e-15,
-    2.4678344527034974e-15
+    7.144170269802367e-15,
+    1.6158413182896082e-15
   ],
   "complete_case_training_rows": 262,
   "complete_case_assessment_score": null,
@@ -52,19 +52,19 @@
     {
       "variable": "bill_length_mm",
       "n": 21,
-      "vb_rmse": 3.327374985051632,
+      "vb_rmse": 3.3273749850516317,
       "imputation_pca_rmse": 3.7307112364591783
     },
     {
       "variable": "bill_depth_mm",
       "n": 22,
-      "vb_rmse": 1.0478334232603388,
+      "vb_rmse": 1.0478334232603397,
       "imputation_pca_rmse": 1.0312137494596634
     },
     {
       "variable": "flipper_length_mm",
       "n": 19,
-      "vb_rmse": 6.298983538940903,
+      "vb_rmse": 6.298983538940908,
       "imputation_pca_rmse": 6.455229216121199
     },
     {
