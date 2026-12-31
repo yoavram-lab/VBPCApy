@@ -398,12 +398,12 @@ class MissingAwareOneHotEncoder(PreprocessorState):
         if self.mean_center:
             if self.column_means_ is None:
                 with np.errstate(invalid="ignore"):
-                    means = np.nanmean(block, axis=0)
+                    means = np.nanmean(cast("Float64Array", block), axis=0)
             else:
                 start = sum(self._output_widths[:j])
                 means = self.column_means_[start : start + block.shape[1]]
             block -= means
-            block[~np.isfinite(block)] = np.nan
+            block[~np.isfinite(cast("Float64Array", block))] = np.nan
         return means
 
     def _first_kept(self, n_cats: int) -> int:
@@ -628,7 +628,7 @@ class MissingAwareOneHotEncoder(PreprocessorState):
                 col_vals[i] = np.nan
                 continue
             row = block[i, :]
-            if np.all(np.isnan(row)):
+            if np.all(np.isnan(cast("Float64Array", row))):
                 col_vals[i] = np.nan
                 continue
             idx = int(np.nanargmax(row))
@@ -1042,7 +1042,7 @@ class MissingAwareStandardScaler(_BaseScaler):
             return x_csr
         x_arr = np.asarray(x, dtype=float)
         obs_mask = _ensure_mask(x_arr, mask)
-        z = (x_arr - self.mean_) / self.scale_
+        z: Float64Array = (x_arr - self.mean_) / self.scale_
         z[~obs_mask] = np.nan
         return z
 
@@ -1072,7 +1072,7 @@ class MissingAwareStandardScaler(_BaseScaler):
             return z_csr
         z_arr = np.asarray(z, dtype=float)
         obs_mask = _ensure_mask(z_arr, mask)
-        x = z_arr * self.scale_ + self.mean_
+        x: Float64Array = z_arr * self.scale_ + self.mean_
         x[~obs_mask] = np.nan
         return x
 
@@ -1181,7 +1181,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
             return x_csr
         x_arr = np.asarray(x, dtype=float)
         obs_mask = _ensure_mask(x_arr, mask)
-        z = (x_arr - self.data_min_) / self.data_range_
+        z: Float64Array = (x_arr - self.data_min_) / self.data_range_
         z[~obs_mask] = np.nan
         return z
 
@@ -1211,7 +1211,7 @@ class MissingAwareMinMaxScaler(_BaseScaler):
             return z_csr
         z_arr = np.asarray(z, dtype=float)
         obs_mask = _ensure_mask(z_arr, mask)
-        x = z_arr * self.data_range_ + self.data_min_
+        x: Float64Array = z_arr * self.data_range_ + self.data_min_
         x[~obs_mask] = np.nan
         return x
 
