@@ -193,16 +193,18 @@ py::dict score_update_sparse_nopattern(
 
     auto worker = [&](int col_start, int col_end) {
         try {
-            Eigen::MatrixXd gathered;
+            vbpca_linalg::OuterAccumulator outer(n_components, n_features);
+            Eigen::VectorXd rhs(n_components);
             for (int j = col_start; j < col_end; ++j) {
                 const int start = x_indptr[j];
                 const int end = x_indptr[j + 1];
 
                 Eigen::MatrixXd psi = noise_var * identity;
-                gathered.resize(n_components, end - start);
+                rhs.setZero();
                 for (int p = start; p < end; ++p) {
                     const int i = x_indices[p];
-                    gathered.col(p - start) = loadings.row(i).transpose();
+                    outer.add(psi, loadings.row(i).transpose(), 1.0);
+                    rhs.noalias() += x_data[p] * loadings.row(i).transpose();
                     if (av_ptr != nullptr) {
                         vbpca_linalg::add_covariance(
                             psi,
@@ -212,9 +214,7 @@ py::dict score_update_sparse_nopattern(
                             1.0);
                     }
                 }
-                vbpca_linalg::add_outer_and_mirror(psi, gathered, 1.0);
-                const Eigen::VectorXd rhs =
-                    gathered * Eigen::Map<const Eigen::VectorXd>(x_data + start, end - start);
+                outer.finish(psi, 1.0);
 
                 const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(psi));
                 const Eigen::VectorXd score_col = llt.solve(rhs);
@@ -377,16 +377,18 @@ py::dict loadings_update_sparse_nopattern(
 
     auto worker = [&](int row_start, int row_end) {
         try {
-            Eigen::MatrixXd gathered;
+            vbpca_linalg::OuterAccumulator outer(n_components, n_samples);
+            Eigen::VectorXd rhs(n_components);
             for (int i = row_start; i < row_end; ++i) {
                 const int start = x_indptr[i];
                 const int end = x_indptr[i + 1];
 
                 Eigen::MatrixXd phi = prior_prec;
-                gathered.resize(n_components, end - start);
+                rhs.setZero();
                 for (int p = start; p < end; ++p) {
                     const int j = x_indices[p];
-                    gathered.col(p - start) = scores.col(j);
+                    outer.add(phi, scores.col(j), 1.0);
+                    rhs.noalias() += x_data[p] * scores.col(j);
                     if (sv_ptr != nullptr) {
                         vbpca_linalg::add_covariance(
                             phi,
@@ -396,9 +398,7 @@ py::dict loadings_update_sparse_nopattern(
                             1.0);
                     }
                 }
-                vbpca_linalg::add_outer_and_mirror(phi, gathered, 1.0);
-                const Eigen::VectorXd rhs =
-                    gathered * Eigen::Map<const Eigen::VectorXd>(x_data + start, end - start);
+                outer.finish(phi, 1.0);
 
                 const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(phi));
                 const Eigen::VectorXd a_row = llt.solve(rhs);

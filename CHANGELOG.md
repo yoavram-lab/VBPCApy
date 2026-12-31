@@ -65,10 +65,11 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Changed
 
-- Speed up the score, loading and noise updates for data with missing values.
-  In single-thread kernel benchmarks with 10 to 50 components, the noise update
-  took 27 to 64% of its earlier time and the score and loading updates 54 to
-  95%. Results agree with the earlier kernels to floating-point rounding.
+- Speed up the score, loading and noise updates for data with missing values,
+  most of all with 10 or more components. Results agree with the earlier
+  kernels to floating-point rounding, up to the conditioning of each update.
+- Starting covariances passed through `init` are replaced by their symmetric
+  part. Symmetric input is unchanged.
 - Teach the native samples x features estimator in every tutorial, how-to and
   concept page; `vbpca_py.legacy` now appears only where a page explains or
   demonstrates the pre-0.5 interface. Each page defines its own example data,

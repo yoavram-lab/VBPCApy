@@ -34,6 +34,7 @@ def problem(request):
     shape = (14, 23)
     mask = rng.random(shape) < density
     mask[:, 0] = False  # a sample without observations keeps its prior
+    mask[0] = False
     x = np.where(mask, rng.normal(size=shape), 0.0)
     return {
         "x": x,
@@ -112,6 +113,43 @@ def test_masked_updates_match_the_equations(problem, with_covariances, num_cpu):
         np.testing.assert_allclose(
             loading_result["loading_covariances"], loadings[1], atol=1e-10
         )
+
+
+@pytest.mark.parametrize("own", ["scores", "loadings"])
+@pytest.mark.parametrize("order", ["by-sample", "by-feature"])
+@pytest.mark.parametrize("rank", [1, 2, 12])
+def test_noise_sum_is_finite_when_every_cell_is(own, order, rank):
+    # The products of large latent values overflow, but each cell's quadratic
+    # form is finite because the matching covariances are tiny.
+    rows, columns = (i.ravel().astype(np.int32) for i in np.indices((40, 30)))
+    if order == "by-sample":
+        rows, columns = (i.reshape(40, 30).T.ravel() for i in (rows, columns))
+    large = {name: 1e160 if own == name else 1.0 for name in ("scores", "loadings")}
+    small = {name: 1e-300 if own == name else 1.0 for name in ("scores", "loadings")}
+    identity = np.eye(rank)
+    actual = noise_update_kernels.noise_sxv_sum(
+        rows,
+        columns,
+        np.full((40, rank), large["loadings"]),
+        np.full((rank, 30), large["scores"]),
+        np.broadcast_to(small["loadings"] * identity, (30, rank, rank)).copy(),
+        np.broadcast_to(small["scores"] * identity, (40, rank, rank)).copy(),
+        1,
+    )
+    assert actual == pytest.approx(1200 * rank * 1e20, rel=1e-12)
+
+
+def test_dense_updates_ignore_unobserved_values_and_long_rows():
+    # More vectors than one block of the outer-product accumulator holds.
+    rng = np.random.default_rng(0)
+    mask = rng.random((700, 9)) < 0.8
+    x = rng.normal(size=mask.shape)
+    loadings, av = rng.normal(size=(700, 3)), _covariances(rng, 700, 3)
+    expected = _posterior(x, mask, loadings, av, NOISE * np.eye(3))
+    actual = dense_update_kernels.score_update_dense_masked_nopattern(
+        np.where(mask, x, np.nan), mask, loadings, av, noise_var=NOISE
+    )
+    np.testing.assert_allclose(actual["scores"].T, expected[0], atol=1e-10)
 
 
 @pytest.mark.parametrize("with_covariances", [True, False])

@@ -1,6 +1,7 @@
 """Exact full-covariance rearrangement with conservative numerical screening.
 
-Finite-sum identities require no positivity or symmetry assumptions. The
+Finite-sum identities require no positivity assumptions. The native kernels
+assume that covariances are symmetric, and may read only one triangle. The
 screen below is a floating-point heuristic, not a certified error bound.
 An ineligible or poorly scaled subtraction retains observed-cell accumulation.
 """

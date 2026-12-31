@@ -4,6 +4,7 @@
 #include <Eigen/Dense>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <exception>
 #include <mutex>
@@ -11,10 +12,10 @@
 #include <thread>
 #include <vector>
 
-
 #include "symmetric_accumulate.h"
 #include "thread_limits.h"
 #include "thread_workers.h"
+
 namespace py = pybind11;
 
 namespace {
@@ -36,28 +37,83 @@ struct Grouping {
     const double *own_cov;
     const double *other_cov;
     int rank;
+    Eigen::Index longest_run;
 };
 
+using ConstVector = Eigen::Map<const Eigen::VectorXd>;
+using ConstMatrix = Eigen::Map<const Eigen::MatrixXd>;
+
+// v' C v, multiplied out term by term so that a huge v and a tiny C do not
+// overflow on the way.
+double quadratic_form(const double *vector, const double *covariance, Eigen::Index rank) {
+    double total = 0.0;
+    for (Eigen::Index r = 0; r < rank; ++r) {
+        if (vector[r] == 0.0) continue;
+        for (Eigen::Index c = 0; c < rank; ++c) {
+            total += vector[r] * covariance[r * rank + c] * vector[c];
+        }
+    }
+    return total;
+}
+
 // Sum over observations of
-//   w' C_x w + x' C_w x + trace(C_x C_w).
-// Within a run the own covariance C and vector m are constant, so the sum is
+//   w' C_x w + x' C_w x + trace(C_x C_w),
+// one observed cell at a time.
+double cellwise_sum(const Grouping &g, int start, int end) {
+    const Eigen::Index rank = g.rank;
+    const Eigen::Index size = rank * rank;
+    double total = 0.0;
+    for (int p = start; p < end; ++p) {
+        const Eigen::Index own = g.own_index[p];
+        const Eigen::Index other = g.other_index[p];
+        if (g.other_cov != nullptr) {
+            total += quadratic_form(
+                g.own_mean + own * rank, g.other_cov + other * size, rank);
+        }
+        if (g.own_cov != nullptr) {
+            const double *covariance = g.own_cov + own * size;
+            total += quadratic_form(g.other_mean + other * rank, covariance, rank);
+            if (g.other_cov != nullptr) {
+                const double *other_covariance = g.other_cov + other * size;
+                double trace = 0.0;
+                for (Eigen::Index e = 0; e < size; ++e) {
+                    trace += covariance[e] * other_covariance[e];
+                }
+                total += trace;
+            }
+        }
+    }
+    return total;
+}
+
+// Runs with fewer than this many vector elements are cheaper cell by cell.
+constexpr Eigen::Index kMinGroupedElements = 32;
+
+// The same sum. Within a run the own covariance C and vector m are constant, so
+// the sum over the run is
 //   <C, sum(o o') + sum(O)> + m' sum(O) m
 // for the other vectors o and covariances O. Accumulating the two inner sums
-// first leaves one vectorizable pass over each other covariance.
+// first leaves one vectorizable pass over each other covariance. The inner sums
+// can overflow although every cell is finite; such runs are summed by cell.
 double grouped_sum(const Grouping &g, int start, int end) {
     const Eigen::Index rank = g.rank;
     const Eigen::Index size = rank * rank;
     Eigen::MatrixXd outer(rank, rank);
     Eigen::MatrixXd covariance(rank, rank);
-    Eigen::MatrixXd gathered;
+    vbpca_linalg::OuterAccumulator accumulator(rank, g.longest_run);
     double total = 0.0;
     int p = start;
     while (p < end) {
         const Eigen::Index own = g.own_index[p];
         int stop = p + 1;
         while (stop < end && g.own_index[stop] == own) ++stop;
-        const Eigen::Index n_run = stop - p;
+        if ((stop - p) * rank < kMinGroupedElements) {
+            total += cellwise_sum(g, p, stop);
+            p = stop;
+            continue;
+        }
 
+        double run = 0.0;
         if (g.other_cov != nullptr) {
             covariance.setZero();
             for (int q = p; q < stop; ++q) {
@@ -65,21 +121,21 @@ double grouped_sum(const Grouping &g, int start, int end) {
                     covariance, g.other_cov + g.other_index[q] * size, 1.0);
             }
             covariance.triangularView<Eigen::StrictlyUpper>() = covariance.transpose();
-            const Eigen::Map<const Eigen::VectorXd> mean(g.own_mean + own * rank, rank);
-            total += mean.dot(covariance * mean);
+            const ConstVector mean(g.own_mean + own * rank, rank);
+            run += mean.dot(covariance * mean);
         }
         if (g.own_cov != nullptr) {
-            const Eigen::Map<const Eigen::MatrixXd> cov(g.own_cov + own * size, rank, rank);
-            gathered.resize(rank, n_run);
-            for (int q = p; q < stop; ++q) {
-                gathered.col(q - p) = Eigen::Map<const Eigen::VectorXd>(
-                    g.other_mean + g.other_index[q] * rank, rank);
-            }
+            const ConstMatrix cov(g.own_cov + own * size, rank, rank);
             outer.setZero();
-            vbpca_linalg::add_outer_and_mirror(outer, gathered, 1.0);
-            total += cov.cwiseProduct(outer).sum();
-            if (g.other_cov != nullptr) total += cov.cwiseProduct(covariance).sum();
+            for (int q = p; q < stop; ++q) {
+                accumulator.add(
+                    outer, ConstVector(g.other_mean + g.other_index[q] * rank, rank), 1.0);
+            }
+            accumulator.finish(outer, 1.0);
+            run += cov.cwiseProduct(outer).sum();
+            if (g.other_cov != nullptr) run += cov.cwiseProduct(covariance).sum();
         }
+        total += std::isfinite(run) ? run : cellwise_sum(g, p, stop);
         p = stop;
     }
     return total;
@@ -165,17 +221,29 @@ double noise_sxv_sum(
     // Scores by sample, so that each latent vector is contiguous.
     const RowMatrix scores_by_sample =
         Eigen::Map<const RowMatrix>(s_ptr, n_components, n_samples).transpose();
-    const Grouping ordered_by_sample{jx_ptr, ix_ptr, scores_by_sample.data(), a_ptr,
-                                     sv_ptr, av_ptr, n_components};
-    const Grouping ordered_by_feature{ix_ptr, jx_ptr, a_ptr, scores_by_sample.data(),
-                                      av_ptr, sv_ptr, n_components};
+    const auto longest_run = [n_obs](const int *index, long long &runs) {
+        Eigen::Index longest = 1;
+        Eigen::Index length = 1;
+        for (int p = 1; p < n_obs; ++p) {
+            if (index[p] == index[p - 1]) {
+                longest = std::max(longest, ++length);
+            } else {
+                length = 1;
+                ++runs;
+            }
+        }
+        return longest;
+    };
     long long sample_runs = 0;
     long long feature_runs = 0;
-    for (int p = 1; p < n_obs; ++p) {
-        sample_runs += jx_ptr[p] != jx_ptr[p - 1];
-        feature_runs += ix_ptr[p] != ix_ptr[p - 1];
-    }
-    const bool by_sample = sample_runs <= feature_runs;
+    const Eigen::Index longest_sample = longest_run(jx_ptr, sample_runs);
+    const Eigen::Index longest_feature = longest_run(ix_ptr, feature_runs);
+    const Grouping grouping =
+        sample_runs <= feature_runs
+            ? Grouping{jx_ptr, ix_ptr, scores_by_sample.data(), a_ptr,
+                       sv_ptr, av_ptr, n_components, longest_sample}
+            : Grouping{ix_ptr, jx_ptr, a_ptr, scores_by_sample.data(),
+                       av_ptr, sv_ptr, n_components, longest_feature};
 
     const int threads = resolve_num_threads(num_cpu, std::max(1, n_obs));
     std::vector<double> partials(static_cast<std::size_t>(threads), 0.0);
@@ -186,8 +254,7 @@ double noise_sxv_sum(
     auto worker = [&](int worker_id, int p_start, int p_end) {
         try {
             partials[static_cast<std::size_t>(worker_id)] =
-                by_sample ? grouped_sum(ordered_by_sample, p_start, p_end)
-                          : grouped_sum(ordered_by_feature, p_start, p_end);
+                grouped_sum(grouping, p_start, p_end);
         } catch (...) {
             std::lock_guard<std::mutex> lock(error_mutex);
             if (!worker_error) {

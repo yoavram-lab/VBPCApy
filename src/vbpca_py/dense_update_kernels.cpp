@@ -389,7 +389,8 @@ py::dict score_update_dense_masked_nopattern(
     const int actual_threads = vbpca_threads::resolve_thread_count(num_cpu, n_samples);
 
     auto worker = [&](int start, int end) {
-        Eigen::MatrixXd gathered(n_components, n_features);
+        vbpca_linalg::OuterAccumulator outer(n_components, n_features);
+        Eigen::VectorXd component(n_components);
         Eigen::VectorXd rhs(n_components);
         const double direction = use_complement ? -1.0 : 1.0;
         for (int j = start; j < end; ++j) {
@@ -401,17 +402,16 @@ py::dict score_update_dense_masked_nopattern(
                 rhs.setZero();
             }
 
-            Eigen::Index n_gathered = 0;
             for (int i = 0; i < n_features; ++i) {
                 const bool observed = mask.observed(i, j);
                 if (observed == use_complement) {
                     continue;
                 }
                 for (int r = 0; r < n_components; ++r) {
-                    gathered(r, n_gathered) = loadings(i, r);
+                    component(r) = loadings(i, r);
                 }
-                rhs.noalias() += direction * x_data(i, j) * gathered.col(n_gathered);
-                ++n_gathered;
+                outer.add(psi, component, direction);
+                rhs.noalias() += direction * x_data(i, j) * component;
 
                 if (av_ptr != nullptr) {
                     const std::size_t base =
@@ -421,7 +421,7 @@ py::dict score_update_dense_masked_nopattern(
                 }
             }
 
-            vbpca_linalg::add_outer_and_mirror(psi, gathered.leftCols(n_gathered), direction);
+            outer.finish(psi, direction);
             const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(psi));
             scores.col(j) = llt.solve(rhs);
 
@@ -552,7 +552,8 @@ py::dict loadings_update_dense_masked_nopattern(
     const int actual_threads = vbpca_threads::resolve_thread_count(num_cpu, n_features);
 
     auto worker = [&](int start, int end) {
-        Eigen::MatrixXd gathered(n_components, n_samples);
+        vbpca_linalg::OuterAccumulator outer(n_components, n_samples);
+        Eigen::VectorXd component(n_components);
         Eigen::VectorXd rhs(n_components);
         const double direction = use_complement ? -1.0 : 1.0;
         for (int i = start; i < end; ++i) {
@@ -569,17 +570,16 @@ py::dict loadings_update_dense_masked_nopattern(
                 rhs.setZero();
             }
 
-            Eigen::Index n_gathered = 0;
             for (int j = 0; j < n_samples; ++j) {
                 const bool observed = mask.observed(i, j);
                 if (observed == use_complement) {
                     continue;
                 }
                 for (int r = 0; r < n_components; ++r) {
-                    gathered(r, n_gathered) = scores(r, j);
+                    component(r) = scores(r, j);
                 }
-                rhs.noalias() += direction * x_data(i, j) * gathered.col(n_gathered);
-                ++n_gathered;
+                outer.add(phi, component, direction);
+                rhs.noalias() += direction * x_data(i, j) * component;
 
                 if (sv_ptr != nullptr) {
                     const std::size_t base =
@@ -589,7 +589,7 @@ py::dict loadings_update_dense_masked_nopattern(
                 }
             }
 
-            vbpca_linalg::add_outer_and_mirror(phi, gathered.leftCols(n_gathered), direction);
+            outer.finish(phi, direction);
             const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(phi));
             loadings.row(i) = llt.solve(rhs).transpose();
 
