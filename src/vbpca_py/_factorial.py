@@ -161,7 +161,7 @@ def _rescale(state: FactorialState, priors: FactorialPriors) -> None:
 
 
 def align_to_principal_axes(state: FactorialState) -> None:
-    """Rotate the means so that scores are uncorrelated and loadings orthogonal.
+    """Rotate the means so that scores and loadings are orthogonal.
 
     The rotation keeps the reconstruction. A factorial posterior fits best near
     these axes, and reaching them by updating one component at a time is slow.

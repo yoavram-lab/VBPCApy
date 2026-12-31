@@ -15,7 +15,7 @@ from sklearn.exceptions import NotFittedError
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import make_pipeline
 
-from vbpca_py import VBPCA, FactorialVBPCA, MissingAwareStandardScaler
+from vbpca_py import VBPCA, FactorialVBPCA, MissingAwareStandardScaler, factorial
 from vbpca_py._factorial import (
     CompressedRows,
     FactorialPriors,
@@ -197,7 +197,10 @@ def test_rescaling_and_prior_updates_are_optimal():
     priors = FactorialPriors(0.3, 0.2, 0.4, warmup=0)
     state = _state(np.random.default_rng(1), 15, 9, 3)
     before = _objective(x, state, priors)
+    divergence = _kl(state.loadings, state.loadings_var, state.prior_var)
     _rescale(state, priors)
+    after = _kl(state.loadings, state.loadings_var, state.prior_var)
+    assert after == pytest.approx(divergence, rel=1e-12)
     best = _objective(x, state, priors)
     assert best < before
     for factor in (0.99, 1.01):
@@ -289,7 +292,7 @@ def test_surplus_components_are_removed_quickly():
     assert model.n_iter_ < 500
 
 
-def test_a_growing_component_delays_stopping():
+def test_a_growing_component_delays_stopping(monkeypatch):
     assert still_growing(np.array([1.0, 1e-9]), np.array([1.0, 1.1e-9]))
     assert not still_growing(np.array([1.0, 1e-9]), np.array([1.0005, 0.9e-9]))
     # Without components only the objective decides, two iterations after the
@@ -297,6 +300,10 @@ def test_a_growing_component_delays_stopping():
     model = FactorialVBPCA(0, niter_broadprior=5, tol=1e9).fit(_data()[0])
     assert model.converged_
     assert model.n_iter_ == 7
+    monkeypatch.setattr(factorial, "still_growing", lambda *_: True)
+    model = FactorialVBPCA(2, niter_broadprior=5, tol=1e9, maxiters=12)
+    assert model.fit(_data()[0]).n_iter_ == 12
+    assert not model.converged_
 
 
 def test_predict_cells_matches_the_full_reconstruction():
