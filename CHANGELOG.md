@@ -21,6 +21,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   iterations, most of all on data with little signal, and their results change.
   Pass `angle_rule="subspace"` to restore the earlier behavior.
   `vbpca_py.legacy` and `compat_mode="strict_legacy"` are unchanged (#331).
+- `AutoEncoder` without `column_types` judges the numeric columns of a table
+  that also holds text by their values, as in an all-numeric table. It treated
+  every such column as categorical, with one indicator per distinct number
+  (#401). Declare `column_types` to keep a numeric column categorical.
 
 ### Fixed
 

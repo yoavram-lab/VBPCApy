@@ -8,7 +8,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from itertools import pairwise
-from numbers import Real
+from numbers import Integral, Real
 from typing import TYPE_CHECKING, Literal, Protocol, Self, TypedDict, cast
 
 import numpy as np
@@ -48,7 +48,7 @@ __all__ = [
     "check_data",
 ]
 
-_NUMBERS = (Real, Decimal, np.bool_)
+_BOOLEANS = (bool, np.bool_)
 
 Mask = BoolArray
 ArrayLike = InputArray | sp.spmatrix
@@ -98,15 +98,20 @@ def _declared_levels(levels: Sequence[object]) -> list[object]:
     return values
 
 
+def _is_number(value: object) -> bool:
+    """Return whether an object is a real number, not a truth value or duration."""
+    return isinstance(value, (Real, Decimal)) and not isinstance(
+        value, (*_BOOLEANS, np.timedelta64)
+    )
+
+
 def _category_values(values: InputArray, column: int) -> InputArray:
     """Return one column's observed categories as floats or as text objects."""
     if values.dtype.kind in "biuf":
         return np.asarray(values, dtype=float)
     if all(isinstance(value, str) for value in values):
         return np.asarray(values, dtype=object)
-    if all(isinstance(value, _NUMBERS) for value in values) and not any(
-        isinstance(value, np.timedelta64) for value in values
-    ):
+    if all(_is_number(value) or isinstance(value, _BOOLEANS) for value in values):
         return np.asarray(values, dtype=float)
     raise ValueError(f"column {column} must hold only numbers or only text")
 
@@ -1500,8 +1505,11 @@ class AutoEncoder(PreprocessorState):
 
     After fitting, ``feature_groups_`` gives the input column of every
     output column and ``feature_kinds_`` the kind of every input column
-    (``"categorical"``, ``"continuous"`` or ``"ordinal"``). Ordinal columns
-    are never inferred: list them in ``column_types``, and they are coded as
+    (``"categorical"``, ``"continuous"`` or ``"ordinal"``). Without
+    ``column_types``, text columns are categorical, integer columns are
+    categorical up to ``cardinality_threshold`` distinct values, and other numeric
+    columns are continuous, also in tables that mix text and numbers. Ordinal
+    columns are never inferred: list them in ``column_types``, and they are coded as
     scaled numeric scores (see :class:`MissingAwareOrdinalEncoder`) with the
     ``continuous_scaler``. ``binary``, ``drop`` and
     ``block_weighting`` are passed to the dense one-hot encoder (see
@@ -1584,9 +1592,14 @@ class AutoEncoder(PreprocessorState):
         observed = col[mask]
         if observed.size == 0:
             return "categorical"
+        whole = bool(np.issubdtype(observed.dtype, np.integer))
+        if observed.dtype.kind == "O" and all(map(_is_number, observed)):
+            # Mixed tables hold numbers as objects; judge them by their values.
+            whole = all(isinstance(value, Integral) for value in observed)
+            observed = observed.astype(np.float64)
         if observed.dtype.kind in {"U", "S", "O"}:
             return "categorical"
-        if np.issubdtype(observed.dtype, np.integer):
+        if whole:
             uniq = np.unique(observed)
             return (
                 "categorical"
