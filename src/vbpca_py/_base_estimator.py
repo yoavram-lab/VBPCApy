@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import cast
 
 import numpy as np
+from scipy.linalg import solve_triangular
 from sklearn.utils import Tags  # type: ignore[import-untyped]  # noqa: TC002 - runtime annotation resolution
 from sklearn.utils.validation import check_array, check_is_fitted, validate_data  # type: ignore[import-untyped]
 
@@ -17,8 +18,18 @@ from ._feature_names import (
 from ._memory import check_dense_output_budget, resolve_max_dense_bytes
 from ._native import TypedEstimator
 from ._projection import row_log_likelihood
-from ._types import Float64Array, InputMask, InputMatrix, Matrix, ObjectArray  # noqa: TC001 - runtime annotation resolution
+from ._types import (  # noqa: TC001 - runtime annotation resolution
+    Float64Array,
+    IndexArray,
+    InputMask,
+    InputMatrix,
+    Matrix,
+    ObjectArray,
+)
 from ._validation import check_raw_sparse_observations, observed_matrix
+
+# Cells evaluated at once by ``predict_cells``.
+_CELL_BLOCK = 65_536
 
 
 class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
@@ -29,6 +40,7 @@ class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
     mean_: Float64Array
     noise_variance_: float
     component_relevance_: Float64Array
+    scores_: Float64Array
 
     def __sklearn_tags__(self) -> Tags:  # noqa: PLW3201 - sklearn protocol
         """Advertise the implemented sparse, missing-data and float64 contracts.
@@ -117,6 +129,90 @@ class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
         restored: Float64Array = scores @ self.components_ + self.mean_
         return restored
 
+    def predict_cells(
+        self, rows: object, columns: object, *, return_variance: bool = False
+    ) -> Float64Array | tuple[Float64Array, Float64Array]:
+        """Reconstruct chosen cells of the training table.
+
+        Unlike ``inverse_transform``, this never forms the full table, and it uses
+        the posterior of the training scores.
+
+        Args:
+            rows: Integer sample indices.
+            columns: Integer feature indices, one per row index.
+            return_variance: Also return the posterior variance of each
+                reconstructed value. Add ``noise_variance_`` for the variance of
+                a new observation.
+
+        Returns:
+            Reconstructed values, or a (values, variances) pair.
+
+        Raises:
+            ValueError: Coordinates are invalid or differ in number.
+        """
+        check_is_fitted(self, ["components_", "scores_"])
+        i = _cell_index(rows, "rows", self.scores_.shape[0])
+        j = _cell_index(columns, "columns", self.components_.shape[1])
+        if i.shape != j.shape:
+            msg = "rows and columns must have the same length"
+            raise ValueError(msg)
+        values = np.empty(i.size, dtype=np.float64)
+        variances = np.empty(i.size if return_variance else 0, dtype=np.float64)
+        for start in range(0, i.size, _CELL_BLOCK):
+            part = slice(start, start + _CELL_BLOCK)
+            s, w = self.scores_[i[part]], self.components_[:, j[part]].T
+            values[part] = np.einsum("nk,nk->n", s, w) + self.mean_[j[part]]
+            if return_variance:
+                variances[part] = self._cell_variance(i[part], j[part])
+        return (values, variances) if return_variance else values
+
+    def _cell_variance(self, rows: IndexArray, columns: IndexArray) -> Float64Array:
+        """Return the posterior variance of the reconstruction of checked cells."""
+        raise NotImplementedError
+
+    def get_covariance(self) -> Float64Array:
+        """Return the feature covariance of the fitted model.
+
+        This is ``components_.T @ components_ + noise_variance_ * I``, the
+        covariance used by ``score_samples``. It treats the loading means as
+        exact.
+
+        Returns:
+            Dense array of shape (n_features, n_features).
+        """
+        covariance = self._feature_square("Model covariance")
+        np.matmul(self.components_.T, self.components_, out=covariance)
+        covariance.flat[:: covariance.shape[0] + 1] += self.noise_variance_
+        return covariance
+
+    def get_precision(self) -> Float64Array:
+        """Return the inverse of ``get_covariance``.
+
+        It is computed from a system of size n_components, not n_features.
+
+        Returns:
+            Dense array of shape (n_features, n_features).
+        """
+        precision = self._feature_square("Model precision")
+        loadings = self.components_
+        inner = loadings @ loadings.T
+        inner.flat[:: inner.shape[0] + 1] += self.noise_variance_
+        half = solve_triangular(np.linalg.cholesky(inner), loadings, lower=True)
+        np.matmul(half.T, -half, out=precision)
+        precision.flat[:: precision.shape[0] + 1] += 1.0
+        precision /= self.noise_variance_
+        return precision
+
+    def _feature_square(self, operation: str) -> Float64Array:
+        check_is_fitted(self, ["components_", "noise_variance_"])
+        size = self.components_.shape[1]
+        check_dense_output_budget(
+            (size, size),
+            resolve_max_dense_bytes(self.max_dense_bytes),
+            operation=operation,
+        )
+        return np.empty((size, size), dtype=np.float64)
+
     def score_samples(self, X: object, *, mask: object | None = None) -> Float64Array:
         """Return observed-row plug-in Gaussian log densities; empty rows give 0.
 
@@ -195,3 +291,22 @@ class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
         """
         check_is_fitted(self, ["component_relevance_"])
         return int(np.count_nonzero(self.component_relevance_ > threshold))
+
+
+def _cell_index(index: object, name: str, size: int) -> IndexArray:
+    """Check one list of integer cell coordinates.
+
+    Returns:
+        The coordinates as 64-bit integers.
+
+    Raises:
+        ValueError: Coordinates are not a vector of integers within range.
+    """
+    array = np.asarray(cast("list[int]", index))
+    if array.ndim != 1 or (array.size and array.dtype.kind not in "iu"):
+        msg = f"{name} must be a one-dimensional sequence of integers"
+        raise ValueError(msg)
+    if array.size and (array.min() < 0 or array.max() >= size):
+        msg = f"{name} must be between 0 and {size - 1}"
+        raise ValueError(msg)
+    return cast("IndexArray", array.astype(np.int64))

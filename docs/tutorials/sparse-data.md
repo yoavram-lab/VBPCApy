@@ -87,6 +87,25 @@ Whether this saves time depends on how often observation patterns repeat.
 `return_diagnostics=False` skips the full posterior variance outputs, which
 are dense samples x features arrays.
 
+## Predict chosen cells
+
+A reconstruction has a value for every cell, so it is dense. On large tables,
+fit with `return_diagnostics=False` and ask only for the cells you need:
+
+```python
+values, variances = grouped.predict_cells([0, 0, 7], [3, 9, 3], return_variance=True)
+print(values.shape, variances.shape)
+```
+
+`variances` is the uncertainty of the reconstructed value. Add
+`grouped.noise_variance_` for the variance of a new measurement. The results are
+listed in the order of the requested cells, so a predicted zero cannot be
+confused with a cell that was not computed.
+
+Values are cheap, but each variance costs time proportional to the square of the
+number of components. If you need the variances of most of the table and it fits in
+memory, fit with `return_diagnostics=True` and read `variance_` instead.
+
 ## Sparse preprocessing
 
 `MissingAwareSparseOneHotEncoder` one-hot encodes categorical columns stored

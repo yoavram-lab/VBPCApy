@@ -12,12 +12,12 @@ import numpy.typing as npt
 import scipy.sparse as sp
 
 from ._base_estimator import LinearGaussianEstimator
-from ._full_update import _covariances_list
+from ._full_update import CovarianceStore, _covariances_list
 from ._memory import check_dense_output_budget, resolve_max_dense_bytes
 from ._native import TypedEstimator
 from ._pca_full import pca_full
 from ._projection import ProjectionPosterior, project_rows
-from ._types import Float64Array, Matrix  # noqa: TC001 - runtime annotation resolution
+from ._types import Float64Array, IndexArray, Matrix  # noqa: TC001 - runtime annotation resolution
 from ._validation import (
     make_native_probe,
     require_training_observations,
@@ -42,6 +42,9 @@ from .options import (  # noqa: TC001 - runtime annotation resolution
 from .results import LearningCurve, PCAResult  # noqa: TC001 - runtime annotation resolution
 
 __all__ = ["VBPCA"]
+
+# Covariance entries gathered at once for selected cells (8 MB per array).
+_COVARIANCE_BLOCK = 2**20
 
 
 class VBPCA(LinearGaussianEstimator, TypedEstimator):
@@ -159,6 +162,9 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
     explained_variance_: Float64Array | None
     explained_variance_ratio_: Float64Array | None
     _av: list[Float64Array] | None
+    _sv: CovarianceStore
+    _muv: Float64Array
+    _pattern_index: IndexArray | None
 
     def __init__(  # noqa: PLR0913, PLR0915
         self,
@@ -589,6 +595,34 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
             max_dense_bytes=resolve_max_dense_bytes(self.max_dense_bytes),
         )
         return ProjectionPosterior(means, cast("Float64Array", covariance))
+
+    def _cell_variance(self, rows: IndexArray, columns: IndexArray) -> Float64Array:
+        """Contract the covariances of each cell's score and loading rows.
+
+        Returns:
+            Values equal to the same cells of ``variance_``.
+        """
+        rank = self.components_.shape[0]
+        patterns = self._pattern_index
+        variance = np.zeros(rows.size, dtype=np.float64)
+        block = max(1, _COVARIANCE_BLOCK // max(1, rank**2))
+        for start in range(0, rows.size, block):
+            part = slice(start, start + block)
+            i, j = rows[part], columns[part]
+            s, a = self.scores_[i], self.components_[:, j].T
+            shape = (i.size, rank, rank)
+            moment = np.zeros(shape)
+            if len(self._sv):
+                groups = i if patterns is None else np.asarray(patterns)[i]
+                moment = np.asarray([self._sv[g] for g in groups]).reshape(shape)
+                variance[part] += np.einsum("nk,nkl,nl->n", a, moment, a)
+            if self._av is not None:
+                moment += s[:, :, None] * s[:, None, :]
+                loading = np.asarray([self._av[g] for g in j]).reshape(shape)
+                variance[part] += np.einsum("nkl,nkl->n", loading, moment)
+        if np.size(self._muv):
+            variance += np.asarray(self._muv).reshape(-1)[columns]
+        return variance
 
     def fit_transform(
         self,
