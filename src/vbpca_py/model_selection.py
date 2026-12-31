@@ -18,7 +18,11 @@ from ._selection_core import (
     SelectionConfig,
 )
 from ._types import Float64Array, Matrix  # noqa: TC001 - runtime annotation resolution
-from ._validation import require_training_observations, validate_rank
+from ._validation import (
+    require_training_observations,
+    validate_rank,
+    warn_if_badly_scaled,
+)
 from .estimators import VBPCA, _transpose_matrix
 from .legacy import VBPCA as LegacyVBPCA  # noqa: N811, TC001 - runtime annotation resolution
 
@@ -213,6 +217,8 @@ def select_n_components(
     )
     data, template, fit_options = _selection_input(x, mask, opts)
     capacities = _native_capacities(components, data.shape)
+    if capacities is None or any(capacities):
+        warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
     best, metrics, trace, selected = _selection_core.select_n_components(
         _transpose_matrix(data),
         mask=None,
@@ -278,11 +284,14 @@ def cross_validate_components(
     if "xprobe" in opts or cast("float", opts.get("xprobe_fraction", 0.0)) != 0:
         msg = "cellwise CV constructs its own probes; do not supply probe options"
         raise ValueError(msg)
-    data, _template, fit_options = _selection_input(x, mask, opts)
+    data, template, fit_options = _selection_input(x, mask, opts)
+    capacities = _native_capacities(components, data.shape)
+    if capacities is None or any(capacities):
+        warn_if_badly_scaled(data, bias=bool(template.get_config().bias))
     return _selection_core.cross_validate_components(
         _transpose_matrix(data),
         mask=None,
-        components=_native_capacities(components, data.shape),
+        components=capacities,
         config=config,
         **fit_options,
     )
