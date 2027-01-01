@@ -1,4 +1,4 @@
-"""Verify that release metadata has one version and date contract."""
+"""Verify that release metadata agrees on one version, date and DOI."""
 
 from __future__ import annotations
 
@@ -92,6 +92,66 @@ def _citation_example_errors(root: Path, version: str) -> list[str]:
     return errors
 
 
+def _parts(version: str) -> tuple[int, ...]:
+    """Split a stable version so that 0.10 sorts after 0.9.
+
+    Returns:
+        The numeric parts.
+    """
+    return tuple(map(int, version.split(".")))
+
+
+def _doi_errors(root: Path, version: str) -> list[str]:
+    """Find DOIs that are missing, inconsistent or belong to another release.
+
+    ``CITATION.cff`` labels each DOI, either for one release or for all versions.
+    Until a new release is archived, the DOI for all versions is the one to cite.
+
+    Returns:
+        Descriptions of DOIs that do not fit the cited *version*.
+    """
+    citation = (root / "CITATION.cff").read_text(encoding="utf-8")
+    labels = dict(
+        re.findall(
+            r"""^\s*value:\s*["']?(10\.[^"'\s]+)["']?\n"""
+            r"""\s*description:\s*["']?([^"'\n]*?)["']?\s*$""",
+            citation,
+            re.MULTILINE,
+        )
+    )
+    errors = []
+    for doi, label in labels.items():
+        if label == "Zenodo archive for all versions":
+            continue
+        if label != f"Zenodo archive for release {version}":
+            errors.append(
+                f"CITATION.cff labels DOI {doi} as {label!r}, but cites {version}"
+            )
+        errors.extend(
+            f"DOI {doi} belongs to an earlier release, see docs/releases/{notes.name}"
+            for notes in sorted((root / "docs/releases").glob("*.md"))
+            if re.fullmatch(r"\d+\.\d+\.\d+", notes.stem)
+            and _parts(notes.stem) < _parts(version)
+            and re.search(rf"{re.escape(doi)}(?!\d)", notes.read_text(encoding="utf-8"))
+        )
+    cited = {}
+    for relative in ("README.md", "docs/citation.md"):
+        path = root / relative
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        software = "".join(
+            re.findall(r"^@software\{.*?^\}", text, re.MULTILINE | re.DOTALL)
+        )
+        dois = re.findall(r"^\s*doi\s*=\s*\{([^}]+)\}", software, re.MULTILINE)
+        cited[relative] = dois
+        if len(dois) != 1 or dois[0] not in labels:
+            errors.append(
+                f"{relative} must cite one DOI listed in CITATION.cff, found {dois!r}"
+            )
+    if cited["README.md"] != cited["docs/citation.md"]:
+        errors.append("README.md and docs/citation.md cite different DOIs")
+    return errors
+
+
 def check_release_metadata(root: Path, release_tag: str | None = None) -> None:
     """Check released metadata or an explicitly unreleased development build.
 
@@ -133,6 +193,7 @@ def check_release_metadata(root: Path, release_tag: str | None = None) -> None:
             f"{citation_date!r} != changelog date {changelog_date!r}"
         )
     errors.extend(_citation_example_errors(root, version))
+    errors.extend(_doi_errors(root, version))
     if errors:
         raise ValueError("; ".join(errors))
 
@@ -184,6 +245,7 @@ def _check_development_metadata(
         msg = "CITATION.cff date-released does not match its stable changelog date"
         raise ValueError(msg)
     citation_errors = _citation_example_errors(root, citation_version)
+    citation_errors.extend(_doi_errors(root, citation_version))
     if citation_errors:
         raise ValueError("; ".join(citation_errors))
     print(

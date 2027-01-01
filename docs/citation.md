@@ -15,9 +15,8 @@ If you use this package in your research, please cite:
 }
 ```
 
-The DOI above is for version 0.6.0. The
-[DOI for all versions](https://doi.org/10.5281/zenodo.19389250) leads to the newest
-release and lists the earlier ones.
+The [DOI for all versions](https://doi.org/10.5281/zenodo.19389250) leads to the
+newest release and lists the earlier ones.
 
 ## The algorithm
 
