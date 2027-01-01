@@ -466,7 +466,8 @@ class VBPCA(TypedEstimator):
                 arrays=3,
                 operation="Fit diagnostics",
             )
-        if xprobe is not None:
+        explicit_probe = xprobe is not None
+        if explicit_probe:
             options = replace(options, xprobe=xprobe)
         elif self.xprobe_fraction > 0.0:
             x, xprobe_gen = make_xprobe_mask(
@@ -617,7 +618,9 @@ class VBPCA(TypedEstimator):
             self.returned_iteration_ = None
             self.learning_curve_ = None
 
-        self.settings_ = result["Settings"]
+        self.settings_ = result["Settings"] | {
+            "xprobe_fraction": 0.0 if explicit_probe else float(self.xprobe_fraction)
+        }
         runtime_report = result.get("RuntimeReport")
         self.runtime_report_ = (
             runtime_report if isinstance(runtime_report, dict) else None

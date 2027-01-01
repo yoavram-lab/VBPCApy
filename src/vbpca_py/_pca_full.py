@@ -98,6 +98,7 @@ from ._noise_statistics import (
 from ._option_values import normalize_scalars
 from ._options import _options
 from ._posterior_variance import marginal_variance
+from ._remove_empty import RandomStart
 from ._runtime_execution import execution_pools
 from ._runtime_policy import (
     DenseMaskedAutotuneInputs,
@@ -307,7 +308,10 @@ def pca_full(
             final.runtime_report if bool(opts.config.runtime_report) else None
         ),
         settings=record_settings(
-            opts, final.runtime_report or {}, n_components=int(n_components)
+            opts,
+            final.runtime_report or {},
+            n_components=int(n_components),
+            masked=mask is not None,
         ),
     )
 
@@ -325,8 +329,9 @@ def _own_initialization(opts: SolverOptions) -> None:
             cast("str | Mapping[str, object]", initialization)
         )
     # Convert generic mappings before deepcopy (mappingproxy is not picklable).
+    kind = RandomStart if isinstance(opts["init"], StartingValues) else dict
     opts["init"] = deepcopy(
-        dict(initialization) if isinstance(initialization, Mapping) else initialization
+        kind(initialization) if isinstance(initialization, Mapping) else initialization
     )
 
 

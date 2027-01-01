@@ -477,6 +477,12 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
         data, rank, options = self._solver_inputs(X, mask, xprobe)
         result = pca_full(data, rank, options=options)
         self._assign_result(result)
+        self.settings_ |= {
+            "mask": mask is not None,
+            "xprobe_fraction": 0.0
+            if xprobe is not None
+            else float(self.xprobe_fraction),
+        }
         return self
 
     def starting_values(

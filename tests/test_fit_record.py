@@ -10,6 +10,7 @@ import pytest
 import scipy.sparse as sp
 
 from vbpca_py import DEFAULT_CRITERION_ORDER, VBPCA, StartingValues
+from vbpca_py._remove_empty import RandomStart, _slice_sample_initialization
 from vbpca_py.legacy import pca_full
 
 FITTED = ("components_", "scores_", "mean_", "noise_variance_", "prior_variances_")
@@ -129,3 +130,47 @@ def test_criteria_outside_a_given_order_are_off() -> None:
     )
     enabled = result["Settings"]["convergence_criteria"]
     assert [name for name, on in enabled.items() if on] == ["angle"]
+
+
+def test_settings_record_the_mask_and_the_probe() -> None:
+    """Both change which cells are fitted."""
+    data = _table("complete")
+    options = {"maxiters": 5, "niter_broadprior": 1, "verbose": 0}
+    plain = VBPCA(2, **options).fit(data).settings_
+    masked = VBPCA(2, **options).fit(data, mask=data < data.max()).settings_
+    probed = VBPCA(2, xprobe_fraction=0.1, **options).fit(data).settings_
+    names = ("mask", "xprobe", "xprobe_fraction")
+    assert [plain[name] for name in names] == [False, False, 0.0]
+    assert [masked[name] for name in names] == [True, False, 0.0]
+    assert [probed[name] for name in names] == [False, True, 0.1]
+
+
+def test_settings_have_no_unused_thread_count() -> None:
+    """The global number is recorded only if it was requested."""
+    data = _table("complete")
+    options = {"maxiters": 5, "niter_broadprior": 1, "verbose": 0}
+    assert VBPCA(2, **options).fit(data).settings_["num_cpu"] is None
+    assert VBPCA(2, num_cpu=2, **options).fit(data).settings_["num_cpu"] == 2
+
+
+@pytest.mark.parametrize(
+    ("columns", "statistics"), [(30, "observed"), (150, "complement")]
+)
+def test_settings_resolve_the_noise_statistics(columns: int, statistics: str) -> None:
+    """The automatic choice depends on the size of the table."""
+    rng = np.random.default_rng(5)
+    data = rng.normal(size=(60, columns))
+    data[rng.random(data.shape) < 0.05] = np.nan
+    model = VBPCA(8, maxiters=5, niter_broadprior=1, verbose=0).fit(data)
+    assert model.settings_["noise_sufficient_statistics"] == statistics
+
+
+def test_other_mappings_keep_their_memory_layout() -> None:
+    """Only ``StartingValues`` have their layout kept if samples are removed."""
+    scores = np.arange(8.0).reshape(2, 4)
+    kept = np.array([0, 2, 3])
+    for init, order in (({"S": scores}, "F"), (RandomStart(S=scores), "C")):
+        _slice_sample_initialization(init, kept, 4)
+        result = np.asarray(init["S"])
+        np.testing.assert_array_equal(result, scores[:, kept])
+        assert result.flags[f"{order}_CONTIGUOUS"]

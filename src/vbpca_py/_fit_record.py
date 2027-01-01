@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, cast
 import numpy as np
 
 from ._option_values import CRITERION_NAMES
+from ._remove_empty import _empty_initialization_value
 from .options import Criterion
 
 if TYPE_CHECKING:
@@ -63,7 +64,11 @@ def _plain(value: object) -> object:
 
 
 def record_settings(
-    opts: SolverOptions, report: Mapping[str, object], *, n_components: int
+    opts: SolverOptions,
+    report: Mapping[str, object],
+    *,
+    n_components: int,
+    masked: bool,
 ) -> dict[str, object]:
     """Describe the settings of a fit with all defaults and choices resolved.
 
@@ -86,11 +91,18 @@ def record_settings(
     random_start = config.init is None or (
         isinstance(config.init, str) and config.init.lower() == "random"
     )
+    noise = cast("Mapping[str, object]", report["noise_sufficient_statistics"])
     threads = cast("Mapping[str, object]", report["kernel_values"])
+    if not opts.num_cpu_user_set:
+        # The default is not used. ``threads`` has the numbers of the fit.
+        settings["num_cpu"] = None
     settings["dense_sufficient_statistics"] = {
         "scores": dense["score_mode"],
         "loadings": dense["loading_mode"],
     }
+    settings["noise_sufficient_statistics"] = (
+        "complement" if noise["planned"] == "complement" else "observed"
+    )
     for name in ("cov_writeback_mode", "accessor_mode", "log_progress_stride"):
         settings[name] = _plain(report[name])
     settings["threads"] = {
@@ -104,7 +116,9 @@ def record_settings(
         "random_state": "generator"
         if isinstance(seed, np.random.Generator)
         else _plain(seed),
-        "xprobe": config.xprobe is not None,
+        "mask": masked,
+        "xprobe": config.xprobe is not None
+        and not _empty_initialization_value(config.xprobe),
         **settings,
     }
 
