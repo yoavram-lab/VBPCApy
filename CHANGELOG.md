@@ -24,6 +24,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   accepted as Booleans; `"true"`/`"false"`, `"yes"`/`"no"`, `"on"`/`"off"` and
   `"1"`/`"0"` are read as they are written, so `"0"` and `"false"` now mean `False`.
 - Building `PCAOptions` directly checks criterion names, as `from_kwargs` does (#406).
+- `Float64Array`, `IndexArray`, `NumericTraceKey` and `PhaseTimingKey` can no longer be
+  imported from `vbpca_py`, as announced in 0.6.0. Import them from `vbpca_py.results`.
 
 ### Added
 
