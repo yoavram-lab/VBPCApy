@@ -9,6 +9,18 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+### Changed
+
+- **Invalid option values raise an error.** `PCAOptions`, `pca_full` and the
+  estimators replaced some invalid values without saying so: `maxiters="abc"` and
+  `maxiters=inf` ran no iterations, `minangle="x"` disabled the angle threshold, and
+  `earlystop="false"` enabled early stopping. They now raise a `ValueError` that names
+  the option, or read the text as intended. NaN values, infinite prior settings and
+  negative iteration limits are rejected too, as is an `explained_var_gram_ratio`
+  that is not positive. `None`, numeric text and one-element
+  arrays convert as before (#406).
+- Building `PCAOptions` directly checks criterion names, as `from_kwargs` does (#406).
+
 ## [0.6.0] - 2026-12-31
 
 ### Breaking changes
