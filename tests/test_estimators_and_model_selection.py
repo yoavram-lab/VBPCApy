@@ -35,6 +35,7 @@ def test_vbpca_transform_and_inverse_errors(monkeypatch: pytest.MonkeyPatch) -> 
     def stub_pca_full(x, n_components, mask=None, **opts):  # type: ignore[override]
         n_features, n_samples = x.shape
         return {
+            "Settings": {},
             "A": np.ones((n_features, n_components)),
             "S": np.ones((n_components, n_samples)),
             "Mu": np.zeros((n_features, 1)),

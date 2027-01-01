@@ -25,6 +25,19 @@ assert projection.covariance.shape == (2, 1, 1)
 assert configuration.maxiters == 2
 ```
 
+## Starting values and the order of stopping criteria
+
+```python
+# API: StartingValues DEFAULT_CRITERION_ORDER
+from vbpca_py import DEFAULT_CRITERION_ORDER, StartingValues
+
+start = VBPCA(1, **options).starting_values(x)
+assert isinstance(start, StartingValues)
+repeated = VBPCA(1, init=start, **options).fit(x)
+assert np.array_equal(repeated.components_, model.components_)
+assert repeated.settings_["criterion_order"] == list(DEFAULT_CRITERION_ORDER)
+```
+
 ## Factorial posterior and selected cells
 
 `predict_cells` reconstructs only the requested training cells. `VBPCA` has the

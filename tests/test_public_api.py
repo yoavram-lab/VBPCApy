@@ -17,6 +17,7 @@ from vbpca_py import _pca_full, results
 
 PUBLIC_MODULES: dict[str, set[str]] = {
     "vbpca_py": {
+        "DEFAULT_CRITERION_ORDER",
         "Float64Array",
         "IndexArray",
         "NumericTraceKey",
@@ -47,6 +48,7 @@ PUBLIC_MODULES: dict[str, set[str]] = {
         "PreprocessedFold",
         "ProjectionPosterior",
         "SelectionConfig",
+        "StartingValues",
         "check_data",
         "cross_validate_components",
         "cross_validate_raw_components",

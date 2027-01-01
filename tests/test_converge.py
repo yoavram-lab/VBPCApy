@@ -975,7 +975,7 @@ def test_patience_1_is_default_behaviour() -> None:
 
 def test_default_criterion_order_matches_current_behaviour() -> None:
     """DEFAULT_CRITERION_ORDER reproduces the existing hardcoded priority."""
-    assert DEFAULT_CRITERION_ORDER == [
+    assert list(DEFAULT_CRITERION_ORDER) == [
         "angle",
         "earlystop",
         "rms_plateau",

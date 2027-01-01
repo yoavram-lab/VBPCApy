@@ -238,11 +238,39 @@ flags = dict(options.get("convergence_criteria", {}))
 flags.update(cost=False, composite=False)
 options.update(convergence_criteria=flags, cfstop_rel=None, maxiters=1200)
 model = VBPCA(n_components=5, random_state=0, **options).fit(X)
-print(model.get_options()["convergence_criteria"])
+print(model.settings_["convergence_criteria"])
 ```
 
-Record the VBPCApy version, the resolved options from `get_options()` and the
-random seeds with the results. When an analysis makes many fits, also keep
+`settings_` holds the settings that the fit used: defaults and automatic choices
+are resolved, and the package version and an integer seed are included. It contains
+plain values only, so you can save it with the results. In `convergence_criteria`, `true`
+means that a criterion is not switched off; it also needs its threshold to stop a fit.
+
+```python
+import json
+
+print(json.dumps(model.settings_, indent=2))
+```
+
+`get_options()` returns the requested options instead.
+
+To repeat a fit without its seed, or to compare settings from one start, export the
+starting values and pass them as `init`:
+
+```python
+model = VBPCA(n_components=5, random_state=0)
+start = model.starting_values(X)
+default = model.fit(X)
+strict = VBPCA(n_components=5, init=start, minangle=1e-10).fit(X)
+```
+
+`start` is a mapping with the loadings `A`, scores `S`, means `Mu` and the noise
+variance `V`, with features first. A fit from it is the same as the one from the
+seed, with the same data, mask and probe. Automatic tuning measures run times and may
+choose other kernels, which changes the last digits; `runtime_tuning="off"` prevents this. Another mapping as `init` also keeps the
+prior variances fixed during the whole fit, because it may come from a fitted model.
+
+When an analysis makes many fits, also keep
 `n_iter_`, `convergence_reason_` and `converged_` for each one, and report how
 many reached `maxiters`. Fits that stopped for different reasons may not be
 equally settled, so use the same policy for every fit that you compare, and do

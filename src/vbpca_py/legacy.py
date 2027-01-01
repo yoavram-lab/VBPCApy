@@ -97,6 +97,7 @@ class VBPCA(TypedEstimator):
         best_probe_rms_: Best recorded probe error, or None.
         returned_iteration_: Iteration of the returned fitted state, or None.
         runtime_report_: Runtime diagnostics when requested, otherwise None.
+        settings_: Resolved options of the fit as plain JSON values, or None.
         reconstruction_: Training reconstruction, shape (n_features, n_samples),
             or None when reconstruction diagnostics are disabled.
         variance_: Reconstruction variance with the same axes, or None.
@@ -369,6 +370,7 @@ class VBPCA(TypedEstimator):
         self.returned_iteration_: int | None = None
         self.learning_curve_: LearningCurve | None = None
         self.runtime_report_: dict[str, object] | None = None
+        self.settings_: dict[str, object] | None = None
         self.reconstruction_: Float64Array | None = None
         # Posterior variance of the denoised reconstruction E[AS + mu]:
         # epistemic uncertainty in the latent mean, excluding observation noise.
@@ -464,7 +466,8 @@ class VBPCA(TypedEstimator):
                 arrays=3,
                 operation="Fit diagnostics",
             )
-        if xprobe is not None:
+        explicit_probe = xprobe is not None
+        if explicit_probe:
             options = replace(options, xprobe=xprobe)
         elif self.xprobe_fraction > 0.0:
             x, xprobe_gen = make_xprobe_mask(
@@ -615,6 +618,9 @@ class VBPCA(TypedEstimator):
             self.returned_iteration_ = None
             self.learning_curve_ = None
 
+        self.settings_ = result["Settings"] | {
+            "xprobe_fraction": 0.0 if explicit_probe else float(self.xprobe_fraction)
+        }
         runtime_report = result.get("RuntimeReport")
         self.runtime_report_ = (
             runtime_report if isinstance(runtime_report, dict) else None

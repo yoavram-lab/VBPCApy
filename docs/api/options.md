@@ -171,6 +171,11 @@ subtract one from native MATLAB `Isv` values at the import boundary before using
 them as a Python initialization. The loader does not infer index origin from
 the labels or dimensions: an all-positive vector may be valid zero-based data.
 
+`VBPCA.starting_values` returns such a mapping for a random start, as a
+`StartingValues` object. A fit from any other mapping holds the prior variances
+fixed, as if `niter_broadprior` were larger than `maxiters`; a fit from
+`StartingValues` keeps the configured `niter_broadprior`.
+
 Before fitting, mappings, supported struct objects and flat or single-struct
 MAT files are normalized into an owned payload. Removing empty features slices
 `A`, `Av`, `Mu` and `Muv` together. Removing samples slices `S` and per-sample
@@ -183,5 +188,9 @@ the first retained sample for each destination pattern. A round trip from fit
 results must therefore retain `Sv` **and** `Isv`. Matching dimensions or loading
 a payload does not establish that it is a valid posterior warm start for a
 different dataset or model.
+
+::: vbpca_py.StartingValues
+
+::: vbpca_py.DEFAULT_CRITERION_ORDER
 
 ::: vbpca_py.options

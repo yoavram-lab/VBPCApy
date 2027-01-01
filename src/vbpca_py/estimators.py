@@ -10,12 +10,14 @@ from typing import Self, cast
 import numpy as np
 import numpy.typing as npt
 import scipy.sparse as sp
+from sklearn.base import clone  # type: ignore[import-untyped]
 
 from ._base_estimator import LinearGaussianEstimator
+from ._fit_record import StartingValues  # noqa: TC001 - runtime annotation resolution
 from ._full_update import CovarianceStore, _covariances_list
 from ._memory import check_dense_output_budget, resolve_max_dense_bytes
 from ._native import TypedEstimator
-from ._pca_full import pca_full
+from ._pca_full import draw_starting_values, pca_full
 from ._projection import ProjectionPosterior, project_rows
 from ._types import Float64Array, IndexArray, Matrix  # noqa: TC001 - runtime annotation resolution
 from ._validation import (
@@ -73,6 +75,9 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
         best_probe_rms_: Best recorded probe error, or None.
         returned_iteration_: Iteration of the returned fitted state, or None.
         runtime_report_: Runtime diagnostics when requested, otherwise None.
+        settings_: Options of this fit as plain JSON values, with defaults and
+            automatic choices resolved, and the package version. ``get_options``
+            returns the requested options instead.
         reconstruction_: Training reconstruction, shape (n_samples, n_features),
             or None when reconstruction diagnostics are disabled.
         variance_: Reconstruction variance with the same axes, or None.
@@ -468,6 +473,58 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
 
         Returns:
             This fitted estimator.
+        """
+        data, rank, options = self._solver_inputs(X, mask, xprobe)
+        result = pca_full(data, rank, options=options)
+        self._assign_result(result)
+        self.settings_ |= {
+            "mask": mask is not None,
+            "xprobe_fraction": 0.0
+            if xprobe is not None
+            else float(self.xprobe_fraction),
+        }
+        return self
+
+    def starting_values(
+        self, X: object, *, mask: object | None = None, xprobe: object | None = None
+    ) -> StartingValues:
+        """Draw the values from which ``fit`` starts, without fitting.
+
+        With an integer ``random_state``, ``fit`` starts from these values. With
+        ``random_state=None``, every call draws new ones. To repeat a fit, or to
+        compare settings from one start, pass the result as ``init``.
+
+        Args:
+            X: Samples-by-features table, as for ``fit``.
+            mask: Optional aligned Boolean observation mask.
+            xprobe: Optional aligned probe table.
+
+        Returns:
+            A mapping for ``init``. Its arrays have features first.
+
+        Examples:
+            >>> import numpy as np
+            >>> from vbpca_py import VBPCA
+            >>> x = np.random.default_rng(3).normal(size=(30, 4))
+            >>> model = VBPCA(2, random_state=1)
+            >>> start = model.starting_values(x)
+            >>> again = VBPCA(2, init=start).fit(x)
+            >>> bool(np.array_equal(model.fit(x).components_, again.components_))
+            True
+        """
+        # Validation records the features of X, which this method must not change.
+        data, rank, options = cast("VBPCA", clone(self))._solver_inputs(  # noqa: SLF001
+            X, mask, xprobe
+        )
+        return draw_starting_values(data, rank, options=options)
+
+    def _solver_inputs(
+        self, X: object, mask: object | None, xprobe: object | None
+    ) -> tuple[Matrix, int, PCAOptions]:
+        """Validate the observations and give them the axes of the solver.
+
+        Returns:
+            Features-by-samples data, the number of components and the options.
 
         Raises:
             ValueError: Probe settings or shapes are invalid.
@@ -502,9 +559,7 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
             warn_if_badly_scaled(data, bias=bool(options.bias))
         if probe is not None:
             options = replace(options, xprobe=_transpose_matrix(probe))
-        result = pca_full(_transpose_matrix(data), rank, options=options)
-        self._assign_result(result)
-        return self
+        return _transpose_matrix(data), rank, options
 
     def _assign_result(self, result: PCAResult) -> None:
         """Publish modern axes after the unchanged feature-first solver."""
@@ -528,6 +583,7 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
         self.best_probe_rms_ = curve.get("best_probe_rms")
         self.returned_iteration_ = curve.get("returned_iteration")
         self.runtime_report_ = result.get("RuntimeReport")
+        self.settings_ = result["Settings"]
         reconstruction = result["Xrec"]
         variance = result["Vr"]
         predictive = result["Vpred"]

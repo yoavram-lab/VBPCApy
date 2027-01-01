@@ -70,6 +70,10 @@ def _nonempty_indices(
     return ir.astype(int), ic.astype(int)
 
 
+class RandomStart(dict[str, object]):  # noqa: FURB189 - used as a plain dict
+    """Own copy of ``StartingValues`` in a fit, which must keep its memory layout."""
+
+
 def _sparse_observed_axes(
     x: Sparse, observed: npt.NDArray[np.bool_]
 ) -> tuple[IndexArray, IndexArray]:
@@ -232,7 +236,12 @@ def _slice_sample_initialization(
         if scores.ndim != 2 or scores.shape[1] != original_count:
             msg = "S must use the original sample axis"
             raise ValueError(msg)
-        init["S"] = scores[:, columns]
+        # Indexing can change the memory layout, and with it the rounding.
+        init["S"] = (
+            np.take(scores, columns, axis=1)
+            if isinstance(init, RandomStart)
+            else scores[:, columns]
+        )
     source = init.get("Isv")
     if source is not None and not _empty_initialization_value(source):
         mapping = np.asarray(source)
