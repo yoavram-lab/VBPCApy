@@ -47,6 +47,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Each job builds and tests every Python version in turn unless it names
+        # one. Intel macOS runners are about three times slower than the others,
+        # so each version has its own job there.
         include:
           - os: ubuntu-latest
             arch: x86_64
@@ -56,6 +59,16 @@ jobs:
             arch: arm64
           - os: macos-15-intel
             arch: x86_64
+            build: cp311
+          - os: macos-15-intel
+            arch: x86_64
+            build: cp312
+          - os: macos-15-intel
+            arch: x86_64
+            build: cp313
+          - os: macos-15-intel
+            arch: x86_64
+            build: cp314
           - os: windows-latest
             arch: AMD64
     runs-on: ${{ matrix.os }}
@@ -82,7 +95,7 @@ jobs:
       - uses: pypa/cibuildwheel@v4.2.1
         env:
           # Python versions to build
-          CIBW_BUILD: cp311-* cp312-* cp313-* cp314-*
+          CIBW_BUILD: ${{ matrix.build && format('{0}-*', matrix.build) || 'cp311-* cp312-* cp313-* cp314-*' }}
           # Build and test on a runner with the target native architecture.
           CIBW_ARCHS: ${{ matrix.arch }}
           # Free-threaded CPython (cp314t) is not supported yet.
@@ -101,7 +114,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-${{ matrix.os }}
+          name: wheels-${{ matrix.os }}${{ matrix.build && format('-{0}', matrix.build) }}
           path: wheelhouse/*.whl
 
   # ── Check the advertised artifact matrix (#177) ────────────────────
