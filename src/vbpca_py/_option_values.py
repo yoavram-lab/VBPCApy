@@ -67,9 +67,10 @@ def _plain(value: object) -> object:
     """Unwrap text bytes and one-element arrays, such as MATLAB scalars.
 
     Returns:
-        A Python scalar where the input holds one, otherwise the input.
+        A Python scalar where the input holds one, otherwise the input. Masked
+        elements hold no value and are returned unchanged.
     """
-    if isinstance(value, np.ndarray) and value.size == 1:
+    if isinstance(value, np.ndarray) and value.size == 1 and not np.ma.is_masked(value):
         value = value.item()
     if isinstance(value, bytes | bytearray):
         value = value.decode(errors="replace")
@@ -77,6 +78,9 @@ def _plain(value: object) -> object:
 
 
 def _float_value(name: str, value: object) -> float:
+    if np.ma.is_masked(value):
+        msg = f"{name} must be a number, got a masked value"
+        raise ValueError(msg)
     try:
         result = float(cast("str | SupportsFloat | SupportsIndex", _plain(value)))
     except (TypeError, ValueError, OverflowError) as exc:
@@ -94,6 +98,9 @@ def _float_value(name: str, value: object) -> float:
 
 def _int_value(name: str, value: object) -> int:
     plain = _plain(value)
+    if np.ma.is_masked(plain):
+        msg = f"{name} must be a finite integer, got a masked value"
+        raise ValueError(msg)
     try:
         result = int(cast("str | SupportsIndex", plain))
     except (TypeError, ValueError, OverflowError) as exc:
@@ -113,9 +120,12 @@ def _bool_value(name: str, value: object) -> bool:
             return True
         if text in _FALSE_TEXT:
             return False
-        msg = f"{name} must be true or false, got {value!r}"
-        raise ValueError(msg)
-    return bool(plain)
+    elif isinstance(plain, bool | np.bool_ | int | float | np.number) and (
+        plain == plain  # noqa: PLR0124 - NaN is the only number unequal to itself
+    ):
+        return bool(plain)
+    msg = f"{name} must be true or false, got {value!r}"
+    raise ValueError(msg)
 
 
 def normalize_scalars(values: MutableMapping[str, object]) -> None:

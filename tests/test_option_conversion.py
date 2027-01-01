@@ -19,6 +19,16 @@ BUILDERS = (PCAOptions, PCAOptions.from_kwargs)
         *((name, "abc") for name in (*INT_FIELDS, *FLOAT_FIELDS, *OPTIONAL_INTS)),
         *((name, "maybe") for name in BOOL_FIELDS),
         *((name, np.nan) for name in FLOAT_FIELDS),
+        *(
+            ("earlystop", value)
+            for value in (np.nan, "", [0], {"a": 1}, object, np.array([1, 0]))
+        ),
+        ("earlystop", np.array([])),
+        *(
+            (name, value)
+            for name in ("maxiters", "hp_va", "earlystop")
+            for value in (np.ma.masked, np.ma.array([3], mask=[True]))
+        ),
         *((name, np.inf) for name in ("hp_va", "hp_vb", "hp_v", "va_init")),
         ("maxiters", np.inf),
         ("maxiters", -5),
@@ -73,6 +83,14 @@ def test_unknown_criterion_names_fail_on_both_paths(build):
         build(convergence_criteria={"typo": True})
     with pytest.raises(ValueError, match="criterion_order"):
         build(criterion_order=("typo",))
+
+
+def test_criterion_order_accepts_any_iterable():
+    names = ("rms_plateau", "angle")
+    for order in (iter(names), list(names), np.array(names)):
+        assert PCAOptions(criterion_order=order).criterion_order == names
+    with pytest.raises(ValueError, match="criterion_order"):
+        PCAOptions(criterion_order=("typo", 1))
 
 
 def test_solver_and_estimator_report_the_same_error():

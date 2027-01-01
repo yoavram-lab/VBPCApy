@@ -9,17 +9,27 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
-### Changed
+### Breaking changes
 
-- **Invalid option values raise an error.** `PCAOptions`, `pca_full` and the
-  estimators replaced some invalid values without saying so: `maxiters="abc"` and
+- **Invalid option values raise an error.** `PCAOptions`, `pca_full` and `VBPCA`
+  replaced some invalid values without saying so: `maxiters="abc"` and
   `maxiters=inf` ran no iterations, `minangle="x"` disabled the angle threshold, and
   `earlystop="false"` enabled early stopping. They now raise a `ValueError` that names
   the option, or read the text as intended. NaN values, infinite prior settings and
   negative iteration limits are rejected too, as is an `explained_var_gram_ratio`
-  that is not positive. `None`, numeric text and one-element
-  arrays convert as before (#406).
+  that is not positive. `FactorialVBPCA` has its own options and is unchanged (#406).
+
+  To migrate, pass a large integer instead of `maxiters=inf`, and pass `True` or
+  `False` for Boolean options. Empty text, lists and other objects are no longer
+  accepted as Booleans; `"true"`/`"false"`, `"yes"`/`"no"`, `"on"`/`"off"` and
+  `"1"`/`"0"` are read as they are written, so `"0"` and `"false"` now mean `False`.
 - Building `PCAOptions` directly checks criterion names, as `from_kwargs` does (#406).
+
+### Fixed
+
+- A one-element array with dimensions, such as the MATLAB scalar `[[5.]]`, sets a
+  numeric option to its element. Recent NumPy versions refuse that conversion, so the
+  option took its fallback value and `maxiters=[[5.]]` ran no iterations (#406).
 
 ## [0.6.0] - 2026-12-31
 

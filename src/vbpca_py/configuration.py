@@ -11,7 +11,7 @@ live separately from this record.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, fields
 from pathlib import Path  # noqa: TC003 - public runtime type-hint resolution
 from typing import Generic, TypeVar, cast
@@ -231,18 +231,20 @@ class PCAOptions:
             TypeError: A criterion enablement is not Boolean.
             ValueError: A criterion name is unknown.
         """
+        if self.criterion_order is not None:
+            object.__setattr__(self, "criterion_order", tuple(self.criterion_order))
         for name in ("criterion_order", "convergence_criteria"):
-            unknown = set(getattr(self, name) or ()) - CRITERION_NAMES
+            names = cast("Iterable[object] | None", getattr(self, name))
+            unknown = set(() if names is None else names) - CRITERION_NAMES
             if unknown:
+                listed = sorted(map(str, unknown))
                 msg = (
-                    f"Unknown criterion name(s) in {name}: {sorted(unknown)}. "
+                    f"Unknown criterion name(s) in {name}: {listed}. "
                     f"Valid names: {sorted(CRITERION_NAMES)}"
                 )
                 raise ValueError(msg)
         for name in ("rmsstop", "cfstop"):
             object.__setattr__(self, name, _threshold(getattr(self, name)))
-        if self.criterion_order is not None:
-            object.__setattr__(self, "criterion_order", tuple(self.criterion_order))
         if self.convergence_criteria is not None:
             if any(
                 not isinstance(value, bool | np.bool_)
