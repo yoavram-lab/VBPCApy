@@ -194,9 +194,43 @@ power = MissingAwarePowerTransformer()
 income_power = power.fit_transform(income.reshape(-1, 1))
 ```
 
-All transformers preserve NaN entries through the round-trip and support
+These transformers preserve NaN entries through the round-trip and support
 `inverse_transform` for reconstruction (except `MissingAwareWinsorizer`, which
 is lossy).
+
+## Parts of a whole
+
+Proportions, concentrations and relative abundances carry information only in the ratios
+between parts. Analyse them as log-ratios:
+
+```python
+import numpy as np
+
+from vbpca_py import MissingAwareLogRatioTransformer
+
+shares = np.array([[0.20, 0.30, 0.50], [0.40, 0.40, 0.20], [0.25, 0.60, np.nan]])
+ratios = MissingAwareLogRatioTransformer(method="ilr", missing="propagate")
+coordinates = ratios.fit_transform(shares)  # shape (3, 2)
+```
+
+A missing part needs a decision, so the default refuses it:
+
+| `missing` | `"clr"`, one value for each part | `"ilr"`, one coordinate fewer |
+| --- | --- | --- |
+| `"error"` (default) | Refused | Refused |
+| `"propagate"` | The complete row becomes missing | Only coordinates that use the part become missing |
+| `"observed"` | Ratios to the mean of the observed parts | Not available |
+
+In the example, the last row keeps its first coordinate, which compares the first two
+parts. Put parts that are often missing in the last columns, so that more coordinates stay
+observed.
+
+`"observed"` keeps all observed cells, but the reference then differs between rows: a row
+without its largest part is shifted against the same row with all parts. A principal
+component can show this shift instead of a real difference.
+
+Zeros are refused too, because their log-ratios are infinite. Set `zero_replacement` to a
+value such as half the detection limit, and compare the results for several values.
 
 ## Next steps
 
