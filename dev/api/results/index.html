@@ -2618,7 +2618,8 @@ are prior variances, also available through <code>hp</code>.</p>
 <code>(p, n)</code>: reconstruction, latent reconstruction variance and predictive
 variance for a new observed entry, respectively. <code>Vpred</code> adds <code>V</code> to
 <code>Vr</code>. These arrays and the explained-variance arrays are <code>None</code> when
-diagnostics are disabled. <code>RuntimeReport</code> is optional runtime metadata.</p>
+diagnostics are disabled. <code>RuntimeReport</code> is optional runtime metadata.
+<code>Settings</code> records the options of the fit with every default resolved.</p>
 <p><code>RMS</code>, <code>PRMS</code> and <code>Cost</code> describe the returned model, which may be an
 earlier probe-selected state. Missing metrics are NaN. Probe iteration and
 RMS fields are <code>None</code> when no finite probe optimum was recorded.</p>

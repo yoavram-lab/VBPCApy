@@ -1870,6 +1870,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vbpca_py.StartingValues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StartingValues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vbpca_py.DEFAULT_CRITERION_ORDER" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_CRITERION_ORDER
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vbpca_py.options" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2674,6 +2696,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vbpca_py.StartingValues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StartingValues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vbpca_py.DEFAULT_CRITERION_ORDER" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_CRITERION_ORDER
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vbpca_py.options" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3233,6 +3277,10 @@ representation rather than being guessed to be a shared full covariance.</p>
 subtract one from native MATLAB <code>Isv</code> values at the import boundary before using
 them as a Python initialization. The loader does not infer index origin from
 the labels or dimensions: an all-positive vector may be valid zero-based data.</p>
+<p><code>VBPCA.starting_values</code> returns such a mapping for a random start, as a
+<code>StartingValues</code> object. A fit from any other mapping holds the prior variances
+fixed, as if <code>niter_broadprior</code> were larger than <code>maxiters</code>; a fit from
+<code>StartingValues</code> keeps the configured <code>niter_broadprior</code>.</p>
 <p>Before fitting, mappings, supported struct objects and flat or single-struct
 MAT files are normalized into an owned payload. Removing empty features slices
 <code>A</code>, <code>Av</code>, <code>Mu</code> and <code>Muv</code> together. Removing samples slices <code>S</code> and per-sample
@@ -3245,6 +3293,74 @@ results must therefore retain <code>Sv</code> <strong>and</strong> <code>Isv</co
 a payload does not establish that it is a valid posterior warm start for a
 different dataset or model.</p>
 
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="vbpca_py.StartingValues" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">StartingValues</span>
+
+
+<a href="#vbpca_py.StartingValues" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="collections.UserDict">UserDict</span>[<span title="str">str</span>, <span title="object">object</span>]</code></p>
+
+
+
+        <p>Starting values from :meth:<code>vbpca_py.VBPCA.starting_values</code>.</p>
+<p>A mapping with loadings <code>A</code> (features by components), scores <code>S</code> (components
+by samples), feature means <code>Mu</code> and the noise variance <code>V</code>. Starting
+covariances are always identity matrices. Pass it as <code>init</code>. The fit then keeps
+the configured <code>niter_broadprior</code>. With another mapping, a fit holds the prior
+variances fixed for all iterations.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">VBPCA</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">start</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">starting_values</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">start</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">start</span><span class="p">[</span><span class="s2">"S"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">((4, 2), (2, 9))</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="vbpca_py.DEFAULT_CRITERION_ORDER" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_CRITERION_ORDER</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#vbpca_py.DEFAULT_CRITERION_ORDER" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_CRITERION_ORDER</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">Criterion</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 

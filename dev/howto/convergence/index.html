@@ -2826,10 +2826,30 @@ the policy is clear from the analysis code:</p>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">flags</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">cost</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">composite</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">options</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">convergence_criteria</span><span class="o">=</span><span class="n">flags</span><span class="p">,</span> <span class="n">cfstop_rel</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">maxiters</span><span class="o">=</span><span class="mi">1200</span><span class="p">)</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">get_options</span><span class="p">()[</span><span class="s2">"convergence_criteria"</span><span class="p">])</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">settings_</span><span class="p">[</span><span class="s2">"convergence_criteria"</span><span class="p">])</span>
 </code></pre></div>
-<p>Record the VBPCApy version, the resolved options from <code>get_options()</code> and the
-random seeds with the results. When an analysis makes many fits, also keep
+<p><code>settings_</code> holds the settings that the fit used: defaults and automatic choices
+are resolved, and the package version and an integer seed are included. It contains
+plain values only, so you can save it with the results. In <code>convergence_criteria</code>, <code>true</code>
+means that a criterion is not switched off; it also needs its threshold to stop a fit.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">settings_</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+<p><code>get_options()</code> returns the requested options instead.</p>
+<p>To repeat a fit without its seed, or to compare settings from one start, export the
+starting values and pass them as <code>init</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">start</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">starting_values</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">default</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">strict</span> <span class="o">=</span> <span class="n">VBPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">minangle</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</code></pre></div>
+<p><code>start</code> is a mapping with the loadings <code>A</code>, scores <code>S</code>, means <code>Mu</code> and the noise
+variance <code>V</code>, with features first. A fit from it is the same as the one from the
+seed, with the same data, mask and probe. Automatic tuning measures run times and may
+choose other kernels, which changes the last digits; <code>runtime_tuning="off"</code> prevents this. Another mapping as <code>init</code> also keeps the
+prior variances fixed during the whole fit, because it may come from a fitted model.</p>
+<p>When an analysis makes many fits, also keep
 <code>n_iter_</code>, <code>convergence_reason_</code> and <code>converged_</code> for each one, and report how
 many reached <code>maxiters</code>. Fits that stopped for different reasons may not be
 equally settled, so use the same policy for every fit that you compare, and do
