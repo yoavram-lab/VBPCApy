@@ -4035,7 +4035,9 @@ see the <a href="https://yoavram-lab.github.io/VBPCApy/latest/api/stability/">AP
   <code>False</code> for Boolean options. Empty text, lists and other objects are no longer
   accepted as Booleans; <code>"true"</code>/<code>"false"</code>, <code>"yes"</code>/<code>"no"</code>, <code>"on"</code>/<code>"off"</code> and
   <code>"1"</code>/<code>"0"</code> are read as they are written, so <code>"0"</code> and <code>"false"</code> now mean <code>False</code>.
-- Building <code>PCAOptions</code> directly checks criterion names, as <code>from_kwargs</code> does (#406).</p>
+- Building <code>PCAOptions</code> directly checks criterion names, as <code>from_kwargs</code> does (#406).
+- <code>Float64Array</code>, <code>IndexArray</code>, <code>NumericTraceKey</code> and <code>PhaseTimingKey</code> can no longer be
+  imported from <code>vbpca_py</code>, as announced in 0.6.0. Import them from <code>vbpca_py.results</code>.</p>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>settings_</code> of a fitted <code>VBPCA</code>, and <code>Settings</code> in the result of <code>pca_full</code>, record the

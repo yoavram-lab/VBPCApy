@@ -2570,7 +2570,7 @@
 <p>These small examples illustrate input and output contracts. Their short fits
 are not convergence, rank-recovery or calibration evidence. The documentation
 check executes every block and checks coverage against the root export list.
-Deprecated root type aliases are imported from <code>vbpca_py.results</code> instead.</p>
+Typing aliases are imported from <code>vbpca_py.results</code>.</p>
 <h2 id="fit-and-conditional-projection">Fit and conditional projection<a class="headerlink" href="#fit-and-conditional-projection" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># API: VBPCA PCAOptions ProjectionPosterior</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2720,9 +2720,8 @@ separate choices for mixed tables.</p>
 <h2 id="low-level-result-dictionaries-and-typing-names">Low-level result dictionaries and typing names<a class="headerlink" href="#low-level-result-dictionaries-and-typing-names" title="Permanent link">&para;</a></h2>
 <p><code>pca_full</code> takes <strong>features by samples</strong>. These annotations describe ordinary
 arrays and dictionaries; they do not add shape checks or copy their contents.
-Use the result module for typing aliases; their deprecated root imports are
-retained only for old callers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># API: PCAResult LearningCurve CovarianceResult HyperparameterResult Float64Array IndexArray NumericTraceKey PhaseTimingKey PosteriorCovariances</span>
+Typing aliases are only in the result module.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># API: PCAResult LearningCurve CovarianceResult HyperparameterResult PosteriorCovariances</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">pca_full</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py.results</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">PCAResult</span><span class="p">,</span> <span class="n">LearningCurve</span><span class="p">,</span> <span class="n">CovarianceResult</span><span class="p">,</span> <span class="n">HyperparameterResult</span><span class="p">,</span>
