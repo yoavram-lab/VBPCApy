@@ -9,6 +9,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-01
+
 ### Breaking changes
 
 - **Invalid option values raise an error.** `PCAOptions`, `pca_full` and `VBPCA`

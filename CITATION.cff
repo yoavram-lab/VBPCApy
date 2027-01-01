@@ -18,7 +18,7 @@ authors:
     orcid: "https://orcid.org/0000-0002-9653-4458"
     affiliation: "Tel Aviv University"
 repository-code: "https://github.com/yoavram-lab/VBPCApy"
-repository-artifact: "https://github.com/yoavram-lab/VBPCApy/releases/tag/v0.6.0"
+repository-artifact: "https://github.com/yoavram-lab/VBPCApy/releases/tag/v0.7.0"
 url: "https://github.com/yoavram-lab/VBPCApy"
 abstract: >
   Variational Bayesian PCA (Ilin and Raiko, 2010) with support for missing data,
@@ -33,12 +33,9 @@ keywords:
   - variational inference
   - machine learning
 license: MIT
-version: "0.6.0"
-date-released: "2026-12-31"
+version: "0.7.0"
+date-released: "2027-01-01"
 identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25855149"
-    description: "Zenodo archive for release 0.6.0"
   - type: doi
     value: "10.5281/zenodo.19389250"
     description: "Zenodo archive for all versions"
