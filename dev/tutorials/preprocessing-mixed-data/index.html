@@ -772,6 +772,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parts-of-a-whole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parts of a whole
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2520,6 +2531,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parts-of-a-whole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parts of a whole
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2712,9 +2734,55 @@ integer categories and inverts the scaling on continuous columns.</p>
 <a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">power</span> <span class="o">=</span> <span class="n">MissingAwarePowerTransformer</span><span class="p">()</span>
 <a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">income_power</span> <span class="o">=</span> <span class="n">power</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">income</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
-<p>All transformers preserve NaN entries through the round-trip and support
+<p>These transformers preserve NaN entries through the round-trip and support
 <code>inverse_transform</code> for reconstruction (except <code>MissingAwareWinsorizer</code>, which
 is lossy).</p>
+<h2 id="parts-of-a-whole">Parts of a whole<a class="headerlink" href="#parts-of-a-whole" title="Permanent link">&para;</a></h2>
+<p>Proportions, concentrations and relative abundances carry information only in the ratios
+between parts. Analyse them as log-ratios:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingAwareLogRatioTransformer</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">shares</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.60</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]])</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">ratios</span> <span class="o">=</span> <span class="n">MissingAwareLogRatioTransformer</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"ilr"</span><span class="p">,</span> <span class="n">missing</span><span class="o">=</span><span class="s2">"propagate"</span><span class="p">)</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">coordinates</span> <span class="o">=</span> <span class="n">ratios</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">shares</span><span class="p">)</span>  <span class="c1"># shape (3, 2)</span>
+</code></pre></div>
+<p>A missing part needs a decision, so the default refuses it:</p>
+<table>
+<thead>
+<tr>
+<th><code>missing</code></th>
+<th><code>"clr"</code>, one value for each part</th>
+<th><code>"ilr"</code>, one coordinate fewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"error"</code> (default)</td>
+<td>Refused</td>
+<td>Refused</td>
+</tr>
+<tr>
+<td><code>"propagate"</code></td>
+<td>The complete row becomes missing</td>
+<td>Only coordinates that use the part become missing</td>
+</tr>
+<tr>
+<td><code>"observed"</code></td>
+<td>Ratios to the geometric mean of the observed parts</td>
+<td>Not available</td>
+</tr>
+</tbody>
+</table>
+<p>In the example, the last row keeps its first coordinate, which compares the first two
+parts. Put parts that are often missing in the last columns, so that more coordinates stay
+observed.</p>
+<p><code>"observed"</code> keeps all observed cells, but the reference then differs between rows: a row
+without its largest part is shifted against the same row with all parts. A principal
+component can show this shift instead of a real difference.</p>
+<p>Zeros are refused too, because their log-ratios are infinite. Set <code>zero_replacement</code> to a
+value such as half the detection limit, and compare the results for several values.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../sparse-data/">Sparse Data Workflows</a> — work with sparse matrices.</li>

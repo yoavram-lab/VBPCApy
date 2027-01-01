@@ -2320,6 +2320,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MissingAwareLogRatioTransformer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MissingAwareLogRatioTransformer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        transform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.fit_transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fit_transform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.inverse_transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inverse_transform
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vbpca_py.MissingAwarePowerTransformer" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3516,6 +3577,67 @@
         
           <li class="md-nav__item">
   <a href="#vbpca_py.MissingAwareLogTransformer.inverse_transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inverse_transform
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MissingAwareLogRatioTransformer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MissingAwareLogRatioTransformer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        transform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.fit_transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fit_transform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vbpca_py.MissingAwareLogRatioTransformer.inverse_transform" class="md-nav__link">
     <span class="md-ellipsis">
       
         inverse_transform
@@ -7234,6 +7356,498 @@ the bulk of the data rather than extreme tails.</p>
     <div class="doc doc-contents ">
 
         <p>Reverse via <code>exp(z) - offset</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="vbpca_py.MissingAwareLogRatioTransformer" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">MissingAwareLogRatioTransformer</span>
+
+
+<a href="#vbpca_py.MissingAwareLogRatioTransformer" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">MissingAwareLogRatioTransformer</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'clr'</span><span class="p">,</span> <span class="s1">'ilr'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'clr'</span><span class="p">,</span> <span class="n">missing</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'error'</span><span class="p">,</span> <span class="s1">'propagate'</span><span class="p">,</span> <span class="s1">'observed'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'error'</span><span class="p">,</span> <span class="n">zero_replacement</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">basis</span><span class="p">:</span> <span class="nb">object</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="vbpca_py._preprocessing_state.PreprocessorState">PreprocessorState</span></code></p>
+
+
+
+        <p>Express parts of a whole as log-ratios, with explicit rules for gaps.</p>
+<p>Each row holds the positive parts of one composition, such as proportions,
+concentrations or relative abundances. Only ratios between parts matter, so a
+factor that is common to a row has no effect.</p>
+<p>With all parts observed, <code>"clr"</code> gives the logarithm of each part minus the
+mean logarithm of the row. These values keep the names of the parts and sum to
+zero. <code>"ilr"</code> gives one coordinate less, in an orthonormal basis, so the
+values are not tied by a sum. Distances between rows are the Aitchison
+distances for both.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;clr&#39;, &#39;ilr&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"clr"</code> for centred or <code>"ilr"</code> for isometric log-ratios.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;clr&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>missing</code>
+            </td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;error&#39;, &#39;propagate&#39;, &#39;observed&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What a missing part means. <code>"error"</code> refuses it.
+<code>"propagate"</code> returns each value that depends on a missing part as
+missing: with <code>"clr"</code> this is the complete row, with <code>"ilr"</code> the
+coordinates whose contrast uses the part. <code>"observed"</code>, for
+<code>"clr"</code> only, takes the mean logarithm of the observed parts. Values
+of rows with different missing parts then have different references:
+such a row is shifted by an unknown constant compared with its complete
+composition. A row with fewer than two observed parts has no log-ratio
+and becomes missing.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;error&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>zero_replacement</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Positive value, in the units of the data, that replaces
+zeros before the logarithm. By default zeros are refused, because their
+log-ratios are infinite. The value is a modelling choice and can
+dominate the result, so compare several.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>basis</code>
+            </td>
+            <td>
+                  <code><span title="object">object</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Contrasts for <code>"ilr"</code>, with shape <code>(parts, parts - 1)</code> and
+orthonormal columns that each sum to zero. In the default, coordinate
+<code>k = 1, 2, ...</code> is <code>sqrt(k / (k + 1))</code> times the mean logarithm of
+the first <code>k</code> parts minus the logarithm of part <code>k + 1</code>, and its
+output name is <code>ilr0</code> for <code>k = 1</code>. Put parts that are often missing
+last, because fewer coordinates use them.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="note" open>
+  <summary>Note</summary>
+  <p><code>inverse_transform</code> returns parts that sum to one, since the total of a
+row is not part of its log-ratios. Rows with a missing value are missing,
+except with <code>missing="observed"</code>, where the observed parts sum to one if
+there are at least two.</p>
+</details>
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vbpca_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingAwareLogRatioTransformer</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">parts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">]])</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">ratios</span> <span class="o">=</span> <span class="n">MissingAwareLogRatioTransformer</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"ilr"</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">values</span> <span class="o">=</span> <span class="n">ratios</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">ratios</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">parts</span><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">((2, 2), True)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">ratios</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">missing</span><span class="o">=</span><span class="s2">"propagate"</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">array([[-0.287,    nan],</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="go">       [ 0.   ,  0.566]])</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vbpca_py.MissingAwareLogRatioTransformer.fit" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">fit</span>
+
+
+<a href="#vbpca_py.MissingAwareLogRatioTransformer.fit" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MissingAwareLogRatioTransformer</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Check the parts and record the basis; no values are learned.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vbpca_py.MissingAwareLogRatioTransformer.transform" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">transform</span>
+
+
+<a href="#vbpca_py.MissingAwareLogRatioTransformer.transform" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the log-ratios of each row.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code><span title="object">object</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Rows of parts, with NaNs for missing ones.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code><span title="vbpca_py.preprocessing.Mask">Mask</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional Boolean observation mask; True marks observed values.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Log-ratios of shape <code>(rows, parts)</code> for <code>"clr"</code> and</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(rows, parts - 1)</code> for <code>"ilr"</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vbpca_py.MissingAwareLogRatioTransformer.fit_transform" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">fit_transform</span>
+
+
+<a href="#vbpca_py.MissingAwareLogRatioTransformer.fit_transform" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit_transform</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Fit on the training rows, then transform them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code><span title="object">object</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Rows of parts, with NaNs for missing ones.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>y</code>
+            </td>
+            <td>
+                  <code><span title="object">object</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ignored target, accepted for sklearn compatibility.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code><span title="vbpca_py.preprocessing.Mask">Mask</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional Boolean observation mask; True marks observed values.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Log-ratios of the training rows.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vbpca_py.MissingAwareLogRatioTransformer.inverse_transform" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">inverse_transform</span>
+
+
+<a href="#vbpca_py.MissingAwareLogRatioTransformer.inverse_transform" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">inverse_transform</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">Mask</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64Array</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the parts that have the given log-ratios and sum to one.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>z</code>
+            </td>
+            <td>
+                  <code><span title="object">object</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Log-ratios. Those of <code>"clr"</code> need not sum to zero, as in a
+reconstruction by a model.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code><span title="vbpca_py.preprocessing.Mask">Mask</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional Boolean observation mask; True marks observed values.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="vbpca_py._types.Float64Array">Float64Array</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Positive parts of shape <code>(rows, parts)</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
