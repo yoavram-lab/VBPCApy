@@ -12,15 +12,11 @@ from pathlib import Path
 
 import vbpca_py
 
-# Constants and typing aliases do not own an editable docstring. Their examples
+# Constants and type aliases do not own an editable docstring. Their examples
 # are executed on the API examples page without changing shared typing objects.
 PAGE_ONLY_EXPORTS = {
     "DEFAULT_CRITERION_ORDER",
     "RANK_ZERO_SELECTION_SUPPORTED",
-    "Float64Array",
-    "IndexArray",
-    "NumericTraceKey",
-    "PhaseTimingKey",
     "PosteriorCovariances",
 }
 PUBLIC_OBJECTS = (

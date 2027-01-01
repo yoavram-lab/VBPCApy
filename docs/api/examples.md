@@ -3,7 +3,7 @@
 These small examples illustrate input and output contracts. Their short fits
 are not convergence, rank-recovery or calibration evidence. The documentation
 check executes every block and checks coverage against the root export list.
-Deprecated root type aliases are imported from `vbpca_py.results` instead.
+Typing aliases are imported from `vbpca_py.results`.
 
 ## Fit and conditional projection
 
@@ -185,11 +185,10 @@ assert raw_selected in (0, 1) and len(fitted_folds) == 2
 
 `pca_full` takes **features by samples**. These annotations describe ordinary
 arrays and dictionaries; they do not add shape checks or copy their contents.
-Use the result module for typing aliases; their deprecated root imports are
-retained only for old callers.
+Typing aliases are only in the result module.
 
 ```python
-# API: PCAResult LearningCurve CovarianceResult HyperparameterResult Float64Array IndexArray NumericTraceKey PhaseTimingKey PosteriorCovariances
+# API: PCAResult LearningCurve CovarianceResult HyperparameterResult PosteriorCovariances
 from vbpca_py.legacy import pca_full
 from vbpca_py.results import (
     PCAResult, LearningCurve, CovarianceResult, HyperparameterResult,
