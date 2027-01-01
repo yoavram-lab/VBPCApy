@@ -37,6 +37,9 @@ version: "0.6.0"
 date-released: "2026-12-31"
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.25855149"
+    description: "Zenodo archive for release 0.6.0"
+  - type: doi
     value: "10.5281/zenodo.19389250"
     description: "Zenodo archive for all versions"
 references:

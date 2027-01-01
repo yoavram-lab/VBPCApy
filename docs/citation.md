@@ -11,12 +11,13 @@ If you use this package in your research, please cite:
   year = {2026},
   url = {https://github.com/yoavram-lab/VBPCApy},
   version = {0.6.0},
-  doi = {10.5281/zenodo.19389250},
+  doi = {10.5281/zenodo.25855149},
 }
 ```
 
-The DOI above covers all versions and resolves to the newest archived one. Its
-page lists the DOI of each release.
+The DOI above is for version 0.6.0. The
+[DOI for all versions](https://doi.org/10.5281/zenodo.19389250) leads to the newest
+release and lists the earlier ones.
 
 ## The algorithm
 
