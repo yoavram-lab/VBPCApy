@@ -261,7 +261,11 @@ def test_relabelled_doi_of_an_earlier_release_is_rejected(tmp_path):
     _write_metadata(tmp_path)
     releases = tmp_path / "docs/releases"
     releases.mkdir()
-    for version, doi in (("1.2.3", RELEASE_DOI), ("1.2.1", f"{RELEASE_DOI}4")):
+    for version, doi in (
+        ("1.2.3", RELEASE_DOI),
+        ("1.2.1", f"{RELEASE_DOI}4"),
+        ("1.10.0", RELEASE_DOI),  # Draft notes may mention the previous release.
+    ):
         releases.joinpath(f"{version}.md").write_text(
             f"https://doi.org/{doi}", encoding="utf-8"
         )
@@ -269,7 +273,7 @@ def test_relabelled_doi_of_an_earlier_release_is_rejected(tmp_path):
     releases.joinpath("1.2.2.md").write_text(
         f"https://doi.org/{RELEASE_DOI}).", encoding="utf-8"
     )
-    with pytest.raises(ValueError, match=r"another release, see docs/releases/1\.2\.2"):
+    with pytest.raises(ValueError, match=r"earlier release, see docs/releases/1\.2\.2"):
         check_release_metadata(tmp_path, "v1.2.3")
 
 
@@ -286,4 +290,19 @@ def test_citation_examples_must_agree_on_a_listed_doi(tmp_path, relative, new, m
     _write_metadata(tmp_path)
     _replace(tmp_path / relative, f"  doi = {{{RELEASE_DOI}}},\n", new)
     with pytest.raises(ValueError, match=message):
+        check_release_metadata(tmp_path, "v1.2.3")
+
+
+def test_doi_check_reads_unquoted_values_and_the_software_entry_only(tmp_path):
+    _write_metadata(tmp_path)
+    _replace(tmp_path / "CITATION.cff", f'"{RELEASE_DOI}"', RELEASE_DOI)
+    for relative in ("README.md", "docs/citation.md"):
+        path = tmp_path / relative
+        text = path.read_text(encoding="utf-8")
+        path.write_text(
+            text + "@article{method,\n  doi = {10.1000/method},\n}\n", encoding="utf-8"
+        )
+    check_release_metadata(tmp_path, "v1.2.3")
+    _replace(tmp_path / "CITATION.cff", "release 1.2.3", "release 1.2.2")
+    with pytest.raises(ValueError, match="labels DOI"):
         check_release_metadata(tmp_path, "v1.2.3")

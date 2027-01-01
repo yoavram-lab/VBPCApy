@@ -92,6 +92,15 @@ def _citation_example_errors(root: Path, version: str) -> list[str]:
     return errors
 
 
+def _parts(version: str) -> tuple[int, ...]:
+    """Split a stable version so that 0.10 sorts after 0.9.
+
+    Returns:
+        The numeric parts.
+    """
+    return tuple(map(int, version.split(".")))
+
+
 def _doi_errors(root: Path, version: str) -> list[str]:
     """Find DOIs that are missing, inconsistent or belong to another release.
 
@@ -104,7 +113,8 @@ def _doi_errors(root: Path, version: str) -> list[str]:
     citation = (root / "CITATION.cff").read_text(encoding="utf-8")
     labels = dict(
         re.findall(
-            r'^\s*value:\s*"(10\.[^"]+)"\n\s*description:\s*"([^"]*)"',
+            r"""^\s*value:\s*["']?(10\.[^"'\s]+)["']?\n"""
+            r"""\s*description:\s*["']?([^"'\n]*?)["']?\s*$""",
             citation,
             re.MULTILINE,
         )
@@ -118,16 +128,18 @@ def _doi_errors(root: Path, version: str) -> list[str]:
                 f"CITATION.cff labels DOI {doi} as {label!r}, but cites {version}"
             )
         errors.extend(
-            f"DOI {doi} belongs to another release, see docs/releases/{notes.name}"
+            f"DOI {doi} belongs to an earlier release, see docs/releases/{notes.name}"
             for notes in sorted((root / "docs/releases").glob("*.md"))
-            if notes.stem != version
+            if re.fullmatch(r"\d+\.\d+\.\d+", notes.stem)
+            and _parts(notes.stem) < _parts(version)
             and re.search(rf"{re.escape(doi)}(?!\d)", notes.read_text(encoding="utf-8"))
         )
     cited = {}
     for relative in ("README.md", "docs/citation.md"):
         path = root / relative
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        dois = re.findall(r"^\s*doi\s*=\s*\{([^}]+)\}", text, re.MULTILINE)
+        software = "".join(re.findall(r"^@software\{.*?^\}", text, re.M | re.S))
+        dois = re.findall(r"^\s*doi\s*=\s*\{([^}]+)\}", software, re.MULTILINE)
         cited[relative] = dois
         if len(dois) != 1 or dois[0] not in labels:
             errors.append(
