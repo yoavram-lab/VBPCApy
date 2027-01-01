@@ -1,0 +1,32 @@
+{
+  "data_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "columns": [
+    "bill_length_mm",
+    "bill_depth_mm",
+    "flipper_length_mm",
+    "body_mass_g",
+    "species",
+    "island",
+    "sex"
+  ],
+  "assessment_seed": 934,
+  "assessment_cells": 80,
+  "capacities": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "folds": 2,
+  "cv_seed": 935,
+  "cv_fit_seeds": [
+    935,
+    936
+  ],
+  "cv_iterations": 200,
+  "selection_rule": "one_se",
+  "fit_seed": 936,
+  "primary_cap": 2000,
+  "reference_cap": 4000,
+  "refinement_limit": 0.01
+}

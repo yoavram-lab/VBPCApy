@@ -1,0 +1,11 @@
+{
+  "shape": [
+    24,
+    5
+  ],
+  "input_observations": 108,
+  "training_observations": 103,
+  "probe_observations": 5,
+  "stored_observed_zeros": 1,
+  "dense_reference_agrees": true
+}
