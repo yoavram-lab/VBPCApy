@@ -4,6 +4,7 @@ import copy
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,7 +14,28 @@ from sklearn.utils.validation import check_is_fitted
 
 from vbpca_py import preprocessing as p
 
+
+class LogRatio(p.MissingAwareLogRatioTransformer):
+    """Accept the zeros and gaps of the shared data."""
+
+    def __init__(
+        self,
+        *,
+        method="clr",
+        missing="propagate",
+        zero_replacement=0.01,
+        basis=None,
+    ):
+        super().__init__(
+            method=method,
+            missing=missing,
+            zero_replacement=zero_replacement,
+            basis=basis,
+        )
+
+
 CLASSES = (
+    LogRatio,
     p.MissingAwareStandardScaler,
     p.MissingAwareMinMaxScaler,
     p.MissingAwareOneHotEncoder,
@@ -237,14 +259,18 @@ def test_all_preprocessors_pass_every_applicable_generic_sklearn_check(cls):
     # ensures the Array API checks actually execute on current sklearn too.
     code = (
         "from sklearn.utils.estimator_checks import check_estimator\n"
-        f"from vbpca_py.preprocessing import {cls.__name__}\n"
+        f"from {cls.__module__} import {cls.__name__}\n"
         f"results = check_estimator({cls.__name__}())\n"
         "unpassed = [r for r in results if r['status'] != 'passed']\n"
         "assert results and not unpassed, unpassed\n"
     )
     completed = subprocess.run(
         [sys.executable, "-c", code],
-        env={**os.environ, "SCIPY_ARRAY_API": "1"},
+        env={
+            **os.environ,
+            "SCIPY_ARRAY_API": "1",
+            "PYTHONPATH": str(Path(__file__).parent),
+        },
         capture_output=True,
         text=True,
         check=False,

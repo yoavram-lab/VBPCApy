@@ -28,6 +28,7 @@ PUBLIC_MODULES: dict[str, set[str]] = {
         "FactorialVBPCA",
         "HyperparameterResult",
         "LearningCurve",
+        "MissingAwareLogRatioTransformer",
         "MissingAwareLogTransformer",
         "MissingAwareMinMaxScaler",
         "MissingAwareOneHotEncoder",
@@ -91,6 +92,7 @@ PUBLIC_MODULES: dict[str, set[str]] = {
     "vbpca_py.preprocessing": {
         "AutoEncoder",
         "DataReport",
+        "MissingAwareLogRatioTransformer",
         "MissingAwareLogTransformer",
         "MissingAwareMinMaxScaler",
         "MissingAwareOneHotEncoder",

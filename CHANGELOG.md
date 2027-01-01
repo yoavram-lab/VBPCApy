@@ -9,6 +9,13 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+### Added
+
+- `MissingAwareLogRatioTransformer` expresses parts of a whole, such as proportions, as
+  centred or isometric log-ratios, with an inverse. Missing parts and zeros are refused
+  unless a rule for them is chosen: propagate a gap to the values that depend on it, use
+  the observed parts of each row, or replace zeros by a given value (#413).
+
 ## [0.7.0] - 2027-01-01
 
 ### Breaking changes

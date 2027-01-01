@@ -80,6 +80,22 @@ for transformer in (
     assert np.isnan(transformed[1, 1])
 ```
 
+## Compositions
+
+Log-ratios keep the information in the parts of a whole. Here a coordinate becomes missing
+only if it uses a missing part.
+
+```python
+# API: MissingAwareLogRatioTransformer
+from vbpca_py import MissingAwareLogRatioTransformer
+
+shares = np.array([[0.2, 0.3, 0.5], [0.4, 0.4, 0.2], [0.25, 0.6, np.nan]])
+ratios = MissingAwareLogRatioTransformer(method="ilr", missing="propagate")
+coordinates = ratios.fit_transform(shares)
+assert np.isnan(coordinates).tolist() == [[False, False], [False, False], [False, True]]
+assert np.allclose(ratios.inverse_transform(coordinates)[:2], shares[:2])
+```
+
 ## Categorical and mixed tables
 
 The encoders accept labels. The sparse one-hot encoder needs dense input for

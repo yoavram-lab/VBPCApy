@@ -79,6 +79,8 @@ entries without making a dense copy of the data.
 
 ::: vbpca_py.MissingAwareLogTransformer
 
+::: vbpca_py.MissingAwareLogRatioTransformer
+
 ::: vbpca_py.MissingAwarePowerTransformer
 
 ::: vbpca_py.MissingAwareWinsorizer

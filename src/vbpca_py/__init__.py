@@ -21,6 +21,7 @@ from vbpca_py.model_selection import (
 from vbpca_py.preprocessing import (
     AutoEncoder,
     DataReport,
+    MissingAwareLogRatioTransformer,
     MissingAwareLogTransformer,
     MissingAwareMinMaxScaler,
     MissingAwareOneHotEncoder,
@@ -57,6 +58,7 @@ __all__ = [
     "FactorialVBPCA",
     "HyperparameterResult",
     "LearningCurve",
+    "MissingAwareLogRatioTransformer",
     "MissingAwareLogTransformer",
     "MissingAwareMinMaxScaler",
     "MissingAwareOneHotEncoder",

@@ -15,10 +15,12 @@ from sklearn.utils.estimator_checks import (
     check_no_attributes_set_in_init,
 )
 from sklearn.utils.validation import check_is_fitted
+from test_preprocessor_validation import LogRatio
 
 from vbpca_py import preprocessing as p
 
 CLASSES = (
+    LogRatio,
     p.MissingAwareStandardScaler,
     p.MissingAwareMinMaxScaler,
     p.MissingAwareOneHotEncoder,
@@ -33,6 +35,8 @@ CLASSES = (
 
 def _case(cls):
     x = np.array([[0.0], [1.0], [np.nan], [2.0], [1.0], [2.0]])
+    if cls is LogRatio:
+        x = np.hstack([x, x[::-1] + 1])
     if cls is p.MissingAwareSparseOneHotEncoder:
         rows, columns = np.nonzero(~np.isnan(x))
         x = sp.csr_matrix((x[rows, columns], (rows, columns)), shape=x.shape)
