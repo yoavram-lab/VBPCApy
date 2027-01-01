@@ -54,13 +54,13 @@ libraries.
 
 ## How changes are announced
 
-- From release 0.5.1 onwards, the [changelog](../changelog.md) lists breaking
+- From release 0.6.0 onwards, the [changelog](../changelog.md) lists breaking
   changes under a **Breaking changes** heading in each release, together with
   migration steps. Release 0.5.0 describes its breaking changes in its
   introduction and in the [0.5 migration guide](migration-05.md); larger
   changes will continue to get a migration guide.
 - A deprecated parameter, function or behaviour emits a `FutureWarning` that
-  names its replacement. Deprecations introduced from 0.5.1 onwards also name
+  names its replacement. Deprecations introduced from 0.6.0 onwards also name
   the release in which they will be removed. A deprecated feature remains
   available for at least one minor release after the warning first appears,
   and from 1.0 onwards it is removed only in a major release.

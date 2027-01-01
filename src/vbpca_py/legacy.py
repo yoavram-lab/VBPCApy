@@ -423,6 +423,10 @@ class VBPCA(TypedEstimator):
         """
         return PCAOptions.from_kwargs(**self._solver_kwargs())
 
+    def __setstate__(self, state: dict[str, object]) -> None:
+        """Give models saved before 0.6 the stopping rule they were fitted with."""
+        super().__setstate__({"angle_rule": "subspace", **state})
+
     def fit(  # noqa: C901, PLR0912, PLR0914, PLR0915
         self,
         x: InputMatrix,
@@ -791,6 +795,6 @@ def _component_relevance(loadings: Float64Array, scores: Float64Array) -> Float6
     energy = np.linalg.norm(loadings, axis=0) * np.linalg.norm(scores, axis=1)
     total = float(energy.sum())
     if total <= 0.0:
-        return np.zeros_like(energy)
+        return np.zeros(energy.shape, dtype=np.float64)
     shares: Float64Array = energy / total
     return shares

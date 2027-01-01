@@ -99,6 +99,8 @@ def test_low_level_fit_accepts_arrays(compat_mode, probe):
             options["xprobe"] = convert(held_out)
         else:
             data = x
+            pattern = (np.ones(x.nnz), (x.row, x.col))
+            options["mask"] = convert(sp.coo_array(pattern, shape=x.shape))
         results.append(pca_full(convert(data), 2, **options))
     for result in results[1:]:
         np.testing.assert_array_equal(result["A"], results[0]["A"])

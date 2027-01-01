@@ -429,7 +429,8 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
                 "native 0.5 API or the explicit vbpca_py.legacy adapter."
             )
             raise ValueError(msg)
-        restored = state.copy()
+        # Models saved before 0.6 stopped on the subspace angle alone.
+        restored = {"angle_rule": "subspace", **state}
         restored.pop("_vbpca_layout_version")
         super().__setstate__(restored)
 

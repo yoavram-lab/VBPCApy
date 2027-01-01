@@ -9,6 +9,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
 ### Breaking changes
 
 - The subspace-angle criterion no longer stops a fit while its components are
@@ -20,7 +22,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   the loadings and the noise variance to settle. Affected fits run for more
   iterations, most of all on data with little signal, and their results change.
   Pass `angle_rule="subspace"` to restore the earlier behavior.
-  `vbpca_py.legacy` and `compat_mode="strict_legacy"` are unchanged (#331).
+  `compat_mode="strict_legacy"`, the default in `vbpca_py.legacy`, is unchanged.
+  Models and options saved with 0.5 load with `angle_rule="subspace"` (#331).
 - `AutoEncoder` without `column_types` judges the numeric columns of a table
   stored as objects, such as one that also holds text, by their values: integer
   columns with at most `cardinality_threshold` distinct values stay categorical
@@ -37,22 +40,12 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   restore the earlier type.
 - SciPy 1.11 is the oldest supported version, up from 1.10.
 
-### Fixed
-
-- Fits without components work with SciPy 1.11 to 1.13. They raised an error.
-- The encoders and `ObservationMasker` treat `pandas.NA` in object columns as
-  missing. Encoding such columns failed with a `TypeError`.
-- Treat an empty release-tag environment value as absent during nonpublishing
-  development wheel qualification. Real release tags still refuse development
-  versions.
-
 ### Added
 
 - `FactorialVBPCA`, the fully factorial posterior (VBPCAd) of Ilin and Raiko
   (2010), for large sparse data with many components. An iteration costs time
   proportional to observed entries x components. It is a different
   approximation from `VBPCA`, whose results are unchanged (#16).
-
 - `VBPCA.predict_cells(rows, columns, return_variance=False)` reconstructs
   chosen training cells, and their posterior variance, without forming the full
   table. It also works after `return_diagnostics=False` (#20).
@@ -69,37 +62,29 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   missing instead of raising an error. Date and time-difference columns are
   refused; they were encoded as integer counts. `handle_unknown="raise"` names
   the smallest unknown value of the first affected column.
-
 - Optionally save reconstruction, scree, absolute explained-variance and
   candidate training-RMS selection plots from the existing feature-first
   missing-data example with `--save DIRECTORY`; fitting defaults and component
   selection remain unchanged.
-
 - Build and test native Linux aarch64 and Intel macOS x86_64 wheels in the
   release workflow, and require all five platform targets in the artifact gate.
   Manual workflow dispatch remains nonpublishing.
-
 - Build all native extensions and run the default test suite on macOS arm64 and
   Windows x64 for pull requests, including replay and stopping regressions.
-
 - Executed posterior-uncertainty tutorial showing reconstruction versus
   observation intervals, complete held-out counts, a larger-cap numerical
   comparison and conditional new-row latent covariance with retained arrays.
-
 - Executed scikit-learn recipes for supervised feature extraction,
   ColumnTransformer, row-based capacity search, cloning, pandas output and
   observation-mask routing. The Pipeline tutorial shows generated output inline.
-
 - Complete the public API reference with fitted attributes, legacy and projection
   records, preprocessing method documentation and executed export examples.
   Private members are excluded from rendered reference pages.
-
 - Opt-in `preserve_training_support=True` for `make_xprobe_mask` and
   `select_n_components`. Automatic probes reserve row/column training support,
   cap the holdout count to the available entries and refuse impossible probes.
   Selection traces retain requested/realized fractions and counts. Default
   seeded sampling and explicit-probe refusal checks remain unchanged.
-
 - `vbpca_py.legacy.pca_full` is the public import path for the low-level
   feature-first solver, which the documentation previously imported from the
   private `vbpca_py._pca_full`.
@@ -107,7 +92,6 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   names of each module. `vbpca_py.preprocessing` now also lists
   `MissingAwareOrdinalEncoder`. `RANK_ZERO_SELECTION_SUPPORTED` is documented
   in the API reference.
-
 - Publish versioned documentation with a version selector: `latest` for the
   newest release, one immutable entry per exact release, `dev` for the development
   branch and explicitly backfilled release documentation. Links to the earlier unversioned
@@ -143,6 +127,13 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Fixed
 
+- `pca_full` accepts a mask stored as a SciPy sparse array. It raised an error.
+- Fits without components work with SciPy 1.11 to 1.13. They raised an error.
+- The encoders and `ObservationMasker` treat `pandas.NA` in object columns as
+  missing. Encoding such columns failed with a `TypeError`.
+- Treat an empty release-tag environment value as absent during nonpublishing
+  development wheel qualification. Real release tags still refuse development
+  versions.
 - Correct the native component-selection example and documentation of native
   versus legacy data orientation and new-row projection.
 - State the exact wheel architectures published for 0.5 and add the

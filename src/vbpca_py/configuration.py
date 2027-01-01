@@ -180,6 +180,14 @@ class PCAOptions:
     explained_var_gram_ratio: float = 4.0
     angle_rule: AngleRule = AngleRule.AUTO
 
+    def __setstate__(self, state: list[object]) -> None:
+        """Restore field values; options saved before 0.6 lack ``angle_rule``."""
+        names = [field.name for field in fields(self)]
+        if len(state) == len(names) - 1:
+            state = [*state, AngleRule.SUBSPACE]
+        for name, value in zip(names, state, strict=True):
+            object.__setattr__(self, name, value)
+
     def __post_init__(self) -> None:
         """Normalize settings and own their small policy containers."""
         self._normalize_categories()

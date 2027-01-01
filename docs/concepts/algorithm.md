@@ -155,7 +155,7 @@ rows, columns = np.nonzero(rng.random((300, 80)) < 0.3)
 scores, loadings = rng.normal(size=(300, 3)), rng.normal(size=(80, 3))
 values = np.sum(scores[rows] * loadings[columns], axis=1)
 values += 0.3 * rng.normal(size=values.size)
-x = sp.csr_matrix((values, (rows, columns)), shape=(300, 80))
+x = sp.csr_array((values, (rows, columns)), shape=(300, 80))
 
 model = FactorialVBPCA(n_components=20, random_state=0).fit(x)
 print(model.effective_rank())

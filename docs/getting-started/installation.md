@@ -9,8 +9,9 @@
 
 ## From PyPI (recommended)
 
-Pre-built wheels are available for Python 3.11–3.14 on Linux x86_64, macOS
-arm64, and Windows amd64:
+Pre-built wheels are available for Python 3.11–3.14 on Linux (x86_64 and
+aarch64), macOS (arm64 and x86_64) and Windows (amd64). Linux aarch64 and macOS
+x86_64 wheels start with release 0.6.0. To install:
 
 ```bash
 pip install vbpca-py
@@ -21,15 +22,6 @@ With plotting support:
 ```bash
 pip install vbpca-py[plot]
 ```
-
-## Additional development wheel targets
-
-The development release workflow also builds and tests Linux aarch64 and Intel
-macOS x86_64 wheels for Python 3.11–3.14, alongside the three existing targets.
-It requires all twenty wheels and the source archive before publishing. A manual
-workflow run builds and qualifies artifacts without uploading to PyPI. These
-additional targets do not change the wheel availability of an existing release;
-until a release includes them, install from source on those platforms.
 
 ## From source
 
@@ -118,10 +110,10 @@ uv sync --extra dev --extra data --extra benchmark
 uv sync --extra dev --extra data --extra benchmark --extra octave
 ```
 
-## 0.5 dependency boundary
+## Supported dependency versions
 
-Native estimators require scikit-learn >=1.8 at runtime. CI tests both the
-minimum supported and the current scikit-learn release. Python remains >=3.11,<3.15. The optional
+The package requires scikit-learn >=1.8 and, from release 0.6.0, SciPy >=1.11. CI tests the
+minimum supported and the current scikit-learn release, and the minimum SciPy. Python remains >=3.11,<3.15. The optional
 no-op estimator fallback has been removed. Low-level `pca_full` retains its
 feature-first numerical interface; importing the package requires the declared
 runtime dependencies. See the [migration guide](../api/migration-05.md).

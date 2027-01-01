@@ -2,7 +2,7 @@
 
 import scipy.sparse as sp
 
-x_sparse = sp.csr_matrix(
+x_sparse = sp.csr_array(
     ([1.0, 0.0, 0.0, 2.0], ([0, 0, 1, 1], [0, 1, 0, 1])),
     shape=(2, 2),
 )

@@ -10,10 +10,13 @@ If you use this package in your research, please cite:
   title = {{VBPCApy}: Variational Bayesian PCA with Missing Data Support},
   year = {2026},
   url = {https://github.com/yoavram-lab/VBPCApy},
-  version = {0.5.0},
-  doi = {10.5281/zenodo.23602828},
+  version = {0.6.0},
+  doi = {10.5281/zenodo.19389250},
 }
 ```
+
+The DOI above covers all versions and resolves to the newest archived one. Its
+page lists the DOI of each release.
 
 ## The algorithm
 
@@ -29,6 +32,6 @@ If you use this package in your research, please cite:
 ```
 
 Machine-readable metadata is available in the
-[0.5.0 citation file](https://github.com/yoavram-lab/VBPCApy/blob/v0.5.0/CITATION.cff);
+[0.6.0 citation file](https://github.com/yoavram-lab/VBPCApy/blob/v0.6.0/CITATION.cff);
 the [development citation file](https://github.com/yoavram-lab/VBPCApy/blob/main/CITATION.cff)
 tracks the current repository state.

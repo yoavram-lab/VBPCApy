@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 
 from vbpca_py import VBPCA, PCAOptions, make_xprobe_mask
 from vbpca_py.legacy import VBPCA as LegacyVBPCA  # noqa: N811
@@ -35,7 +35,7 @@ def run_example():
     historical = LegacyVBPCA(1, **options).fit(x.T)
     # Construct coordinates so the observed numeric zero remains stored.
     rows, columns = np.nonzero(~np.isnan(x))
-    sparse = csr_matrix((x[rows, columns], (rows, columns)), shape=x.shape)
+    sparse = csr_array((x[rows, columns], (rows, columns)), shape=x.shape)
     modern_sparse = VBPCA(1, **options).fit(sparse)
     np.testing.assert_allclose(native.components_, modern_legacy.components_.T)
     np.testing.assert_allclose(
@@ -46,7 +46,7 @@ def run_example():
     )
     probe_values = np.arange(9.0).reshape(3, 3)
     probe_rows, probe_cols = np.indices(probe_values.shape)
-    probe_input = csr_matrix((
+    probe_input = csr_array((
         probe_values.ravel(),
         (probe_rows.ravel(), probe_cols.ravel()),
     ))
