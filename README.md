@@ -128,7 +128,7 @@ The current released software citation is:
   year = {2026},
   url = {https://github.com/yoavram-lab/VBPCApy},
   version = {0.6.0},
-  doi = {10.5281/zenodo.19389250},
+  doi = {10.5281/zenodo.25855149},
 }
 ```
 
