@@ -1082,12 +1082,13 @@ def test_pca_full_invalid_explained_var_solver_raises() -> None:
         )
 
 
-def test_build_options_explained_var_ratio_parsing_defaults_on_invalid() -> None:
-    opts_bad = _build_options({"explained_var_gram_ratio": b"bad"})
-    assert float(opts_bad["explained_var_gram_ratio"]) == pytest.approx(4.0)
+def test_build_options_explained_var_ratio_rejects_invalid_values() -> None:
+    for bad in (b"bad", -3.0, 0.0):
+        with pytest.raises(ValueError, match="explained_var_gram_ratio must be"):
+            _build_options({"explained_var_gram_ratio": bad})
 
-    opts_neg = _build_options({"explained_var_gram_ratio": -3.0})
-    assert float(opts_neg["explained_var_gram_ratio"]) == pytest.approx(4.0)
+    opts_none = _build_options({"explained_var_gram_ratio": None})
+    assert float(opts_none["explained_var_gram_ratio"]) == pytest.approx(4.0)
 
     opts_bytes = _build_options({"explained_var_gram_ratio": b"7.5"})
     assert float(opts_bytes["explained_var_gram_ratio"]) == pytest.approx(7.5)

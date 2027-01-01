@@ -94,6 +94,7 @@ from ._noise_statistics import (
     normalize_noise_statistics,
     prepare_noise_complement,
 )
+from ._option_values import normalize_scalars
 from ._options import _options
 from ._posterior_variance import marginal_variance
 from ._runtime_execution import execution_pools
@@ -2788,6 +2789,7 @@ def _build_options(  # noqa: PLR0915 - centralized option normalization
     opts, wrnmsg = _options(
         opts_default, **_checked_option_kwargs(kwargs, opts_default)
     )
+    normalize_scalars(opts)
     opts["_num_cpu_user_set"] = opts["num_cpu"] is not None
 
     compat_mode_raw = opts.get("compat_mode", "strict_legacy")
@@ -2860,10 +2862,8 @@ def _build_options(  # noqa: PLR0915 - centralized option normalization
         raise ValueError(msg)
     opts["explained_var_solver"] = solver
 
-    ratio = _float_opt(opts.get("explained_var_gram_ratio", 4.0), default=4.0)
-    if ratio <= 0.0:
-        ratio = 4.0
-    opts["explained_var_gram_ratio"] = ratio
+    if opts["explained_var_gram_ratio"] is None:
+        opts["explained_var_gram_ratio"] = 4.0
 
     _validate_convergence_opts(opts)
     _disable_unavailable_slowing_down(opts)

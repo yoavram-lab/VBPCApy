@@ -67,6 +67,18 @@ cross-option constraints and initialization shapes. Passing `options=` and
 solver keyword overrides together raises `TypeError`; update a configuration
 with `dataclasses.replace(config, maxiters=20)` before fitting instead.
 
+Scalar options accept numbers, numeric text and one-element arrays. Integer
+options drop the fraction of a number, so `maxiters=2.7` means 2. Boolean options
+accept Booleans and numbers, and `true`/`false`, `yes`/`no`, `on`/`off` and
+`1`/`0` as text. `None` selects the option's fallback, for example no iterations
+for `PCAOptions(maxiters=None)` and `False` for Boolean options. In the `VBPCA`
+constructor, `maxiters=None` means its default of 1000.
+
+Any other value raises a `ValueError` that names the option. Numbers must not be
+NaN, and prior settings must be finite. `maxiters` and `niter_broadprior` must be
+nonnegative, and `explained_var_gram_ratio` must be positive. To run without a
+practical limit, pass a large integer, because `maxiters=inf` is an error.
+
 The estimator exposes all solver controls as explicit constructor parameters,
 plus `n_components`, the deprecated inert `tol`, and `xprobe_fraction`.
 Pass held-out probe data using `model.fit(x, xprobe=probe)`; it is not a

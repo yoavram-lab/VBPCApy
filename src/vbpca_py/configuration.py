@@ -11,15 +11,24 @@ live separately from this record.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, fields
 from pathlib import Path  # noqa: TC003 - public runtime type-hint resolution
-from typing import Generic, SupportsFloat, SupportsIndex, TypeVar, cast
+from typing import Generic, TypeVar, cast
 
 import numpy as np
 import numpy.typing as npt
 
 from ._memory import resolve_max_dense_bytes
+from ._option_values import (
+    BOOL_FIELDS,
+    CRITERION_NAMES,
+    FLOAT_FIELDS,
+    INT_FIELDS,
+    OPTIONAL_FLOATS,
+    OPTIONAL_INTS,
+    normalize_scalars,
+)
 from ._types import SparseInput  # noqa: TC001 - public runtime type-hint resolution
 from .options import (
     AccessorMode,
@@ -59,29 +68,6 @@ class _FrozenMapping(Mapping[str, _Value], Generic[_Value]):
 
     def __len__(self) -> int:
         return len(self.entries)
-
-
-def _float_value(value: object, default: float) -> float:
-    """Preserve legacy numeric-string/fallback conversion at this boundary.
-
-    Returns:
-        The converted value or the supplied established fallback.
-    """
-    if value is None:
-        return default
-    if isinstance(value, bytes | bytearray):
-        value = value.decode()
-    try:
-        return float(cast("str | SupportsFloat | SupportsIndex", value))
-    except (TypeError, ValueError):
-        return default
-
-
-def _int_value(value: object, default: int) -> int:
-    try:
-        return int(cast("str | SupportsIndex", value))
-    except (TypeError, ValueError, OverflowError):
-        return default
 
 
 def _threshold(value: object) -> tuple[float, ...] | None:
@@ -218,23 +204,21 @@ class PCAOptions:
                 object.__setattr__(self, name, parsed)
 
     def _normalize_scalars(self) -> None:
-        """Convert scalar controls with their established fallback behavior."""
-        for name in _BOOL_FIELDS:
-            object.__setattr__(self, name, bool(getattr(self, name)))
-        for name, default in _INT_FIELDS.items():
-            object.__setattr__(self, name, _int_value(getattr(self, name), default))
-        for name, float_default in _FLOAT_FIELDS.items():
+        """Convert scalar controls; only ``None`` selects a fallback."""
+        names = (
+            *BOOL_FIELDS,
+            *INT_FIELDS,
+            *OPTIONAL_INTS,
+            *FLOAT_FIELDS,
+            *OPTIONAL_FLOATS,
+        )
+        values = {name: cast("object", getattr(self, name)) for name in names}
+        normalize_scalars(values)
+        defaults = {**dict.fromkeys(BOOL_FIELDS, False), **INT_FIELDS, **FLOAT_FIELDS}
+        for name, value in values.items():
             object.__setattr__(
-                self, name, _float_value(getattr(self, name), float_default)
+                self, name, defaults.get(name) if value is None else value
             )
-        for name in _OPTIONAL_INTS:
-            value = getattr(self, name)
-            if value is not None:
-                object.__setattr__(self, name, _int_value(value, 0))
-        for name in ("cfstop_rel", "cfstop_curv"):
-            value = getattr(self, name)
-            if value is not None:
-                object.__setattr__(self, name, _float_value(value, 0.0))
         object.__setattr__(
             self, "max_dense_bytes", resolve_max_dense_bytes(self.max_dense_bytes)
         )
@@ -245,11 +229,22 @@ class PCAOptions:
 
         Raises:
             TypeError: A criterion enablement is not Boolean.
+            ValueError: A criterion name is unknown.
         """
-        for name in ("rmsstop", "cfstop"):
-            object.__setattr__(self, name, _threshold(getattr(self, name)))
         if self.criterion_order is not None:
             object.__setattr__(self, "criterion_order", tuple(self.criterion_order))
+        for name in ("criterion_order", "convergence_criteria"):
+            names = cast("Iterable[object] | None", getattr(self, name))
+            unknown = set(() if names is None else names) - CRITERION_NAMES
+            if unknown:
+                listed = sorted(map(str, unknown))
+                msg = (
+                    f"Unknown criterion name(s) in {name}: {listed}. "
+                    f"Valid names: {sorted(CRITERION_NAMES)}"
+                )
+                raise ValueError(msg)
+        for name in ("rmsstop", "cfstop"):
+            object.__setattr__(self, name, _threshold(getattr(self, name)))
         if self.convergence_criteria is not None:
             if any(
                 not isinstance(value, bool | np.bool_)
@@ -392,39 +387,3 @@ _ENUM_FIELDS: dict[
     "compat_mode": CompatMode,
     "explained_var_solver": ExplainedVarianceSolver,
 }
-_BOOL_FIELDS = (
-    "bias",
-    "uniquesv",
-    "auto_pattern_masked",
-    "earlystop",
-    "record_cost",
-    "record_prior_trace",
-    "rotate2pca",
-    "display",
-    "return_diagnostics",
-    "runtime_report",
-)
-_INT_FIELDS = {
-    "maxiters": 0,
-    "angle_every": 1,
-    "niter_broadprior": 0,
-    "patience": 1,
-    "verbose": 0,
-    "masked_batch_size": 0,
-}
-_FLOAT_FIELDS = {
-    "minangle": float("inf"),
-    "hp_va": 0.001,
-    "hp_vb": 0.001,
-    "hp_v": 0.001,
-    "va_init": 1000.0,
-    "explained_var_gram_ratio": 4.0,
-}
-_OPTIONAL_INTS = (
-    "num_cpu",
-    "num_cpu_score_update",
-    "num_cpu_loadings_update",
-    "num_cpu_noise_update",
-    "num_cpu_rms",
-    "log_progress_stride",
-)

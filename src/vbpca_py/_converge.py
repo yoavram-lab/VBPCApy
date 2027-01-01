@@ -18,6 +18,7 @@ from scipy.linalg import subspace_angles
 
 from ._cost import CostParams, compute_full_cost
 from ._monitoring import display_progress, log_step
+from ._option_values import CRITERION_NAMES
 from ._sparsity import validate_mask_compatibility
 from ._types import Float64Array, IndexArray, MaskMatrix, SparseInput
 from .options import AngleRule, Criterion
@@ -43,7 +44,7 @@ _NEGLIGIBLE_NOISE_CHANGE = 1e-2
 _RESOLVED_COMPONENT = 1e-12
 _GROWTH = 1e-3
 
-_VALID_CRITERION_NAMES: frozenset[str] = frozenset(DEFAULT_CRITERION_ORDER)
+_VALID_CRITERION_NAMES = CRITERION_NAMES
 
 _REASON_TAGS_BY_CRITERION: dict[str, tuple[str, ...]] = {
     "angle": ("angle",),
