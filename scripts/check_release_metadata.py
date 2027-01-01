@@ -138,7 +138,9 @@ def _doi_errors(root: Path, version: str) -> list[str]:
     for relative in ("README.md", "docs/citation.md"):
         path = root / relative
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        software = "".join(re.findall(r"^@software\{.*?^\}", text, re.M | re.S))
+        software = "".join(
+            re.findall(r"^@software\{.*?^\}", text, re.MULTILINE | re.DOTALL)
+        )
         dois = re.findall(r"^\s*doi\s*=\s*\{([^}]+)\}", software, re.MULTILINE)
         cited[relative] = dois
         if len(dois) != 1 or dois[0] not in labels:
