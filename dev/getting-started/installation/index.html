@@ -449,17 +449,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#additional-development-wheel-targets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Additional development wheel targets
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#from-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -521,10 +510,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#05-dependency-boundary" class="md-nav__link">
+  <a href="#supported-dependency-versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.5 dependency boundary
+        Supported dependency versions
       
     </span>
   </a>
@@ -2118,6 +2107,8 @@
       
         
       
+        
+      
     
     
     
@@ -2208,6 +2199,34 @@
     
   
     Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/0.6.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.6.0
   
 
     
@@ -2444,17 +2463,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#additional-development-wheel-targets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Additional development wheel targets
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#from-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2516,10 +2524,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#05-dependency-boundary" class="md-nav__link">
+  <a href="#supported-dependency-versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.5 dependency boundary
+        Supported dependency versions
       
     </span>
   </a>
@@ -2557,20 +2565,14 @@
 <li><strong>Matplotlib</strong> <em>(optional)</em>: install via <code>pip install vbpca_py[plot]</code></li>
 </ul>
 <h2 id="from-pypi-recommended">From PyPI (recommended)<a class="headerlink" href="#from-pypi-recommended" title="Permanent link">&para;</a></h2>
-<p>Pre-built wheels are available for Python 3.11–3.14 on Linux x86_64, macOS
-arm64, and Windows amd64:</p>
+<p>Pre-built wheels are available for Python 3.11–3.14 on Linux (x86_64 and
+aarch64), macOS (arm64 and x86_64) and Windows (amd64). Linux aarch64 and macOS
+x86_64 wheels start with release 0.6.0. To install:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>vbpca-py
 </code></pre></div>
 <p>With plotting support:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>vbpca-py<span class="o">[</span>plot<span class="o">]</span>
 </code></pre></div>
-<h2 id="additional-development-wheel-targets">Additional development wheel targets<a class="headerlink" href="#additional-development-wheel-targets" title="Permanent link">&para;</a></h2>
-<p>The development release workflow also builds and tests Linux aarch64 and Intel
-macOS x86_64 wheels for Python 3.11–3.14, alongside the three existing targets.
-It requires all twenty wheels and the source archive before publishing. A manual
-workflow run builds and qualifies artifacts without uploading to PyPI. These
-additional targets do not change the wheel availability of an existing release;
-until a release includes them, install from source on those platforms.</p>
 <h2 id="from-source">From source<a class="headerlink" href="#from-source" title="Permanent link">&para;</a></h2>
 <p>Building from source requires Eigen and a C++14-compatible compiler.</p>
 <p>Source checkouts can carry an unreleased <code>.dev</code> version while a release is
@@ -2639,9 +2641,9 @@ not assign a publication date to unfinished work.</p>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Include Octave Python bridge (optional)</span>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>dev<span class="w"> </span>--extra<span class="w"> </span>data<span class="w"> </span>--extra<span class="w"> </span>benchmark<span class="w"> </span>--extra<span class="w"> </span>octave
 </code></pre></div>
-<h2 id="05-dependency-boundary">0.5 dependency boundary<a class="headerlink" href="#05-dependency-boundary" title="Permanent link">&para;</a></h2>
-<p>Native estimators require scikit-learn &gt;=1.8 at runtime. CI tests both the
-minimum supported and the current scikit-learn release. Python remains &gt;=3.11,&lt;3.15. The optional
+<h2 id="supported-dependency-versions">Supported dependency versions<a class="headerlink" href="#supported-dependency-versions" title="Permanent link">&para;</a></h2>
+<p>The package requires scikit-learn &gt;=1.8 and, from release 0.6.0, SciPy &gt;=1.11. CI tests the
+minimum supported and the current scikit-learn release, and the minimum SciPy. Python remains &gt;=3.11,&lt;3.15. The optional
 no-op estimator fallback has been removed. Low-level <code>pca_full</code> retains its
 feature-first numerical interface; importing the package requires the declared
 runtime dependencies. See the <a href="../../api/migration-05/">migration guide</a>.</p>

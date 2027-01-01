@@ -2145,6 +2145,8 @@
       
         
       
+        
+      
     
     
     
@@ -2235,6 +2237,34 @@
     
   
     Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/0.6.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.6.0
   
 
     
@@ -2799,7 +2829,11 @@ the policy is clear from the analysis code:</p>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">get_options</span><span class="p">()[</span><span class="s2">"convergence_criteria"</span><span class="p">])</span>
 </code></pre></div>
 <p>Record the VBPCApy version, the resolved options from <code>get_options()</code> and the
-random seeds with the results. A larger <code>maxiters</code> allows more iterations but
+random seeds with the results. When an analysis makes many fits, also keep
+<code>n_iter_</code>, <code>convergence_reason_</code> and <code>converged_</code> for each one, and report how
+many reached <code>maxiters</code>. Fits that stopped for different reasons may not be
+equally settled, so use the same policy for every fit that you compare, and do
+not drop the fits that reached the limit without saying so. A larger <code>maxiters</code> allows more iterations but
 does not stop another enabled criterion from ending the fit. To reproduce an
 earlier analysis, use the version and settings recorded with it.</p>
 
