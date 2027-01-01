@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING as _TYPE_CHECKING
 from vbpca_py._deprecated import (  # noqa: F401 - PEP 562 module attribute hook
     module_getattr as __getattr__,
 )
+from vbpca_py._fit_record import DEFAULT_CRITERION_ORDER, StartingValues
 from vbpca_py._missing import make_xprobe_mask
 from vbpca_py._projection import ProjectionPosterior
 from vbpca_py.configuration import PCAOptions
@@ -62,6 +63,7 @@ if _TYPE_CHECKING:
     )
 
 __all__ = [
+    "DEFAULT_CRITERION_ORDER",
     "RANK_ZERO_SELECTION_SUPPORTED",
     "VBPCA",
     "AutoEncoder",
@@ -92,6 +94,7 @@ __all__ = [
     "PreprocessedFold",
     "ProjectionPosterior",
     "SelectionConfig",
+    "StartingValues",
     "check_data",
     "cross_validate_components",
     "cross_validate_raw_components",

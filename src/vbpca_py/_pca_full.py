@@ -48,6 +48,7 @@ from ._converge import (
     _log_and_check_convergence,
 )
 from ._expand import _add_m_cols, _add_m_rows
+from ._fit_record import StartingValues, record_settings
 from ._full_update import (
     BiasState,
     CenteringState,
@@ -276,20 +277,7 @@ def pca_full(
     use_prior, use_postvar = _select_algorithm(opts)
     _warn_if_no_post_warmup_window(opts, use_prior=use_prior)
 
-    # Retain the existing struct learning-curve policy before normalizing fields.
-    _adjust_opts_for_explicit_init(opts)
-    initialization = opts["init"]
-    if initialization is not None and not (
-        isinstance(initialization, str) and initialization.lower() == "random"
-    ):
-        # Resolve MAT files and supported structs before retained axes are known.
-        initialization = _normalize_init(
-            cast("str | Mapping[str, object]", initialization)
-        )
-    # Convert generic mappings before deepcopy (mappingproxy is not picklable).
-    opts["init"] = deepcopy(
-        dict(initialization) if isinstance(initialization, Mapping) else initialization
-    )
+    _own_initialization(opts)
     prepared = _prepare_problem(x, opts, mask_override=mask)
     training = _initialize_model(
         prepared=prepared,
@@ -318,7 +306,66 @@ def pca_full(
         runtime_report=(
             final.runtime_report if bool(opts.config.runtime_report) else None
         ),
+        settings=record_settings(
+            opts, final.runtime_report or {}, n_components=int(n_components)
+        ),
     )
+
+
+def _own_initialization(opts: SolverOptions) -> None:
+    """Resolve the initialization and replace it by a copy that the fit owns."""
+    # Retain the existing struct learning-curve policy before normalizing fields.
+    _adjust_opts_for_explicit_init(opts)
+    initialization = opts["init"]
+    if initialization is not None and not (
+        isinstance(initialization, str) and initialization.lower() == "random"
+    ):
+        # Resolve MAT files and supported structs before retained axes are known.
+        initialization = _normalize_init(
+            cast("str | Mapping[str, object]", initialization)
+        )
+    # Convert generic mappings before deepcopy (mappingproxy is not picklable).
+    opts["init"] = deepcopy(
+        dict(initialization) if isinstance(initialization, Mapping) else initialization
+    )
+
+
+def draw_starting_values(
+    x: InputMatrix, n_components: int, *, options: PCAOptions
+) -> StartingValues:
+    """Draw the values from which ``pca_full`` starts with the same arguments.
+
+    Returns:
+        Values on the original axes of ``x``. Rows and columns without observations
+        are zero.
+
+    Raises:
+        ValueError: If ``options`` already has starting values.
+    """
+    opts = _solver_options_from_raw(options.to_kwargs())
+    if opts.config.init is not None and str(opts.config.init).lower() != "random":
+        msg = "init already has starting values"
+        raise ValueError(msg)
+    use_prior, use_postvar = _select_algorithm(opts)
+    prepared = _prepare_problem(x, opts)
+    model = _initialize_model(
+        prepared=prepared,
+        n_components=n_components,
+        use_prior=use_prior,
+        use_postvar=use_postvar,
+        opts=opts,
+    ).model
+    rows = slice(None) if prepared.row_idx is None else prepared.row_idx
+    columns = slice(None) if prepared.col_idx is None else prepared.col_idx
+    # The memory layout decides how sums are rounded.
+    fortran = model.a.flags.f_contiguous and not model.a.flags.c_contiguous
+    loadings = np.zeros((prepared.n1x, n_components), order="F" if fortran else "C")
+    scores = np.zeros((n_components, prepared.n2x))
+    means = np.zeros((prepared.n1x, 1))
+    loadings[rows] = model.a
+    scores[:, columns] = model.s
+    means[rows] = model.mu
+    return StartingValues(A=loadings, S=scores, Mu=means, V=model.noise_var)
 
 
 # ---------------------------------------------------------------------------
@@ -602,6 +649,9 @@ def _adjust_opts_for_explicit_init(opts: MutableMapping[str, object]) -> None:
     """
     init_val = opts.get("init")
     if init_val is None or (isinstance(init_val, str) and init_val.lower() == "random"):
+        return
+    if isinstance(init_val, StartingValues):
+        # The fit must be the same as the one that draws these values itself.
         return
 
     maxiters = _int_opt(opts.get("maxiters", 0))
@@ -2506,6 +2556,7 @@ def _pack_result(  # noqa: PLR0913
     explained_var_solver: str = "auto",
     explained_var_gram_ratio: float = 4.0,
     runtime_report: dict[str, object] | None = None,
+    settings: dict[str, object] | None = None,
 ) -> PCAResult:
     """Pack final values into the historical PCA_FULL result dictionary.
 
@@ -2577,6 +2628,7 @@ def _pack_result(  # noqa: PLR0913
         },
         "hp": {"Va": final.va, "Vmu": float(final.vmu)},
         "RuntimeReport": runtime_report,
+        "Settings": settings or {},
     }
 
 

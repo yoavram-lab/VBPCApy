@@ -17,20 +17,18 @@ import scipy.sparse as sp
 from scipy.linalg import subspace_angles
 
 from ._cost import CostParams, compute_full_cost
+from ._fit_record import DEFAULT_CRITERION_ORDER
 from ._monitoring import display_progress, log_step
 from ._option_values import CRITERION_NAMES
 from ._sparsity import validate_mask_compatibility
 from ._types import Float64Array, IndexArray, MaskMatrix, SparseInput
-from .options import AngleRule, Criterion
+from .options import AngleRule
 
 Array = Float64Array
 Sparse = SparseInput
 Matrix = Array | Sparse
 
 logger = logging.getLogger(__name__)
-
-#: Default priority order used by :func:`convergence_check`.
-DEFAULT_CRITERION_ORDER: list[str] = [criterion.value for criterion in Criterion]
 
 #: Largest relative change per iteration in the loadings' size and in the noise
 #: variance at which ``angle_rule="stable"`` treats the fit as settled.

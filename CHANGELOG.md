@@ -25,6 +25,15 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   `"1"`/`"0"` are read as they are written, so `"0"` and `"false"` now mean `False`.
 - Building `PCAOptions` directly checks criterion names, as `from_kwargs` does (#406).
 
+### Added
+
+- `settings_` of a fitted `VBPCA`, and `Settings` in the result of `pca_full`, record the
+  settings that a fit used as plain JSON values. Defaults and automatic choices are
+  resolved, such as the order of the stopping criteria, the number of threads and the
+  iterations with a broad prior. `DEFAULT_CRITERION_ORDER` is public (#412).
+- `VBPCA.starting_values` returns the random starting values of a fit. Pass them as `init`
+  to repeat the fit or to compare settings from one start (#412).
+
 ### Fixed
 
 - A one-element array with dimensions, such as the MATLAB scalar `[[5.]]`, sets a

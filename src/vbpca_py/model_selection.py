@@ -132,6 +132,7 @@ def _native_selected_model(source: LegacyVBPCA, template: VBPCA) -> VBPCA:
     model.best_probe_rms_ = source.best_probe_rms_
     model.returned_iteration_ = source.returned_iteration_
     model.runtime_report_ = source.runtime_report_
+    model.settings_ = source.settings_ or {}
     model.reconstruction_ = (
         source.reconstruction_.T if source.reconstruction_ is not None else None
     )

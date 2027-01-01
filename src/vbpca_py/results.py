@@ -190,6 +190,7 @@ class PCAResult(TypedDict):
     variance for a new observed entry, respectively. ``Vpred`` adds ``V`` to
     ``Vr``. These arrays and the explained-variance arrays are ``None`` when
     diagnostics are disabled. ``RuntimeReport`` is optional runtime metadata.
+    ``Settings`` records the options of the fit with every default resolved.
 
     ``RMS``, ``PRMS`` and ``Cost`` describe the returned model, which may be an
     earlier probe-selected state. Missing metrics are NaN. Probe iteration and
@@ -231,3 +232,4 @@ class PCAResult(TypedDict):
     cv: CovarianceResult
     hp: HyperparameterResult
     RuntimeReport: dict[str, object] | None
+    Settings: dict[str, object]

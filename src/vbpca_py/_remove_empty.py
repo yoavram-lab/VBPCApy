@@ -232,7 +232,8 @@ def _slice_sample_initialization(
         if scores.ndim != 2 or scores.shape[1] != original_count:
             msg = "S must use the original sample axis"
             raise ValueError(msg)
-        init["S"] = scores[:, columns]
+        # Indexing could change the memory layout, and with it the rounding.
+        init["S"] = np.take(scores, columns, axis=1)
     source = init.get("Isv")
     if source is not None and not _empty_initialization_value(source):
         mapping = np.asarray(source)
