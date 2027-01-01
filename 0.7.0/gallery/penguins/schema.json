@@ -1,0 +1,103 @@
+{
+  "variables": [
+    {
+      "kind": "continuous",
+      "columns": [
+        0
+      ],
+      "categories": [],
+      "reference": null,
+      "offset": [
+        43.82305295950155
+      ],
+      "weight": 0.18298041046248797
+    },
+    {
+      "kind": "continuous",
+      "columns": [
+        1
+      ],
+      "categories": [],
+      "reference": null,
+      "offset": [
+        17.124374999999997
+      ],
+      "weight": 0.5029736082809557
+    },
+    {
+      "kind": "continuous",
+      "columns": [
+        2
+      ],
+      "categories": [],
+      "reference": null,
+      "offset": [
+        201.12074303405572
+      ],
+      "weight": 0.07082353147027612
+    },
+    {
+      "kind": "continuous",
+      "columns": [
+        3
+      ],
+      "categories": [],
+      "reference": null,
+      "offset": [
+        4203.395061728395
+      ],
+      "weight": 0.0012536060226942594
+    },
+    {
+      "kind": "categorical",
+      "columns": [
+        4,
+        5
+      ],
+      "categories": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "reference": 0,
+      "offset": [
+        0.19767441860465115,
+        0.36046511627906974
+      ],
+      "weight": 1.6030721028021422
+    },
+    {
+      "kind": "categorical",
+      "columns": [
+        6,
+        7
+      ],
+      "categories": [
+        "Biscoe",
+        "Dream",
+        "Torgersen"
+      ],
+      "reference": 0,
+      "offset": [
+        0.36046511627906974,
+        0.1511627906976744
+      ],
+      "weight": 1.6693522698201158
+    },
+    {
+      "kind": "categorical",
+      "columns": [
+        8
+      ],
+      "categories": [
+        "female",
+        "male"
+      ],
+      "reference": 0,
+      "offset": [
+        0.5045045045045045
+      ],
+      "weight": 2.000081167184141
+    }
+  ]
+}
