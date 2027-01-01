@@ -125,10 +125,10 @@ The current released software citation is:
 @software{vbpca_py2026,
   author = {Macdonald, Joshua and Naim, Shany and Ram, Yoav},
   title = {{VBPCApy}: Variational Bayesian PCA with Missing Data Support},
-  year = {2026},
+  year = {2027},
   url = {https://github.com/yoavram-lab/VBPCApy},
-  version = {0.6.0},
-  doi = {10.5281/zenodo.25855149},
+  version = {0.7.0},
+  doi = {10.5281/zenodo.19389250},
 }
 ```
 
