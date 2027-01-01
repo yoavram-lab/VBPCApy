@@ -6,10 +6,12 @@ from sklearn.base import clone
 from sklearn.exceptions import NotFittedError
 from sklearn.pipeline import Pipeline
 from sklearn.utils import get_tags
+from sklearn.utils.estimator_checks import check_estimators_nan_inf
 
 from vbpca_py import VBPCA, MissingAwareLogRatioTransformer
 
 NAN = np.nan
+CENTRE = np.eye(5) - 0.2
 
 
 def _parts(rows=40, parts=5, seed=0):
@@ -74,6 +76,10 @@ def test_missing_parts_are_refused_by_default():
     for method in ("clr", "ilr"):
         model = MissingAwareLogRatioTransformer(method=method).fit(x)
         assert not get_tags(model).input_tags.allow_nan
+        assert get_tags(model).input_tags.positive_only
+        check_estimators_nan_inf(
+            "ratio", clone(model).set_params(zero_replacement=0.01)
+        )
         gap = x.copy()
         gap[3, 1] = NAN
         with pytest.raises(ValueError, match=r"Row 3 misses part 1.*propagate"):
@@ -170,6 +176,10 @@ def test_zeros_need_an_explicit_value():
         ({"method": "ilr", "basis": np.eye(5)}, "must have shape"),
         ({"method": "ilr", "basis": np.eye(5)[:, :4]}, "sum to zero"),
         ({"method": "ilr", "basis": np.zeros((5, 4))}, "orthonormal"),
+        (
+            {"method": "ilr", "basis": 1.000001 * np.linalg.svd(CENTRE)[0][:, :4]},
+            "orthonormal",
+        ),
         ({"zero_replacement": 0.0}, "positive number"),
         ({"zero_replacement": NAN}, "positive number"),
         ({"zero_replacement": np.inf}, "positive number"),
@@ -192,6 +202,42 @@ def test_invalid_parts_are_refused():
         model.fit([[0.5], [0.5]])
     with pytest.raises(ValueError, match="infinity"):
         model.fit([[0.5, np.inf], [0.5, 0.5]])
+
+
+def test_parameters_changed_after_fit_are_checked():
+    x = _parts()
+    gap = x.copy()
+    gap[0, 1] = NAN
+    for before, after, message in (
+        ({}, {"missing": "bogus"}, "missing must be"),
+        ({"method": "ilr"}, {"missing": "observed"}, "requires method='clr'"),
+        ({}, {"zero_replacement": -1}, "positive number"),
+        ({}, {"method": "ilr"}, "call fit again"),
+        ({"method": "ilr"}, {"method": "clr"}, "call fit again"),
+    ):
+        model = MissingAwareLogRatioTransformer(**before).fit(x)
+        z = model.transform(x)
+        model.set_params(**after)
+        with pytest.raises(ValueError, match=message):
+            model.transform(gap)
+        with pytest.raises(ValueError, match=message):
+            model.inverse_transform(z)
+
+
+def test_the_inverse_uses_its_mask():
+    x = _parts()
+    for options in ({"missing": "observed"}, {"method": "ilr"}):
+        model = MissingAwareLogRatioTransformer(**options)
+        z = model.fit_transform(x)
+        mask = np.ones(z.shape, dtype=bool)
+        mask[0, 1] = mask[1, 1:] = False
+        back = model.inverse_transform(z, mask)
+        gaps = np.where(mask, z, NAN)
+        np.testing.assert_array_equal(back, model.inverse_transform(gaps))
+        np.testing.assert_allclose(back[2:], x[2:], atol=1e-14)
+        # One observed ratio says nothing about the parts.
+        assert np.isnan(back[1]).all()
+        assert np.isnan(back[0]).sum() == (1 if z.shape == x.shape else 5)
 
 
 def test_names_and_pipeline():

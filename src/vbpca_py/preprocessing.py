@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Literal, Protocol, Self, TypedDict, cast
 
 import numpy as np
 import scipy.sparse as sp
+from sklearn.utils import Tags  # type: ignore[import-untyped]  # noqa: TC002 - runtime annotation resolution
 
 from ._sparsity import like_input, to_csr
 from ._types import (
@@ -29,7 +30,6 @@ from ._types import (
 
 if TYPE_CHECKING:
     import numpy.typing as npt
-    from sklearn.utils import Tags  # type: ignore[import-untyped]
 
 from ._encoding_checks import detect_one_hot_blocks, encoding_warnings
 from ._missingness_checks import mcar_screen, missingness_summary, scale_warnings
@@ -2092,8 +2092,8 @@ def _log_ratio_basis(basis: object | None, n_parts: int) -> Float64Array:
         msg = f"basis must have shape {(n_parts, n_parts - 1)}, got {given.shape}"
         raise ValueError(msg)
     if not (
-        np.allclose(given.T @ given, np.eye(n_parts - 1), atol=1e-8)
-        and np.allclose(given.sum(axis=0), 0.0, atol=1e-8)
+        np.allclose(given.T @ given, np.eye(n_parts - 1), rtol=0.0, atol=1e-8)
+        and np.allclose(given.sum(axis=0), 0.0, rtol=0.0, atol=1e-8)
     ):
         msg = "basis must have orthonormal columns that each sum to zero"
         raise ValueError(msg)
@@ -2133,13 +2133,15 @@ class MissingAwareLogRatioTransformer(PreprocessorState):
         basis: Contrasts for ``"ilr"``, with shape ``(parts, parts - 1)`` and
             orthonormal columns that each sum to zero. In the default, coordinate
             ``k = 1, 2, ...`` is ``sqrt(k / (k + 1))`` times the mean logarithm of
-            the first ``k`` parts minus the logarithm of part ``k + 1``. Put parts
-            that are often missing last, because fewer coordinates use them.
+            the first ``k`` parts minus the logarithm of part ``k + 1``, and its
+            output name is ``ilr0`` for ``k = 1``. Put parts that are often missing
+            last, because fewer coordinates use them.
 
     Note:
         ``inverse_transform`` returns parts that sum to one, since the total of a
         row is not part of its log-ratios. Rows with a missing value are missing,
-        except with ``missing="observed"``, where the observed parts sum to one.
+        except with ``missing="observed"``, where the observed parts sum to one if
+        there are at least two.
 
     Examples:
         >>> import numpy as np
@@ -2199,6 +2201,14 @@ class MissingAwareLogRatioTransformer(PreprocessorState):
             msg = f"zero_replacement must be a positive number, got {value!r}"
             raise ValueError(msg)
 
+    def _check_current(self) -> None:
+        """Refuse parameters that were changed to invalid ones after the fit."""
+        self._check_fitted()
+        self._check_parameters()
+        if (self.method == "ilr") != hasattr(self, "basis_"):
+            msg = "method was changed after fit; call fit again"
+            raise ValueError(msg)
+
     def _logarithms(
         self, x: InputArray, mask: Mask | None
     ) -> tuple[Float64Array, BoolArray]:
@@ -2208,13 +2218,17 @@ class MissingAwareLogRatioTransformer(PreprocessorState):
         if self.missing == "error" and not observed.all():
             row, column = np.argwhere(~observed)[0]
             msg = (
-                f"Row {row} misses part {column}. Choose missing='propagate' or, for "
-                "'clr', missing='observed'"
+                f"Row {row} misses part {column} (NaN or masked). Choose "
+                "missing='propagate' or, for 'clr', missing='observed'"
             )
             raise ValueError(msg)
         values = np.where(observed, parts, 1.0)
         if np.any(values < 0):
-            msg = "Negative values in data: parts of a composition must be positive"
+            row, column = np.argwhere(values < 0)[0]
+            msg = (
+                "Negative values in data: parts of a composition must be positive, "
+                f"got {values[row, column]} in row {row}, part {column}"
+            )
             raise ValueError(msg)
         zero = values == 0
         if zero.any():
@@ -2269,7 +2283,7 @@ class MissingAwareLogRatioTransformer(PreprocessorState):
             Log-ratios of shape ``(rows, parts)`` for ``"clr"`` and
             ``(rows, parts - 1)`` for ``"ilr"``.
         """
-        self._check_fitted()
+        self._check_current()
         x = cast("InputArray", self._validate_input(x, mask, reset=False))
         logs, observed = self._logarithms(x, mask)
         if self.method == "ilr":
@@ -2310,13 +2324,15 @@ class MissingAwareLogRatioTransformer(PreprocessorState):
         Returns:
             Positive parts of shape ``(rows, parts)``.
         """
-        self._check_fitted()
+        self._check_current()
         n_parts = cast("int", self.n_features_in_)
         width = n_parts - 1 if self.method == "ilr" else n_parts
         z = cast("InputArray", self._validate_inverse(z, mask, width=width))
         ratios = np.asarray(z, dtype=float)
         observed = _ensure_mask(ratios, mask)
-        if self.missing != "observed":
+        if self.missing == "observed":
+            observed &= observed.sum(axis=1, keepdims=True) >= 2
+        else:
             observed = np.broadcast_to(
                 observed.all(axis=1, keepdims=True), (len(ratios), n_parts)
             )

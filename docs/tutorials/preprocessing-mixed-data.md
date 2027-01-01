@@ -219,7 +219,7 @@ A missing part needs a decision, so the default refuses it:
 | --- | --- | --- |
 | `"error"` (default) | Refused | Refused |
 | `"propagate"` | The complete row becomes missing | Only coordinates that use the part become missing |
-| `"observed"` | Ratios to the mean of the observed parts | Not available |
+| `"observed"` | Ratios to the geometric mean of the observed parts | Not available |
 
 In the example, the last row keeps its first coordinate, which compares the first two
 parts. Put parts that are often missing in the last columns, so that more coordinates stay
