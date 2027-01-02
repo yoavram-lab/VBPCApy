@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from numbers import Integral
-from typing import Self
+from typing import Self, cast
 
 import numpy as np
 import scipy.sparse as sp
@@ -19,7 +20,9 @@ from ._factorial import (
     project,
     still_growing,
 )
+from ._fit_record import _plain
 from ._memory import check_dense_output_budget, resolve_max_dense_bytes
+from ._projection import ProjectionPosterior
 from ._types import Float64Array, IndexArray, Matrix  # noqa: TC001 - runtime annotation resolution
 from ._validation import require_training_observations, validate_rank
 
@@ -84,6 +87,12 @@ class FactorialVBPCA(LinearGaussianEstimator):
         converged_: Whether the ``tol`` rule stopped the fit before
             ``maxiters``. It means that the last change was small, not that
             the remaining distance to the solution is.
+        convergence_reason_: ``"objective"`` if the stopping rule fired, or
+            ``"maxiters"`` if all requested iterations ran.
+        data_scale_: Overall observed RMS used to standardize this fit.
+        settings_: Versioned JSON-compatible snapshot of the resolved parameters,
+            initial random-generator state, data scale and termination details.
+            Automatic thread counts can vary by sweep and are not measured.
 
     References:
         Ilin, A. and Raiko, T. (2010). Practical Approaches to Principal
@@ -116,6 +125,9 @@ class FactorialVBPCA(LinearGaussianEstimator):
     objective_: Float64Array
     n_iter_: int
     converged_: bool
+    convergence_reason_: str
+    data_scale_: float
+    settings_: dict[str, object]
 
     def __init__(  # noqa: PLR0913 - sklearn exposes parameters individually
         self,
@@ -243,12 +255,43 @@ class FactorialVBPCA(LinearGaussianEstimator):
         state = self._initial_state(rows.shape, rank, mean / scale)
         self._run(rows, state, priors)
         self._publish(state, scale)
+        self.data_scale_ = scale
+        self.convergence_reason_ = "objective" if self.converged_ else "maxiters"
+        self.settings_ = {
+            "schema_version": 1,
+            "vbpca_py": version("vbpca_py"),
+            "estimator": "FactorialVBPCA",
+            "parameters": {
+                "n_components": rank,
+                "bias": bool(self.bias),
+                "maxiters": int(self.maxiters),
+                "tol": float(self.tol),
+                "niter_broadprior": priors.warmup,
+                "hp_va": priors.hp_va,
+                "hp_vb": priors.hp_vb,
+                "hp_v": priors.hp_v,
+                "va_init": float(self.va_init),
+                "num_cpu": None if self.num_cpu is None else int(self.num_cpu),
+                "max_dense_bytes": resolve_max_dense_bytes(self.max_dense_bytes),
+            },
+            "initial_random_state": self._initial_random_state_,
+            "data_scale": scale,
+            "mask": mask is not None,
+            "n_observed": int(rows.nnz),
+            "n_iter": self.n_iter_,
+            "convergence_reason": self.convergence_reason_,
+            "thread_policy": "automatic per sweep"
+            if _threads(self.num_cpu) <= 0
+            else "explicit",
+            "objective_units": "internally scaled data",
+        }
         return self
 
     def _initial_state(
         self, shape: tuple[int, int], rank: int, mean: Float64Array
     ) -> FactorialState:
         rng = np.random.default_rng(self.random_state)
+        self._initial_random_state_ = _plain(rng.bit_generator.state)
         n_samples, n_features = shape
         loadings = np.linalg.qr(rng.normal(size=(n_features, rank)))[0]
         return FactorialState(
@@ -324,9 +367,40 @@ class FactorialVBPCA(LinearGaussianEstimator):
         Returns:
             Score means of shape (n_samples, n_components).
         """
+        means, _ = self._project(X, mask, covariance=False)
+        return means
+
+    def transform_posterior(
+        self, X: object, *, mask: object | None = None
+    ) -> ProjectionPosterior:
+        """Return conditional score means and full covariances for new rows.
+
+        The fixed loading posterior contributes its second moments to the
+        Gaussian precision. The resulting conditional score covariance is full,
+        even though the training posterior stores independent score variances.
+        This is a variational conditional approximation, not an integration of
+        the exact joint posterior over fitted loadings and scores.
+
+        Args:
+            X: Samples x features table in the fitted feature order.
+            mask: Optional observation mask, as in ``transform``.
+
+        Returns:
+            Fresh owned means (n,q) and covariances (n,q,q). Wholly missing
+            rows retain zero means and identity covariance from the score prior.
+
+        Invalid observations or an exceeded combined output budget raise ValueError.
+        """
+        means, covariance = self._project(X, mask, covariance=True)
+        return ProjectionPosterior(means, cast("Float64Array", covariance))
+
+    def _project(
+        self, X: object, mask: object | None, *, covariance: bool
+    ) -> tuple[Float64Array, Float64Array | None]:
         rows = _observed_csr(self._projection_input(X, mask))
+        rank = self.components_.shape[0]
         check_dense_output_budget(
-            (rows.shape[0], self.components_.shape[0]),
+            (rows.shape[0], rank + rank * rank if covariance else rank),
             resolve_max_dense_bytes(self.max_dense_bytes),
             operation="Conditional projection outputs",
         )
@@ -336,6 +410,7 @@ class FactorialVBPCA(LinearGaussianEstimator):
             self.components_variance_.T,
             self.mean_,
             self.noise_variance_,
+            covariance=covariance,
         )
 
     def _cell_variance(self, rows: IndexArray, columns: IndexArray) -> Float64Array:
