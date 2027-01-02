@@ -19,6 +19,9 @@ and [assumptions and limitations](https://yoavram-lab.github.io/VBPCApy/dev/limi
 
 ## Install and try it
 
+Compatibility checks cover scikit-learn 1.8 and 1.10, including both native
+estimators. `FactorialVBPCA.transform` honors the configured dense-output budget.
+
 ```bash
 pip install vbpca-py
 ```

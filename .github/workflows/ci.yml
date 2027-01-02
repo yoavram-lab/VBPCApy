@@ -227,7 +227,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sklearn-version: ["1.8.0", "1.9.1"]
+        sklearn-version: ["1.8.0", "1.10.0"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -239,11 +239,19 @@ jobs:
       - name: Sync environment
         run: uv sync --extra dev --extra plot --python 3.12
       - name: Install the supported sklearn version
-        run: uv pip install "scikit-learn==${{ matrix.sklearn-version }}"
+        run: |
+          uv pip install "scikit-learn==${{ matrix.sklearn-version }}"
+          uv build --wheel --out-dir dist-sklearn
+          uv pip install --reinstall --no-deps dist-sklearn/*.whl
+      - name: Require the installed wheel
+        run: >-
+          .venv/bin/python -c 'from pathlib import Path; import vbpca_py;
+          assert not Path(vbpca_py.__file__).resolve().is_relative_to(Path.cwd() / "src")'
       - name: Native estimator and parameter contracts
         run: >-
           .venv/bin/python -m pytest -q
           tests/test_native_estimator.py tests/test_configuration.py
+          tests/test_factorial.py
           tests/test_sklearn_compat.py tests/test_probe_coverage.py
           tests/test_preprocessor_state.py
           tests/test_preprocessor_validation.py
@@ -305,7 +313,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sklearn-version: ["1.8.0", "1.9.1"]
+        sklearn-version: ["1.8.0", "1.10.0"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4

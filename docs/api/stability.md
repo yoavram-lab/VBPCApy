@@ -24,7 +24,7 @@ The public interface consists of
 
 - the modules whose names do not begin with an underscore: `vbpca_py`,
   `vbpca_py.configuration`, `vbpca_py.defaults`, `vbpca_py.encoding`,
-  `vbpca_py.estimators`, `vbpca_py.legacy`, `vbpca_py.masking`,
+  `vbpca_py.estimators`, `vbpca_py.factorial`, `vbpca_py.legacy`, `vbpca_py.masking`,
   `vbpca_py.model_selection`, `vbpca_py.options`, `vbpca_py.plotting`,
   `vbpca_py.preprocessing`, `vbpca_py.raw_model_selection` and
   `vbpca_py.results`, and the names in them that do not begin with an
@@ -68,7 +68,9 @@ libraries.
   [`griffe check`](https://mkdocstrings.github.io/griffe/guide/users/checking/),
   which reports removed or renamed public objects and changed signatures. An
   intended breaking change must carry the `breaking-change` label and a
-  changelog entry.
+  list entry under **Breaking changes** in the changelog's **Unreleased** section.
+  The baseline is GitHub's latest published stable release; local tags and
+  prerelease tags do not select it.
 
 ## The legacy adapter
 

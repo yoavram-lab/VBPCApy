@@ -19,6 +19,7 @@ from ._factorial import (
     project,
     still_growing,
 )
+from ._memory import check_dense_output_budget, resolve_max_dense_bytes
 from ._types import Float64Array, IndexArray, Matrix  # noqa: TC001 - runtime annotation resolution
 from ._validation import require_training_observations, validate_rank
 
@@ -324,6 +325,11 @@ class FactorialVBPCA(LinearGaussianEstimator):
             Score means of shape (n_samples, n_components).
         """
         rows = _observed_csr(self._projection_input(X, mask))
+        check_dense_output_budget(
+            (rows.shape[0], self.components_.shape[0]),
+            resolve_max_dense_bytes(self.max_dense_bytes),
+            operation="Conditional projection outputs",
+        )
         return project(
             CompressedRows.from_csr(rows),
             self.components_.T,
