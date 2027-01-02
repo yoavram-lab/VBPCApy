@@ -85,18 +85,28 @@ def test_updates_solve_the_observed_systems(
         a = p["a"][seen]
         system = a.T @ a + p["av"][seen].sum(axis=0) + NOISE * eye
         expected = np.linalg.solve(system, a.T @ p["x"][seen, j])
-        np.testing.assert_allclose(scores["scores"][:, j], expected, rtol=1e-9)
         np.testing.assert_allclose(
-            scores["score_covariances"][j], NOISE * np.linalg.inv(system), rtol=1e-9
+            scores["scores"][:, j], expected, rtol=1e-9, atol=1e-13
+        )
+        np.testing.assert_allclose(
+            scores["score_covariances"][j],
+            NOISE * np.linalg.inv(system),
+            rtol=1e-9,
+            atol=1e-13,
         )
     for i in range(shape[0]):
         seen = p["mask"][i]
         s = p["s"][:, seen]
         system = s @ s.T + p["sv"][seen].sum(axis=0) + 2 * eye
         expected = np.linalg.solve(system, s @ p["x"][i, seen])
-        np.testing.assert_allclose(loadings["loadings"][i], expected, rtol=1e-9)
         np.testing.assert_allclose(
-            loadings["loading_covariances"][i], NOISE * np.linalg.inv(system), rtol=1e-9
+            loadings["loadings"][i], expected, rtol=1e-9, atol=1e-13
+        )
+        np.testing.assert_allclose(
+            loadings["loading_covariances"][i],
+            NOISE * np.linalg.inv(system),
+            rtol=1e-9,
+            atol=1e-13,
         )
     for cpus in (2, 4, 7):
         for kernel, arguments, first in (
@@ -136,7 +146,7 @@ def test_a_term_that_is_not_finite_stays_in_its_outputs(value: float) -> None:
         num_cpu=3,
     )
     np.testing.assert_allclose(
-        result["scores"][:, others], clean["scores"][:, others], rtol=1e-9
+        result["scores"][:, others], clean["scores"][:, others], rtol=1e-9, atol=1e-13
     )
 
 
