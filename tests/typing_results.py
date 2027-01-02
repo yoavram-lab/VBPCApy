@@ -4,7 +4,7 @@ from typing import assert_type
 
 import numpy as np
 
-from vbpca_py import LearningCurve, PCAResult, ProjectionPosterior
+from vbpca_py import FactorialVBPCA, LearningCurve, PCAResult, ProjectionPosterior
 from vbpca_py.estimators import VBPCA
 from vbpca_py.legacy import pca_full
 from vbpca_py.results import Float64Array
@@ -223,7 +223,7 @@ def check_numerical_helper_contracts() -> None:
     assert_type(observed, BoolArray)
 
 
-def check_native_projection_types(estimator: VBPCA) -> None:
+def check_native_projection_types(estimator: VBPCA | FactorialVBPCA) -> None:
     assert_type(estimator.transform(np.ones((3, 4))), Float64Array)
     assert_type(estimator.inverse_transform(np.ones((3, 1))), Float64Array)
     assert_type(estimator.transform_posterior(np.ones((3, 4))), ProjectionPosterior)
@@ -232,6 +232,10 @@ def check_native_projection_types(estimator: VBPCA) -> None:
     assert_type(posterior.covariance, Float64Array)
     assert_type(estimator.score_samples(np.ones((3, 4))), Float64Array)
     assert_type(estimator.score(np.ones((3, 4))), float)
+    assert_type(
+        estimator.predict_new_cells(np.ones((3, 4)), [0], [1]),
+        Float64Array | tuple[Float64Array, Float64Array],
+    )
     posterior.mean = np.zeros((3, 1))  # type: ignore[misc]
 
 

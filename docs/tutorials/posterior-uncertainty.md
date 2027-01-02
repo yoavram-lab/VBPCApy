@@ -1,5 +1,38 @@
 # Uncertainty for missing cells and new rows
 
+For selected cells of new rows, both native estimators provide
+`predict_new_cells(X_new, rows, columns, return_variance=True)`. It returns
+approximate signal means and variances; `variance_kind="observation"` adds the
+fitted observation-noise variance. It conditions on the observed input cells,
+so hide a target cell and its encoded variable block before validating it.
+Chosen training cells instead use `predict_cells`, whose score posterior was
+estimated jointly during fitting. These two operations can give different
+answers on the same numerical table.
+
+The output arrays preserve request order and duplicates. Only requested rows
+are projected, in bounded blocks; a full reconstruction or all-row latent
+covariance bank is not materialized. `max_dense_bytes` counts the combined
+returned mean/variance arrays, rather than peak process memory.
+
+```python
+import numpy as np
+from vbpca_py import VBPCA, FactorialVBPCA
+
+training = np.random.default_rng(9).normal(size=(20, 5))
+new_rows = np.array([[0.0, np.nan, 0.5, -0.2, 1.0]])
+for estimator in (VBPCA, FactorialVBPCA):
+    fitted = estimator(
+        2, maxiters=4, niter_broadprior=0, random_state=3, num_cpu=1
+    ).fit(training)
+    means, variances = fitted.predict_new_cells(
+        new_rows, [0], [1], return_variance=True, variance_kind="observation"
+    )
+    assert means.shape == variances.shape == (1,)
+```
+
+This small capped fit demonstrates the interface; fit quality needs a separate
+convergence assessment.
+
 VBPCApy returns uncertainty about the reconstructed signal separately from
 uncertainty about a noisy observation. This example uses the existing public
 fit diagnostics and conditional projection record to show that distinction.

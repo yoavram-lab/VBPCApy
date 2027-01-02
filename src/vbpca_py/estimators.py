@@ -681,6 +681,33 @@ class VBPCA(LinearGaussianEstimator, TypedEstimator):
             variance += np.asarray(self._muv).reshape(-1)[columns]
         return variance
 
+    def _project_validated(
+        self, data: Matrix, *, covariance: bool, max_dense_bytes: int | None
+    ) -> tuple[Float64Array, Float64Array | None]:
+        return project_rows(
+            data,
+            self.components_.T,
+            self.mean_,
+            self.noise_variance_,
+            self._av,
+            covariance=covariance,
+            max_dense_bytes=max_dense_bytes,
+        )
+
+    def _conditional_cell_variance(
+        self, scores: Float64Array, covariance: Float64Array, columns: IndexArray
+    ) -> Float64Array:
+        weights = self.components_[:, columns].T
+        variance: Float64Array = np.einsum("nk,nkl,nl->n", weights, covariance, weights)
+        if self._av is not None:
+            shape = (columns.size, weights.shape[1], weights.shape[1])
+            loading = np.asarray([self._av[j] for j in columns]).reshape(shape)
+            moment = covariance + scores[:, :, None] * scores[:, None, :]
+            variance += np.einsum("nkl,nkl->n", loading, moment)
+        if np.size(self._muv):
+            variance += np.asarray(self._muv).reshape(-1)[columns]
+        return variance
+
     def fit_transform(
         self,
         X: object,

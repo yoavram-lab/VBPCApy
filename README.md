@@ -65,6 +65,15 @@ training folds. These short fits still serve only as interface examples.
 
 ## Learn the workflow
 
+Use `predict_cells` for chosen cells of the training posterior and
+`predict_new_cells` for chosen cells of new rows. The latter can return signal
+or observation variance without forming a full reconstructed table. Withhold
+the target cells from its input when evaluating predictive accuracy.
+
+Both native estimators provide `transform_posterior` for conditional score
+means and covariances of new rows. `FactorialVBPCA.settings_` also records its
+resolved fit settings, internal scale and stopping reason for JSON export.
+
 - [Quick start](https://yoavram-lab.github.io/VBPCApy/dev/getting-started/quickstart/): dense and sparse observations, masks and outputs.
 - [Preprocessing mixed tables](https://yoavram-lab.github.io/VBPCApy/dev/tutorials/preprocessing-mixed-data/): encoding, scaling and reconstruction.
 - [scikit-learn recipes](https://yoavram-lab.github.io/VBPCApy/dev/howto/sklearn-recipes/): Pipeline, ColumnTransformer, grid search, row validation and output names.

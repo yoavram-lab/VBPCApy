@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Literal, cast
 
 import numpy as np
+import scipy.sparse as sp
 from scipy.linalg import solve_triangular
 from sklearn.utils import Tags  # type: ignore[import-untyped]  # noqa: TC002 - runtime annotation resolution
 from sklearn.utils.validation import check_array, check_is_fitted, validate_data  # type: ignore[import-untyped]
@@ -30,6 +31,7 @@ from ._validation import check_raw_sparse_observations, observed_matrix
 
 # Cells evaluated at once by ``predict_cells``.
 _CELL_BLOCK = 65_536
+_MOMENT_BLOCK = 1 << 20
 
 
 class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
@@ -168,6 +170,92 @@ class LinearGaussianEstimator(FeatureNamesMixin, TypedEstimator):
 
     def _cell_variance(self, rows: IndexArray, columns: IndexArray) -> Float64Array:
         """Return the posterior variance of the reconstruction of checked cells."""
+        raise NotImplementedError
+
+    def predict_new_cells(  # noqa: PLR0913 - observation metadata and output controls
+        self,
+        X: object,
+        rows: object,
+        columns: object,
+        *,
+        mask: object | None = None,
+        return_variance: bool = False,
+        variance_kind: Literal["signal", "observation"] = "signal",
+    ) -> Float64Array | tuple[Float64Array, Float64Array]:
+        """Predict chosen cells of new rows under the fitted factor posterior.
+
+        Rows are conditioned on their observed input features. To validate a
+        cell prediction, withhold that cell (and its encoded variable block)
+        from ``X`` or ``mask`` first. Training ``predict_cells`` instead uses
+        the joint training score posterior and can give different answers.
+
+        Args:
+            X: Samples x features observations in the fitted feature order.
+            rows: Integer row indices in X, one per requested cell.
+            columns: Integer feature indices paired with rows.
+            mask: Optional aligned observation mask, as in transform.
+            return_variance: Return approximate posterior variances as well.
+            variance_kind: ``"signal"`` for reconstructed latent values, or
+                ``"observation"`` to add fitted observation noise.
+
+        Returns:
+            One mean per requested cell, or a pair of means and variances.
+            Order and duplicate requests are preserved. Arrays are owned and
+            their combined storage is checked against max_dense_bytes. Work
+            proceeds in bounded blocks without a full reconstructed table.
+
+        Raises:
+            ValueError: Indices, variance kind, observations or output budget
+                are invalid.
+        """
+        if variance_kind not in {"signal", "observation"}:
+            msg = "variance_kind must be 'signal' or 'observation'"
+            raise ValueError(msg)
+        data = self._projection_input(X, mask)
+        i = _cell_index(rows, "rows", data.shape[0])
+        j = _cell_index(columns, "columns", data.shape[1])
+        if i.shape != j.shape:
+            msg = "rows and columns must have the same length"
+            raise ValueError(msg)
+        check_dense_output_budget(
+            (i.size, 1),
+            resolve_max_dense_bytes(self.max_dense_bytes),
+            arrays=2 if return_variance else 1,
+            operation="New-row cell prediction outputs",
+        )
+        values = np.empty(i.size, dtype=np.float64)
+        variances = np.empty(i.size if return_variance else 0, dtype=np.float64)
+        rank = self.components_.shape[0]
+        block = min(_CELL_BLOCK, max(1, _MOMENT_BLOCK // max(1, rank * rank)))
+        if not sp.issparse(data):
+            block = min(block, max(1, _MOMENT_BLOCK // data.shape[1]))
+        for start in range(0, i.size, block):
+            part = slice(start, start + block)
+            unique, inverse = np.unique(i[part], return_inverse=True)
+            means, covariance = self._project_validated(
+                data[unique], covariance=return_variance, max_dense_bytes=None
+            )
+            scores = means[inverse]
+            weights = self.components_[:, j[part]].T
+            values[part] = np.einsum("nk,nk->n", scores, weights) + self.mean_[j[part]]
+            if return_variance:
+                variances[part] = self._conditional_cell_variance(
+                    scores, cast("Float64Array", covariance)[inverse], j[part]
+                )
+                if variance_kind == "observation":
+                    variances[part] += self.noise_variance_
+        return (values, variances) if return_variance else values
+
+    def _project_validated(
+        self, data: Matrix, *, covariance: bool, max_dense_bytes: int | None
+    ) -> tuple[Float64Array, Float64Array | None]:
+        """Project already validated observations with the chosen output limit."""
+        raise NotImplementedError
+
+    def _conditional_cell_variance(
+        self, scores: Float64Array, covariance: Float64Array, columns: IndexArray
+    ) -> Float64Array:
+        """Contract conditional score and fitted loading moments for chosen cells."""
         raise NotImplementedError
 
     def get_covariance(self) -> Float64Array:

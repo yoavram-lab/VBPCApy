@@ -9,6 +9,7 @@ and its stopping reason do not establish statistical calibration.
       inherited_members:
         - inverse_transform
         - predict_cells
+        - predict_new_cells
         - get_covariance
         - get_precision
         - score_samples
@@ -26,6 +27,7 @@ coverage and new-row latent covariance, see the
       inherited_members:
         - inverse_transform
         - predict_cells
+        - predict_new_cells
         - get_covariance
         - get_precision
         - score_samples
@@ -34,6 +36,20 @@ coverage and new-row latent covariance, see the
 
 See [Factorial posterior](../concepts/algorithm.md#factorial-posterior-vbpcad)
 for the model and for how it differs from `VBPCA`.
+
+`FactorialVBPCA.transform_posterior` returns conditional means and full latent
+covariances for new rows, in the same `ProjectionPosterior` format as `VBPCA`.
+These covariances differ from its diagonal training variances. Both methods
+include the fitted loading second moments in the conditional precision; they
+do not integrate the exact joint posterior over loadings and scores.
+
+After a factorial fit, `settings_` is a versioned JSON-compatible snapshot of
+its resolved parameters, initial random-generator state, internal data scale and
+termination details. `data_scale_` is the observed RMS divisor and
+`convergence_reason_` is `"objective"` or `"maxiters"`. The recorded thread
+policy distinguishes an explicit request from automatic per-sweep choices;
+actual worker counts are not measured. This record is not a checkpoint or a
+replacement for retaining input data and software/dependency versions.
 
 ## Conditional projection records
 

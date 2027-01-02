@@ -202,13 +202,15 @@ def _update_mean(
     return np.maximum(squared, 0.0), state.mean_var
 
 
-def project(
+def project(  # noqa: PLR0913, PLR0914 - fixed posterior inputs and bounded block solves
     rows: CompressedRows,
     loadings: Float64Array,
     loadings_var: Float64Array,
     mean: Float64Array,
     noise_var: float,
-) -> Float64Array:
+    *,
+    covariance: bool = False,
+) -> tuple[Float64Array, Float64Array | None]:
     """Return score means for new rows with everything else fixed.
 
     With the loadings fixed, a row's score means minimize a convex quadratic.
@@ -218,8 +220,9 @@ def project(
     """
     n_rows, rank = rows.indptr.size - 1, loadings.shape[1]
     means = np.zeros((n_rows, rank))
+    covariances = np.empty((n_rows, rank, rank)) if covariance else None
     if not rank:
-        return means
+        return means, covariances
     diagonal = np.arange(rank)
     block = max(1, _PROJECTION_BLOCK // rank**2)
     for start in range(0, n_rows, block):
@@ -241,7 +244,16 @@ def project(
         system[:, diagonal, diagonal] += rank * np.finfo(np.float64).eps
         solved = np.linalg.solve(system, (target / size)[:, :, None])[:, :, 0]
         means[start:stop] = solved / size
-    return means
+        if covariances is not None:
+            inverse = np.linalg.solve(
+                system, np.broadcast_to(np.eye(rank), system.shape)
+            )
+            covariances[start:stop] = (
+                noise_var * inverse / size[:, :, None] / size[:, None, :]
+            )
+            empty = np.diff(rows.indptr[start : stop + 1]) == 0
+            covariances[start:stop][empty] = np.eye(rank)
+    return means, covariances
 
 
 def component_sizes(state: FactorialState) -> Float64Array:
