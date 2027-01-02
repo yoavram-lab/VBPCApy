@@ -22,7 +22,14 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   less memory. The rotation in each iteration uses several threads, and the covariances
   are no longer copied for each step. With 8,000 rows, 200 columns, 64 components and 10%
   missing values, an iteration takes about half the time and the peak is 250 MiB lower.
-  The results are bit-identical (#418).
+  The rotation does not change any bit of the results (#418).
+- Fits of dense data with about 30% or more missing values are faster, and with many rows
+  from about 10%. The sums of covariances over the observed values are matrix products. A
+  fit with 8,000 rows, 200 columns, 64 components and 50% missing values takes about half
+  the time. **Results change in the last digits**: reconstructions agree with the earlier
+  ones within a relative difference of 1e-13 in the compared fits, and the sign of a
+  component can change. Where the products are used, results no longer depend on the
+  number of threads (#418).
 
 ## [0.7.0] - 2027-01-01
 

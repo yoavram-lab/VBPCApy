@@ -12,6 +12,7 @@
 #include <thread>
 
 
+#include "masked_product.h"
 #include "symmetric_accumulate.h"
 #include "thread_limits.h"
 #include "thread_workers.h"
@@ -186,6 +187,16 @@ py::dict inspect_dense_input_views(
     return out;
 }
 
+
+// How many cells the accumulation visits: observed, or missing for a complement.
+double selected_cells(const MaskView &mask, bool use_complement) {
+    long long observed = 0;
+    for (int j = 0; j < mask.cols; ++j) {
+        for (int i = 0; i < mask.rows; ++i) observed += mask.observed(i, j) ? 1 : 0;
+    }
+    const double cells = static_cast<double>(mask.rows) * mask.cols;
+    return use_complement ? cells - observed : static_cast<double>(observed);
+}
 
 Eigen::LLT<Eigen::MatrixXd> stable_llt(Eigen::MatrixXd mat) {
     // Symmetrize to avoid tiny asymmetries from prior operations.
@@ -365,6 +376,13 @@ py::dict score_update_dense_masked_nopattern(
 
     const Eigen::MatrixXd identity = Eigen::MatrixXd::Identity(n_components, n_components);
 
+    // The product adds the observed cells themselves, so it needs no complement.
+    const bool use_product =
+        av_ptr != nullptr && vbpca_linalg::MaskedProduct::worthwhile(
+                                 selected_cells(mask, use_complement),
+                                 n_features, n_samples, n_components);
+    use_complement = use_complement && !use_product;
+
     Eigen::MatrixXd complete_precision;
     Eigen::MatrixXd complete_rhs;
     if (use_complement) {
@@ -386,14 +404,35 @@ py::dict score_update_dense_masked_nopattern(
         }
     }
 
-    const int actual_threads = vbpca_threads::resolve_thread_count(num_cpu, n_samples);
+    const int batch = use_product ? vbpca_linalg::MaskedProduct::kOutputs : 1;
+    const int n_batches = (n_samples - 1) / batch + 1;
+    const int actual_threads = vbpca_threads::resolve_thread_count(num_cpu, n_batches);
 
-    auto worker = [&](int start, int end) {
-        vbpca_linalg::OuterAccumulator outer(n_components, n_features);
+    auto worker = [&](int first_batch, int last_batch) {
+        const int start = first_batch * batch;
+        const int end = std::min(n_samples, last_batch * batch);
+        vbpca_linalg::OuterAccumulator outer(n_components, use_product ? 1 : n_features);
+        vbpca_linalg::MaskedProduct product(
+            use_product ? n_components : 0, use_product ? n_features : 0);
         Eigen::VectorXd component(n_components);
         Eigen::VectorXd rhs(n_components);
         const double direction = use_complement ? -1.0 : 1.0;
         for (int j = start; j < end; ++j) {
+            if (use_product && (j - start) % batch == 0) {
+                const std::size_t size = static_cast<std::size_t>(n_components) * n_components;
+                product.compute(
+                    n_features, std::min(batch, end - j),
+                    [&](Eigen::Index i, double *out) {
+                        for (int r = 0; r < n_components; ++r) {
+                            component(r) = loadings(static_cast<int>(i), r);
+                        }
+                        product.pack_covariance(out, av_ptr + i * size, n_components);
+                        product.add_outer(out, component, n_components);
+                    },
+                    [&](Eigen::Index i, int output) {
+                        return mask.observed(static_cast<int>(i), j + output);
+                    });
+            }
             Eigen::MatrixXd psi =
                 use_complement ? complete_precision : noise_var * identity;
             if (use_complement) {
@@ -410,9 +449,11 @@ py::dict score_update_dense_masked_nopattern(
                 for (int r = 0; r < n_components; ++r) {
                     component(r) = loadings(i, r);
                 }
-                outer.add(psi, component, direction);
                 rhs.noalias() += direction * x_data(i, j) * component;
-
+                if (use_product) {
+                    continue;
+                }
+                outer.add(psi, component, direction);
                 if (av_ptr != nullptr) {
                     const std::size_t base =
                         static_cast<std::size_t>(i) * static_cast<std::size_t>(n_components) *
@@ -421,7 +462,11 @@ py::dict score_update_dense_masked_nopattern(
                 }
             }
 
-            outer.finish(psi, direction);
+            if (use_product) {
+                product.add_to(psi, (j - start) % batch);
+            } else {
+                outer.finish(psi, direction);
+            }
             const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(psi));
             scores.col(j) = llt.solve(rhs);
 
@@ -443,7 +488,7 @@ py::dict score_update_dense_masked_nopattern(
 
     {
         py::gil_scoped_release release;
-        vbpca_threads::parallel_ranges(n_samples, actual_threads, worker);
+        vbpca_threads::parallel_ranges(n_batches, actual_threads, worker);
     }
 
     py::dict out;
@@ -529,6 +574,12 @@ py::dict loadings_update_dense_masked_nopattern(
 
     const Eigen::MatrixXd identity = Eigen::MatrixXd::Identity(n_components, n_components);
 
+    const bool use_product =
+        sv_ptr != nullptr && vbpca_linalg::MaskedProduct::worthwhile(
+                                 selected_cells(mask, use_complement),
+                                 n_samples, n_features, n_components);
+    use_complement = use_complement && !use_product;
+
     Eigen::MatrixXd complete_second_moment;
     Eigen::MatrixXd complete_rhs;
     if (use_complement) {
@@ -549,14 +600,35 @@ py::dict loadings_update_dense_masked_nopattern(
         }
     }
 
-    const int actual_threads = vbpca_threads::resolve_thread_count(num_cpu, n_features);
+    const int batch = use_product ? vbpca_linalg::MaskedProduct::kOutputs : 1;
+    const int n_batches = (n_features - 1) / batch + 1;
+    const int actual_threads = vbpca_threads::resolve_thread_count(num_cpu, n_batches);
 
-    auto worker = [&](int start, int end) {
-        vbpca_linalg::OuterAccumulator outer(n_components, n_samples);
+    auto worker = [&](int first_batch, int last_batch) {
+        const int start = first_batch * batch;
+        const int end = std::min(n_features, last_batch * batch);
+        vbpca_linalg::OuterAccumulator outer(n_components, use_product ? 1 : n_samples);
+        vbpca_linalg::MaskedProduct product(
+            use_product ? n_components : 0, use_product ? n_samples : 0);
         Eigen::VectorXd component(n_components);
         Eigen::VectorXd rhs(n_components);
         const double direction = use_complement ? -1.0 : 1.0;
         for (int i = start; i < end; ++i) {
+            if (use_product && (i - start) % batch == 0) {
+                const std::size_t size = static_cast<std::size_t>(n_components) * n_components;
+                product.compute(
+                    n_samples, std::min(batch, end - i),
+                    [&](Eigen::Index j, double *out) {
+                        for (int r = 0; r < n_components; ++r) {
+                            component(r) = scores(r, static_cast<int>(j));
+                        }
+                        product.pack_covariance(out, sv_ptr + j * size, n_components);
+                        product.add_outer(out, component, n_components);
+                    },
+                    [&](Eigen::Index j, int output) {
+                        return mask.observed(i + output, static_cast<int>(j));
+                    });
+            }
             Eigen::MatrixXd phi(n_components, n_components);
             for (int r = 0; r < n_components; ++r) {
                 for (int c = 0; c < n_components; ++c) {
@@ -578,9 +650,11 @@ py::dict loadings_update_dense_masked_nopattern(
                 for (int r = 0; r < n_components; ++r) {
                     component(r) = scores(r, j);
                 }
-                outer.add(phi, component, direction);
                 rhs.noalias() += direction * x_data(i, j) * component;
-
+                if (use_product) {
+                    continue;
+                }
+                outer.add(phi, component, direction);
                 if (sv_ptr != nullptr) {
                     const std::size_t base =
                         static_cast<std::size_t>(j) * static_cast<std::size_t>(n_components) *
@@ -589,7 +663,11 @@ py::dict loadings_update_dense_masked_nopattern(
                 }
             }
 
-            outer.finish(phi, direction);
+            if (use_product) {
+                product.add_to(phi, (i - start) % batch);
+            } else {
+                outer.finish(phi, direction);
+            }
             const Eigen::LLT<Eigen::MatrixXd> llt = stable_llt(std::move(phi));
             loadings.row(i) = llt.solve(rhs).transpose();
 
@@ -611,7 +689,7 @@ py::dict loadings_update_dense_masked_nopattern(
 
     {
         py::gil_scoped_release release;
-        vbpca_threads::parallel_ranges(n_features, actual_threads, worker);
+        vbpca_threads::parallel_ranges(n_batches, actual_threads, worker);
     }
 
     py::dict out;

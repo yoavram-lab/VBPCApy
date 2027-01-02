@@ -12,6 +12,7 @@
 #include <thread>
 #include <vector>
 
+#include "masked_product.h"
 #include "symmetric_accumulate.h"
 #include "thread_limits.h"
 #include "thread_workers.h"
@@ -141,6 +142,78 @@ double grouped_sum(const Grouping &g, int start, int end) {
     return total;
 }
 
+// One run of observations that share the own index.
+struct Run {
+    int begin;
+    int end;
+};
+
+// Whether no run contains one cell twice, which a 0/1 matrix cannot express.
+bool distinct_cells(const Grouping &g, const std::vector<Run> &runs, int n_other) {
+    std::vector<int> last(static_cast<std::size_t>(n_other), -1);
+    for (std::size_t r = 0; r < runs.size(); ++r) {
+        for (int p = runs[r].begin; p < runs[r].end; ++p) {
+            int &seen = last[static_cast<std::size_t>(g.other_index[p])];
+            if (seen == static_cast<int>(r)) return false;
+            seen = static_cast<int>(r);
+        }
+    }
+    return true;
+}
+
+// The same sums for batches of runs, each batch with two matrix products. Writes
+// the total of each run, so that the caller adds them in one order.
+void product_sums(
+    const Grouping &g, const std::vector<Run> &runs, Eigen::Index n_other,
+    int first_run, int last_run, double *totals
+) {
+    const Eigen::Index rank = g.rank;
+    const Eigen::Index size = rank * rank;
+    constexpr int batch = vbpca_linalg::MaskedProduct::kOutputs;
+    vbpca_linalg::MaskedProduct covariances(rank, n_other);
+    vbpca_linalg::MaskedProduct outers(g.own_cov == nullptr ? 0 : rank, n_other);
+    Eigen::Matrix<unsigned char, Eigen::Dynamic, Eigen::Dynamic> observed(n_other, batch);
+    Eigen::MatrixXd sum(rank, rank);
+    for (int start = first_run; start < last_run; start += batch) {
+        const int count = std::min(batch, last_run - start);
+        observed.setZero();
+        for (int r = 0; r < count; ++r) {
+            const Run &run = runs[static_cast<std::size_t>(start + r)];
+            for (int p = run.begin; p < run.end; ++p) observed(g.other_index[p], r) = 1;
+        }
+        const auto select = [&](Eigen::Index item, int r) { return observed(item, r) != 0; };
+        covariances.compute(
+            n_other, count,
+            [&](Eigen::Index item, double *out) {
+                covariances.pack_covariance(out, g.other_cov + item * size, rank);
+            },
+            select);
+        if (g.own_cov != nullptr) {
+            outers.compute(
+                n_other, count,
+                [&](Eigen::Index item, double *out) {
+                    std::fill(out, out + rank * (rank + 1) / 2, 0.0);
+                    outers.add_outer(out, ConstVector(g.other_mean + item * rank, rank), rank);
+                },
+                select);
+        }
+        for (int r = 0; r < count; ++r) {
+            const Run &run = runs[static_cast<std::size_t>(start + r)];
+            const Eigen::Index own = g.own_index[run.begin];
+            const ConstVector mean(g.own_mean + own * rank, rank);
+            sum.setZero();
+            covariances.add_to(sum, r);
+            double total = mean.dot(sum * mean);
+            if (g.own_cov != nullptr) {
+                outers.add_to(sum, r);
+                total += ConstMatrix(g.own_cov + own * size, rank, rank).cwiseProduct(sum).sum();
+            }
+            totals[start + r] =
+                std::isfinite(total) ? total : cellwise_sum(g, run.begin, run.end);
+        }
+    }
+}
+
 double noise_sxv_sum(
     const py::array_t<int, py::array::c_style | py::array::forcecast> &ix_arr,
     const py::array_t<int, py::array::c_style | py::array::forcecast> &jx_arr,
@@ -244,6 +317,40 @@ double noise_sxv_sum(
                        sv_ptr, av_ptr, n_components, longest_sample}
             : Grouping{ix_ptr, jx_ptr, a_ptr, scores_by_sample.data(),
                        av_ptr, sv_ptr, n_components, longest_feature};
+
+    const int n_own = sample_runs <= feature_runs ? n_samples : n_features;
+    const int n_other = sample_runs <= feature_runs ? n_features : n_samples;
+    const long long n_runs = std::min(sample_runs, feature_runs) + 1;
+    if (n_obs > 0 && n_components > 0 && grouping.other_cov != nullptr && n_runs <= n_own &&
+        vbpca_linalg::MaskedProduct::worthwhile(
+            n_obs, n_other, static_cast<double>(n_runs), n_components,
+            grouping.own_cov == nullptr ? 1 : 2)) {
+        py::gil_scoped_release release;
+        std::vector<Run> runs;
+        runs.reserve(static_cast<std::size_t>(n_runs));
+        for (int p = 0; p < n_obs; ++p) {
+            if (p > 0 && grouping.own_index[p] == grouping.own_index[p - 1]) {
+                runs.back().end = p + 1;
+            } else {
+                runs.push_back({p, p + 1});
+            }
+        }
+        if (distinct_cells(grouping, runs, n_other)) {
+            constexpr int batch = vbpca_linalg::MaskedProduct::kOutputs;
+            const int count = static_cast<int>(runs.size());
+            const int n_batches = (count - 1) / batch + 1;
+            std::vector<double> totals(runs.size());
+            vbpca_threads::parallel_ranges(
+                n_batches, resolve_num_threads(num_cpu, n_batches),
+                [&](int first, int last) {
+                    product_sums(grouping, runs, n_other, first * batch,
+                                 std::min(count, last * batch), totals.data());
+                });
+            double total = 0.0;
+            for (const double value : totals) total += value;
+            return total;
+        }
+    }
 
     const int threads = resolve_num_threads(num_cpu, std::max(1, n_obs));
     std::vector<double> partials(static_cast<std::size_t>(threads), 0.0);
