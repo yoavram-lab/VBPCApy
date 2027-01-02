@@ -7,6 +7,9 @@ def congruence_transform_stack(
     right: npt.NDArray[np.float64],
     num_cpu: int = ...,
 ) -> npt.NDArray[np.float64]: ...
+def shared_stack(
+    covariances: list[npt.NDArray[np.float64]],
+) -> npt.NDArray[np.float64] | None: ...
 def weighted_cov_eigh_psd(
     base: npt.NDArray[np.float64],
     cov_stack: npt.NDArray[np.float64],

@@ -1932,6 +1932,11 @@ def _score_and_rotate(
             x_data=x_data,
             x_probe=x_probe,
             opts=cfg.opts,
+            num_cpu=(
+                cfg.runtime_threads.score_update_sparse
+                if sp.issparse(x_data)
+                else cfg.runtime_threads.score_update_dense
+            ),
         )
         ctx.centering_state.x_data = x_data
         ctx.centering_state.x_probe = x_probe
@@ -2234,6 +2239,7 @@ def _rotate_towards_pca(  # noqa: PLR0913
     x_data: Matrix,
     x_probe: Matrix | None,
     opts: Mapping[str, object],
+    num_cpu: int,
 ) -> tuple[Matrix, Matrix | None]:
     """Apply rotate-to-PCA step.
 
@@ -2255,6 +2261,7 @@ def _rotate_towards_pca(  # noqa: PLR0913
         pattern_index=prepared.pattern_index,
         obs_patterns=prepared.obs_patterns,
         bias_enabled=bool(opts["bias"]),
+        num_cpu=num_cpu,
     )
     m.a, m.av, m.s, m.sv, m.mu = _final_rotation(rot_ctx)
 

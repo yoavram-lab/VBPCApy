@@ -22,11 +22,12 @@ import numpy as np
 from ._types import Float64Array, IndexArray  # noqa: TC001 - runtime annotation resolution
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Sequence
 
 from .rotate_update_kernels import (
     congruence_transform_stack as _congruence_transform_stack_ext,
 )
+from .rotate_update_kernels import shared_stack as _shared_stack_ext
 from .rotate_update_kernels import (
     weighted_cov_eigh_psd as _weighted_cov_eigh_psd_ext,
 )
@@ -95,6 +96,7 @@ class RotateParams:
     isv: IndexArray | list[int] | None = None
     obscombj: list[list[int]] | None = None
     update_bias: bool = True
+    num_cpu: int = 1
 
 
 # ---------------------------------------------------------------------------
@@ -285,19 +287,31 @@ def _build_r(
     return whitened
 
 
+def stack_covariances(covariances: Sequence[Float64Array]) -> Float64Array:
+    """Return the covariances as one array, for reading only.
+
+    Returns:
+        The array that the covariances are views of, without a copy, if they are its
+        rows in order. A new array otherwise.
+    """
+    if isinstance(covariances, list):
+        shared = _shared_stack_ext(covariances)
+        if shared is not None:
+            return shared
+    return np.asarray(covariances, dtype=float)
+
+
 def _transform_covariances(
     covariances: list[Float64Array],
     left: Float64Array,
     right: Float64Array,
+    num_cpu: int = 1,
 ) -> list[Float64Array]:
     if not covariances:
         return covariances
 
-    cov_stack = np.asarray(covariances, dtype=float)
-    transformed = _congruence_transform_stack_ext(cov_stack, left, right, 0)
-    return [
-        np.asarray(transformed[i], dtype=float) for i in range(transformed.shape[0])
-    ]
+    cov_stack = stack_covariances(covariances)
+    return list(_congruence_transform_stack_ext(cov_stack, left, right, num_cpu))
 
 
 def _weighted_cov_eigh(
@@ -306,7 +320,7 @@ def _weighted_cov_eigh(
     weights: Float64Array,
     normalizer: float,
 ) -> tuple[Float64Array, Float64Array, Float64Array]:
-    cov_stack = np.asarray(covariances, dtype=float)
+    cov_stack = stack_covariances(covariances)
     out = _weighted_cov_eigh_psd_ext(
         np.asarray(base, dtype=float),
         cov_stack,
@@ -425,7 +439,9 @@ def rotate_to_pca(
     # Apply RA to A and Av
     loadings[:] = loadings @ ra
     if loading_covariances:
-        loading_covariances[:] = _transform_covariances(loading_covariances, ra.T, ra)
+        loading_covariances[:] = _transform_covariances(
+            loading_covariances, ra.T, ra, params.num_cpu
+        )
 
     # 3) covA in rotated basis, eigen-decompose, sort descending
     _, eigvals_a, v_a = _cov_a_eigh(loadings, loading_covariances, n_features)
@@ -434,7 +450,9 @@ def rotate_to_pca(
     # Apply VA to A and Av
     loadings[:] = loadings @ v_a
     if loading_covariances:
-        loading_covariances[:] = _transform_covariances(loading_covariances, v_a.T, v_a)
+        loading_covariances[:] = _transform_covariances(
+            loading_covariances, v_a.T, v_a, params.num_cpu
+        )
 
     # 4) Build and apply R to S and Sv
     r = _build_r(eigvals_s, v_s, v_a)
@@ -442,6 +460,8 @@ def rotate_to_pca(
 
     # Rotate Sv with the C++ batched congruence transform for consistency with
     # Av handling and legacy semantics.
-    score_covariances[:] = _transform_covariances(score_covariances, r, r.T)
+    score_covariances[:] = _transform_covariances(
+        score_covariances, r, r.T, params.num_cpu
+    )
 
     return d_mu, loadings, loading_covariances, scores, score_covariances
