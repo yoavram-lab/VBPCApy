@@ -9,6 +9,7 @@ and its stopping reason do not establish statistical calibration.
       inherited_members:
         - inverse_transform
         - predict_cells
+        - predict_new_cells
         - get_covariance
         - get_precision
         - score_samples
@@ -26,6 +27,7 @@ coverage and new-row latent covariance, see the
       inherited_members:
         - inverse_transform
         - predict_cells
+        - predict_new_cells
         - get_covariance
         - get_precision
         - score_samples

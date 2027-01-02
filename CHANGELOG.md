@@ -11,6 +11,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- Both native estimators provide `predict_new_cells` for chosen cells in new
+  rows, with bounded work blocks and optional signal or observation variance
+  under the fitted variational conditional approximation (#425).
+
 - `FactorialVBPCA.transform_posterior` returns new-row conditional score means
   and full covariances with a combined dense-output budget. Its `settings_`,
   `data_scale_` and `convergence_reason_` record the fit and its termination (#424).

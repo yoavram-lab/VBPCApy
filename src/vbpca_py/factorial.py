@@ -397,11 +397,20 @@ class FactorialVBPCA(LinearGaussianEstimator):
     def _project(
         self, X: object, mask: object | None, *, covariance: bool
     ) -> tuple[Float64Array, Float64Array | None]:
-        rows = _observed_csr(self._projection_input(X, mask))
+        return self._project_validated(
+            self._projection_input(X, mask),
+            covariance=covariance,
+            max_dense_bytes=resolve_max_dense_bytes(self.max_dense_bytes),
+        )
+
+    def _project_validated(
+        self, data: Matrix, *, covariance: bool, max_dense_bytes: int | None
+    ) -> tuple[Float64Array, Float64Array | None]:
+        rows = _observed_csr(data)
         rank = self.components_.shape[0]
         check_dense_output_budget(
             (rows.shape[0], rank + rank * rank if covariance else rank),
-            resolve_max_dense_bytes(self.max_dense_bytes),
+            max_dense_bytes,
             operation="Conditional projection outputs",
         )
         return project(
@@ -424,6 +433,17 @@ class FactorialVBPCA(LinearGaussianEstimator):
             + np.einsum("nk,nk->n", s_var, w**2)
             + self.mean_variance_[columns]
         )
+        return variance
+
+    def _conditional_cell_variance(
+        self, scores: Float64Array, covariance: Float64Array, columns: IndexArray
+    ) -> Float64Array:
+        weights = self.components_[:, columns].T
+        loading_variance = self.components_variance_[:, columns].T
+        variance: Float64Array = np.einsum("nk,nkl,nl->n", weights, covariance, weights)
+        second_moment = np.diagonal(covariance, axis1=1, axis2=2) + scores**2
+        variance += np.einsum("nk,nk->n", loading_variance, second_moment)
+        variance += self.mean_variance_[columns]
         return variance
 
 

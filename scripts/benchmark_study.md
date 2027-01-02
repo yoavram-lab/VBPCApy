@@ -1,5 +1,11 @@
 # Encoding-aware selection validation
 
+Selected new-row cell predictions are checked with
+`python -m pytest -q tests/test_new_cell_prediction.py` against independently
+computed Gaussian second moments. Hide target cells before assessing prediction;
+the default uses every observed conditioning cell. No frozen study settings or
+published results are changed by this additive interface.
+
 Factorial conditional-moment and provenance checks run with
 `python -m pytest -q tests/test_factorial_posterior.py`. They compare independent
 Gaussian systems and record the solver's internal scaling; they do not qualify
