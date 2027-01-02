@@ -16,6 +16,14 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
   unless a rule for them is chosen: propagate a gap to the values that depend on it, use
   the observed parts of each row, or replace zeros by a given value (#413).
 
+### Changed
+
+- Fits with many components and no shared pattern of missing values are faster and use
+  less memory. The rotation in each iteration uses several threads, and the covariances
+  are no longer copied for each step. With 8,000 rows, 200 columns, 64 components and 10%
+  missing values, an iteration takes about half the time and the peak is 250 MiB lower.
+  The results are bit-identical (#418).
+
 ## [0.7.0] - 2027-01-01
 
 ### Breaking changes

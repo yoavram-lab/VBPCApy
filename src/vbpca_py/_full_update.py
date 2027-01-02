@@ -25,7 +25,7 @@ from ._monitoring import InitResult, InitShapes, init_params, log_progress
 from ._noise_statistics import NoiseComplement, complement_covariance_sum
 from ._remove_empty import remove_empty_entries
 from ._rms import RmsConfig, compute_rms
-from ._rotate import RotateParams, rotate_to_pca
+from ._rotate import RotateParams, rotate_to_pca, stack_covariances
 from ._sparsity import _as_dense_mask, is_csr, narrow_indices, to_csr
 from ._types import (
     BoolArray,
@@ -82,7 +82,7 @@ def _covariances_stack(covariances: CovarianceStore) -> Float64Array:
             raise ValueError(msg)
         return np.asarray(covariances, dtype=np.float64)
 
-    return np.stack(covariances, axis=0).astype(np.float64, copy=False)
+    return stack_covariances(covariances)
 
 
 def _covariances_stack_cached(
@@ -288,6 +288,7 @@ class RotationContext:
     pattern_index: IndexArray | None
     obs_patterns: list[list[int]]
     bias_enabled: bool
+    num_cpu: int = 1
 
 
 # ---------------------------------------------------------------------------
@@ -2269,7 +2270,7 @@ def _update_noise_variance(
     if _has_covariances(loading_covariances) and av_stack is None:
         av_stack = _covariances_stack_cached(loading_covariances, cov_cache, "av")
 
-    sv_arr = np.stack(sv_by_col, axis=0).astype(np.float64, copy=False)
+    sv_arr = stack_covariances(sv_by_col)
     complement_sum = complement_covariance_sum(noise_state, sv_arr, av_stack)
     if complement_sum is None:
         s_xv = float(
@@ -2402,6 +2403,7 @@ def _final_rotation(
         isv=ctx.pattern_index,
         obscombj=ctx.obs_patterns,
         update_bias=ctx.bias_enabled,
+        num_cpu=ctx.num_cpu,
     )
 
     d_mu_final, loadings_rot, av_rot, scores_rot, sv_rot = rotate_to_pca(

@@ -15,30 +15,58 @@
 
 
 #include "thread_limits.h"
+#include "thread_workers.h"
 namespace py = pybind11;
 
 namespace {
 
-constexpr int AUTO_MIN_ITEMS = 64;
-constexpr int AUTO_ITEMS_PER_THREAD = 32;
-constexpr int AUTO_SMALL_ITEMS_CAP = 256;
+// Starting a thread costs about as much as this many multiplications.
+constexpr double WORK_PER_THREAD = 1e6;
 
-int resolve_num_threads(int requested, int n_items) {
-    int threads = vbpca_threads::resolve_thread_count(requested, n_items);
-    if (vbpca_threads::has_thread_override(requested)) {
-        return threads;
-    }
-
-    if (n_items < AUTO_MIN_ITEMS) {
+int transform_threads(int requested, int n_items, int k) {
+    if (requested == 1) {
         return 1;
     }
-
-    if (n_items < AUTO_SMALL_ITEMS_CAP) {
+    const double work = 2.0 * n_items * static_cast<double>(k) * k * k;
+    const int useful = static_cast<int>(
+        std::min(static_cast<double>(n_items), work / WORK_PER_THREAD));
+    if (useful <= 1) {
         return 1;
     }
-    const int limit_by_items = std::max(1, n_items / AUTO_ITEMS_PER_THREAD);
-    threads = std::min(threads, limit_by_items);
-    return std::max(1, threads);
+    return std::min(vbpca_threads::resolve_thread_count(requested, n_items), useful);
+}
+
+// Give the array that a list of covariances was split from. The list qualifies if
+// item i is a view of row i of one C-ordered double array, for every row.
+py::object shared_stack(const py::list &covariances) {
+    const std::size_t count = covariances.size();
+    if (count == 0 || !py::isinstance<py::array>(covariances[0])) {
+        return py::none();
+    }
+    const py::object owner = py::reinterpret_borrow<py::array>(covariances[0]).base();
+    if (!owner || !py::isinstance<py::array_t<double, py::array::c_style>>(owner)) {
+        return py::none();
+    }
+    const auto stack = py::reinterpret_borrow<py::array>(owner);
+    if (stack.ndim() != 3 || stack.shape(0) != static_cast<py::ssize_t>(count)) {
+        return py::none();
+    }
+    const auto *start = static_cast<const char *>(stack.data());
+    for (std::size_t i = 0; i < count; ++i) {
+        const py::handle entry = covariances[i];
+        if (!py::isinstance<py::array_t<double>>(entry)) {
+            return py::none();
+        }
+        const auto item = py::reinterpret_borrow<py::array>(entry);
+        if (!item.base().is(owner) || item.ndim() != 2
+            || item.shape(0) != stack.shape(1) || item.shape(1) != stack.shape(2)
+            || item.strides(0) != stack.strides(1) || item.strides(1) != stack.strides(2)
+            || static_cast<const char *>(item.data())
+                != start + static_cast<py::ssize_t>(i) * stack.strides(0)) {
+            return py::none();
+        }
+    }
+    return owner;
 }
 
 py::array_t<double> congruence_transform_stack(
@@ -86,21 +114,27 @@ py::array_t<double> congruence_transform_stack(
     const std::ptrdiff_t stride_col = cov_buf.strides[2] / static_cast<std::ptrdiff_t>(sizeof(double));
     const Eigen::Stride<Eigen::Dynamic, Eigen::Dynamic> eigen_stride(stride_row, stride_col);
 
-    // Use a simple single-threaded loop for correctness and determinism; the
-    // matrices are small (k is component count), so threading adds overhead and
-    // risks subtle aliasing issues.
-    for (int i = 0; i < n_items; ++i) {
-        const auto *cov_base = in_ptr + static_cast<std::size_t>(i) * stride_item;
+    // Each covariance is transformed alone, so the number of threads cannot change
+    // the result.
+    const int threads = transform_threads(num_cpu, n_items, k);
+    const auto transform = [&](int begin, int end) {
+        Eigen::MatrixXd transformed(k, k);
+        for (int i = begin; i < end; ++i) {
+            const auto *cov_base = in_ptr + static_cast<std::size_t>(i) * stride_item;
+            Eigen::Map<const Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>, 0, Eigen::Stride<Eigen::Dynamic, Eigen::Dynamic>> cov_i(
+                cov_base, k, k, eigen_stride);
 
-        Eigen::Map<const Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>, 0, Eigen::Stride<Eigen::Dynamic, Eigen::Dynamic>> cov_i(
-            cov_base, k, k, eigen_stride);
+            transformed.noalias() = left * cov_i * right;
 
-        Eigen::MatrixXd transformed = left * cov_i * right;
-
-        const std::size_t base_out = static_cast<std::size_t>(i) * mat_elems;
-        Eigen::Map<Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>> out_i(
-            out_ptr + base_out, k, k);
-        out_i = transformed;
+            const std::size_t base_out = static_cast<std::size_t>(i) * mat_elems;
+            Eigen::Map<Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>> out_i(
+                out_ptr + base_out, k, k);
+            out_i = transformed;
+        }
+    };
+    {
+        py::gil_scoped_release release;
+        vbpca_threads::parallel_ranges(n_items, threads, transform);
     }
 
     return out;
@@ -201,7 +235,16 @@ PYBIND11_MODULE(rotate_update_kernels, m) {
         py::arg("right"),
         py::arg("num_cpu") = 0,
         "Apply batched congruence-like transforms to covariance stack.\n\n"
-        "For each item i, computes: out[i] = left @ cov_stack[i] @ right."
+        "For each item i, computes: out[i] = left @ cov_stack[i] @ right.\n"
+        "num_cpu=0 uses the allowed CPUs for large stacks. The result does not\n"
+        "depend on the number of threads."
+    );
+
+    m.def(
+        "shared_stack",
+        &shared_stack,
+        py::arg("covariances"),
+        "Return the 3-D array whose rows are the given views, in order, or None."
     );
 
     m.def(
