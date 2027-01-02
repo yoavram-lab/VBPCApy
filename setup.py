@@ -51,6 +51,9 @@ def get_openmp_args() -> tuple[list[str], list[str]]:
     return [], []
 
 
+# A change of a header rebuilds the extensions.
+HEADERS = sorted(str(path) for path in Path("src/vbpca_py").glob("*.h"))
+
 ext_modules = [
     Extension(
         name="vbpca_py.errpca_pt",
@@ -59,6 +62,7 @@ ext_modules = [
             get_pybind_include(),
             get_eigen_include_path(),
         ],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),
@@ -68,6 +72,7 @@ ext_modules = [
         include_dirs=[
             get_pybind_include(),
         ],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++11"],
     ),
@@ -78,6 +83,7 @@ ext_modules = [
             get_pybind_include(),
             get_eigen_include_path(),
         ],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),
@@ -88,6 +94,7 @@ ext_modules = [
             get_pybind_include(),
             get_eigen_include_path(),
         ],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),
@@ -98,6 +105,7 @@ ext_modules = [
             get_pybind_include(),
             get_eigen_include_path(),
         ],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),
@@ -108,6 +116,7 @@ ext_modules = [
             get_pybind_include(),
             get_eigen_include_path(),
         ],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),
@@ -115,6 +124,7 @@ ext_modules = [
         name="vbpca_py.factorial_update_kernels",
         sources=["src/vbpca_py/factorial_update_kernels.cpp"],
         include_dirs=[get_pybind_include()],
+        depends=HEADERS,
         language="c++",
         extra_compile_args=["-O3", "-std=c++14"],
     ),

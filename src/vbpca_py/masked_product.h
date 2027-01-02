@@ -3,7 +3,6 @@
 #include <Eigen/Dense>
 
 #include <algorithm>
-#include <atomic>
 #include <cstddef>
 #include <vector>
 
@@ -15,46 +14,81 @@ namespace vbpca_linalg {
 // All sums of a batch are one matrix product of the terms, packed as lower
 // triangles, and a 0/1 matrix. That costs the same for every selection, but a
 // matrix product is several times faster per term than adding them one by one.
-// Batches and chunks of items have sizes that depend on the shape only, and the
-// sums of the chunks are added in one order, so results do not depend on the
-// thread count.
+// Batches of outputs and chunks of items have sizes that depend on the shape only,
+// and the sums of the chunks are added in one order, so results do not depend on
+// the thread count.
 class MaskedProduct {
 public:
     // Call ``use(product, start, first, last)`` for ranges [first, last) that cover
     // all outputs, with the sums of a batch whose first output is ``start``.
     // ``pack(item, out, scratch)`` writes a packed term, with a scratch vector of
     // length ``rank``, and ``select(item, output)`` tells whether the output
-    // includes it. Threads share the batches, or the items of one batch after the
-    // other if there are too few batches.
+    // includes it. Threads share the batches. If there are more threads, they share
+    // the chunks of all batches and then, unless ``use`` is ``cheap``, the outputs.
     template <typename Pack, typename Select, typename Use>
     static void for_each_batch(
         Eigen::Index rank, int n_items, int n_outputs, int threads,
-        Pack pack, Select select, Use use
+        Pack pack, Select select, Use use, bool cheap = false
     ) {
         const int n_batches = (n_outputs - 1) / kOutputs + 1;
-        const int across = std::min(threads, n_batches);
-        const int within = std::min(threads, (n_items - 1) / chunk_size(n_items) + 1);
-        const auto run = [&](int first_batch, int last_batch, int inner) {
-            MaskedProduct product(rank, n_items, inner);
-            for (int b = first_batch; b < last_batch; ++b) {
-                const int start = b * kOutputs;
-                const int count = std::min(+kOutputs, n_outputs - start);
-                product.compute(count, pack, [&](int item, int output) {
-                    return select(item, start + output);
-                });
-                vbpca_threads::parallel_ranges(
-                    count, inner == 1 ? 1 : std::min(threads, count),
-                    [&](int first, int last) {
-                        use(&product, start, start + first, start + last);
-                    });
-            }
+        const int chunk = chunk_size(n_items, n_batches);
+        const int n_chunks = (n_items - 1) / chunk + 1;
+        const auto outputs = [&](int b) { return std::min(+kOutputs, n_outputs - b * kOutputs); };
+        const auto add_up = [&](int b, int c, Workspace &space, Eigen::MatrixXd &sums) {
+            const int begin = c * chunk;
+            chunk_sums(
+                rank, begin, begin + std::min(chunk, n_items - begin), outputs(b), pack,
+                [&](int item, int output) { return select(item, b * kOutputs + output); },
+                space, sums);
         };
-        if (within > across) {
-            run(0, n_batches, within);
-        } else {
-            vbpca_threads::parallel_ranges(
-                n_batches, across, [&](int first, int last) { run(first, last, 1); });
+        if (n_batches >= threads) {
+            vbpca_threads::parallel_ranges(n_batches, threads, [&](int first, int last) {
+                Workspace space;
+                MaskedProduct product(rank);
+                Eigen::MatrixXd partial;
+                for (int b = first; b < last; ++b) {
+                    add_up(b, 0, space, product.sums_);
+                    for (int c = 1; c < n_chunks; ++c) {
+                        add_up(b, c, space, partial);
+                        product.sums_ += partial;
+                    }
+                    const int start = b * kOutputs;
+                    use(&product, start, start, start + outputs(b));
+                }
+            });
+            return;
         }
+        // Fewer batches than threads, and at most kChunks + n_batches chunks.
+        std::vector<Eigen::MatrixXd> partials(static_cast<std::size_t>(n_batches * n_chunks));
+        vbpca_threads::parallel_ranges(
+            n_batches * n_chunks, std::min(threads, n_batches * n_chunks),
+            [&](int first, int last) {
+                Workspace space;
+                for (int task = first; task < last; ++task) {
+                    add_up(task / n_chunks, task % n_chunks, space,
+                           partials[static_cast<std::size_t>(task)]);
+                }
+            });
+        std::vector<MaskedProduct> products(
+            static_cast<std::size_t>(n_batches), MaskedProduct(rank));
+        for (std::size_t task = 0; task < partials.size(); ++task) {
+            const std::size_t count = static_cast<std::size_t>(n_chunks);
+            Eigen::MatrixXd &sums = products[task / count].sums_;
+            if (task % count == 0) {
+                sums.swap(partials[task]);
+            } else {
+                sums += partials[task];
+            }
+        }
+        vbpca_threads::parallel_ranges(
+            n_outputs, cheap ? 1 : std::min(threads, n_outputs), [&](int first, int last) {
+                while (first < last) {
+                    const int b = first / kOutputs;
+                    const int end = std::min(last, (b + 1) * kOutputs);
+                    use(&products[static_cast<std::size_t>(b)], b * kOutputs, first, end);
+                    first = end;
+                }
+            });
     }
 
     // False if a term of any item, selected or not, is not finite.
@@ -73,15 +107,16 @@ public:
     }
 
     // The product pays off unless few terms are selected. Measured with one thread
-    // for ranks 12 to 64: it is faster from about 30% on, and from about 10% if the
+    // for ranks 12 to 64: it is faster from about 30% on, and from about 15% if the
     // covariances do not fit into the cache, where each addition waits for memory.
-    // Two products for one sum need more terms, and do not pay off at low rank.
+    // Two products for one sum need more terms, and pay off from rank 12 and about
+    // 4 MB of covariances on.
     static bool worthwhile(
         double n_selected, double n_items, double n_outputs, double rank, int products = 1
     ) {
-        const bool cached = n_items * rank * rank * sizeof(double) < 16e6;
-        const double fraction = (cached ? 0.3 : 0.1) * (products == 1 ? 1.0 : 1.5);
-        return n_outputs >= 8 && (products == 1 || rank >= 12) &&
+        const double bytes = n_items * rank * rank * sizeof(double);
+        const double fraction = (bytes < 16e6 ? 0.3 : 0.15) * (products == 1 ? 1.0 : 1.5);
+        return n_outputs >= 8 && (products == 1 || (rank >= 12 && bytes >= 4e6)) &&
                n_selected > fraction * n_items * n_outputs;
     }
 
@@ -110,64 +145,42 @@ private:
         Eigen::VectorXd scratch;
     };
 
-    // At most kChunks chunks, which bounds the memory for their sums.
-    static int chunk_size(int n_items) {
-        const int size = (n_items - 1) / kChunks + 1;
+    // About kChunks chunks for all batches together, which bounds their memory.
+    static int chunk_size(int n_items, int n_batches) {
+        const int chunks = (kChunks - 1) / n_batches + 1;
+        const int size = (n_items - 1) / chunks + 1;
         return size <= kItems ? std::max(size, kItems / 2)
                               : ((size - 1) / kItems + 1) * kItems;
     }
 
-    MaskedProduct(Eigen::Index rank, int n_items, int threads)
-        : rank_(rank),
-          n_items_(n_items),
-          chunk_(chunk_size(n_items)),
-          threads_(threads),
-          workspaces_(static_cast<std::size_t>(threads)),
-          partials_(threads == 1 ? 1 : static_cast<std::size_t>((n_items - 1) / chunk_ + 1)) {}
+    explicit MaskedProduct(Eigen::Index rank) : rank_(rank) {}
 
     template <typename Pack, typename Select>
-    void compute(int n_outputs, Pack pack, Select select) {
-        const Eigen::Index size = rank_ * (rank_ + 1) / 2;
-        sums_.setZero(size, n_outputs);
-        std::atomic<std::size_t> next{0};
-        vbpca_threads::parallel_ranges(
-            (n_items_ - 1) / chunk_ + 1, threads_, [&](int first, int last) {
-                Workspace &space = workspaces_[next++];
-                space.packed.resize(size, std::min(n_items_, +kItems));
-                space.selected.resize(space.packed.cols(), n_outputs);
-                space.scratch.resize(rank_);
-                for (int chunk = first; chunk < last; ++chunk) {
-                    Eigen::MatrixXd &partial =
-                        partials_[threads_ == 1 ? 0 : static_cast<std::size_t>(chunk)];
-                    partial.setZero(size, n_outputs);
-                    const int begin = chunk * chunk_;
-                    const int end = begin + std::min(chunk_, n_items_ - begin);
-                    for (int start = begin; start < end; start += kItems) {
-                        const int count = std::min(+kItems, end - start);
-                        for (int item = 0; item < count; ++item) {
-                            pack(start + item, space.packed.col(item).data(), space.scratch);
-                            for (int output = 0; output < n_outputs; ++output) {
-                                space.selected(item, output) =
-                                    select(start + item, output) ? 1.0 : 0.0;
-                            }
-                        }
-                        partial.noalias() += space.packed.leftCols(count) *
-                                             space.selected.topRows(count);
-                    }
-                    if (threads_ == 1) sums_ += partial;
+    static void chunk_sums(
+        Eigen::Index rank, int begin, int end, int n_outputs, Pack &pack, Select select,
+        Workspace &space, Eigen::MatrixXd &sums
+    ) {
+        const Eigen::Index size = rank * (rank + 1) / 2;
+        const int rows = std::min(end - begin, +kItems);
+        if (space.packed.cols() < rows) space.packed.resize(size, rows);
+        if (space.selected.rows() < rows || space.selected.cols() != n_outputs) {
+            space.selected.resize(rows, n_outputs);
+        }
+        space.scratch.resize(rank);
+        sums.setZero(size, n_outputs);
+        for (int start = begin; start < end; start += kItems) {
+            const int count = std::min(+kItems, end - start);
+            for (int item = 0; item < count; ++item) {
+                pack(start + item, space.packed.col(item).data(), space.scratch);
+                for (int output = 0; output < n_outputs; ++output) {
+                    space.selected(item, output) = select(start + item, output) ? 1.0 : 0.0;
                 }
-            });
-        if (threads_ > 1) {
-            for (const Eigen::MatrixXd &partial : partials_) sums_ += partial;
+            }
+            sums.noalias() += space.packed.leftCols(count) * space.selected.topRows(count);
         }
     }
 
     Eigen::Index rank_;
-    int n_items_;
-    int chunk_;
-    int threads_;
-    std::vector<Workspace> workspaces_;
-    std::vector<Eigen::MatrixXd> partials_;
     Eigen::MatrixXd sums_;
 };
 

@@ -198,7 +198,7 @@ double product_sum(
                 totals[static_cast<std::size_t>(r)] =
                     mean.dot(sum * mean) + (g.own_cov == nullptr ? 0.0 : own_times(r, sum));
             }
-        });
+        }, true);
     if (g.own_cov != nullptr) {
         MaskedProduct::for_each_batch(
             rank, n_other, n_runs, threads,
@@ -215,7 +215,7 @@ double product_sum(
                     product->add_to(sum, r - start);
                     totals[static_cast<std::size_t>(r)] += own_times(r, sum);
                 }
-            });
+            }, true);
     }
     double result = 0.0;
     for (std::size_t r = 0; r < runs.size(); ++r) {

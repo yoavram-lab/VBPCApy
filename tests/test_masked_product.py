@@ -44,9 +44,11 @@ PROBLEMS = [
     ((70, 300), 5, 0.8),
     ((9, 20), 1, 0.2),
     # Several threads share the items, with one or several blocks in each chunk. The
-    # noise update uses products from rank 12 on.
-    ((20, 300), 12, 0.3),
+    # covariances are large enough for products in the noise update, with the cells
+    # sorted by sample in the first case and by feature in the others.
     ((4500, 9), 12, 0.3),
+    ((9, 4500), 12, 0.3),
+    ((66, 500), 32, 0.3),
 ]
 
 
@@ -141,12 +143,16 @@ def test_a_term_that_is_not_finite_stays_in_its_outputs(value: float) -> None:
 def _noise_reference(
     p: dict[str, np.ndarray], i: np.ndarray, j: np.ndarray, *, with_av: bool
 ) -> float:
-    a, s = p["a"][i], p["s"][:, j].T
-    sv = p["sv"][j]
-    total = np.einsum("nk,nkl,nl->", a, sv, a)
+    counts = np.zeros(p["mask"].shape)
+    np.add.at(counts, (i, j), 1)
+    a, s = p["a"], p["s"].T
+    a_outer = (a[:, :, None] * a[:, None]).reshape(len(a), -1)
+    s_outer = (s[:, :, None] * s[:, None]).reshape(len(s), -1)
+    av, sv = p["av"].reshape(len(a), -1), p["sv"].reshape(len(s), -1)
+    second_moments = a_outer @ sv.T
     if with_av:
-        av = p["av"][i]
-        total += np.einsum("nk,nkl,nl->", s, av, s) + np.sum(av * sv)
+        second_moments += av @ (s_outer + sv).T
+    total = np.sum(counts * second_moments)
     return float(total)
 
 
@@ -187,7 +193,7 @@ def test_noise_sum_is_the_sum_over_observed_cells(
 @pytest.mark.parametrize("by_feature", [False, True])
 def test_noise_sum_survives_an_overflowing_partial_sum(*, by_feature: bool) -> None:
     """A huge mean and a tiny covariance have a finite product in each cell."""
-    p = _problem((40, 30), 12, 0.3)
+    p = _problem((9, 4500) if by_feature else (4500, 9), 12, 0.3)
     p["a"] *= 1e160
     p["sv"] *= 1e-200
     p["av"] *= 1e-20
@@ -212,9 +218,8 @@ def test_noise_sum_survives_an_overflowing_partial_sum(*, by_feature: bool) -> N
 def test_fits_do_not_depend_on_the_thread_count() -> None:
     """Batches have a fixed size, and their sums are added in one order."""
     rng = np.random.default_rng(3)
-    x = rng.normal(size=(300, 6)) @ rng.normal(size=(6, 80)) + rng.normal(
-        size=(300, 80)
-    )
+    x = rng.normal(size=(3600, 6)) @ rng.normal(size=(6, 30))
+    x += rng.normal(size=x.shape)
     x[rng.random(x.shape) < 0.4] = np.nan
     fits = [
         VBPCA(
