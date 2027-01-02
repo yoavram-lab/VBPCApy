@@ -11,6 +11,10 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ### Added
 
+- `FactorialVBPCA.transform_posterior` returns new-row conditional score means
+  and full covariances with a combined dense-output budget. Its `settings_`,
+  `data_scale_` and `convergence_reason_` record the fit and its termination (#424).
+
 - `MissingAwareLogRatioTransformer` expresses parts of a whole, such as proportions, as
   centred or isometric log-ratios, with an inverse. Missing parts and zeros are refused
   unless a rule for them is chosen: propagate a gap to the values that depend on it, use

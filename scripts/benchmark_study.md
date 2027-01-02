@@ -1,5 +1,10 @@
 # Encoding-aware selection validation
 
+Factorial conditional-moment and provenance checks run with
+`python -m pytest -q tests/test_factorial_posterior.py`. They compare independent
+Gaussian systems and record the solver's internal scaling; they do not qualify
+statistical calibration or change registered publication settings.
+
 Result-contract checks run with the regular test suite and strict consumer
 typing:
 
