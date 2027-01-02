@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib
 from importlib.metadata import version
+from pathlib import Path
 
 import pytest
 
@@ -163,3 +164,14 @@ def test_unknown_root_attribute_raises() -> None:
 def test_package_version_matches_distribution_metadata() -> None:
     assert isinstance(vbpca_py.__version__, str)
     assert vbpca_py.__version__ == version("vbpca_py")
+
+
+def test_stability_page_lists_all_public_modules() -> None:
+    page = Path(__file__).parents[1] / "docs/api/stability.md"
+    if not page.is_file():
+        pytest.skip("documentation sources are not available")
+    contract = (
+        page.read_text().split("## What is public", 1)[1].split("## Versioning", 1)[0]
+    )
+    for name in PUBLIC_MODULES:
+        assert f"`{name}`" in contract

@@ -9,6 +9,19 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 
 ## [Unreleased]
 
+### Fixed
+
+- `FactorialVBPCA.transform` checks `max_dense_bytes` before allocating its dense
+  score output, including for sparse input (#422).
+- API compatibility compares against GitHub's latest published stable release,
+  and accepting a reported break also requires an Unreleased changelog entry
+  under Breaking changes (#423).
+
+### Maintenance
+
+- Test both native estimators and installed documentation examples against
+  scikit-learn 1.8 and 1.10 (#421).
+
 ### Added
 
 - `MissingAwareLogRatioTransformer` expresses parts of a whole, such as proportions, as

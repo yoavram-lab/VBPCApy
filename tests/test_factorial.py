@@ -402,6 +402,33 @@ def test_iteration_limit_is_reported():
     assert not model.converged_
 
 
+@pytest.mark.parametrize("sparse", [False, True])
+def test_projection_budget_is_checked_before_solving(sparse, monkeypatch):
+    x, _ = _data(shape=(12, 4), rank=2, missing=0.0)
+    model = FactorialVBPCA(2, maxiters=4, random_state=0).fit(x)
+    new = _sparse(x[:3]) if sparse else x[:3]
+    expected = model.transform(new)
+    model.max_dense_bytes = expected.nbytes
+    np.testing.assert_array_equal(model.transform(new), expected)
+    model.max_dense_bytes -= 1
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("projection allocated or solved before checking the output budget")
+
+    monkeypatch.setattr(factorial, "project", forbidden)
+    with pytest.raises(
+        ValueError, match=r"Conditional projection outputs.*max_dense_bytes"
+    ):
+        model.transform(new)
+
+
+def test_rank_zero_projection_fits_a_zero_output_budget():
+    x, _ = _data(shape=(12, 4), rank=2, missing=0.0)
+    model = FactorialVBPCA(0, maxiters=4, random_state=0).fit(x)
+    model.max_dense_bytes = 0
+    assert model.transform(_sparse(x[:3])).shape == (3, 0)
+
+
 def test_works_with_sklearn_tools():
     x, _ = _data(shape=(80, 12))
     pipeline = make_pipeline(

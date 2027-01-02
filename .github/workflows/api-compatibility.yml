@@ -28,10 +28,13 @@ jobs:
       - uses: astral-sh/setup-uv@v4
       - name: Compare the public API with the latest release
         env:
+          GH_TOKEN: ${{ github.token }}
           BREAKING_ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
         run: |
           set -uo pipefail
-          latest="$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD)"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > release.json
+          latest="$(python scripts/check_api_policy.py baseline release.json)"
+          git fetch --no-tags origin "refs/tags/$latest:refs/tags/$latest"
           echo "Comparing the public API with $latest"
           # The default shell runs with -e; capture griffe's status instead of
           # letting a reported breakage end the script before the summary.
@@ -45,7 +48,7 @@ jobs:
           fi
           # griffe reports each breakage as "<path>:<line>: <object>: <change>".
           # Any other failure (a crash, a failed download) is not overridable.
-          if ! grep -qE '^src/vbpca_py/[^:]+:[0-9]+: ' griffe.txt; then
+          if [ "$status" -ne 1 ] || ! grep -qE '^src/vbpca_py/[^:]+:[0-9]+: ' griffe.txt; then
             echo "::error::griffe failed without reporting API changes (exit status $status)"
             exit 1
           fi
@@ -57,6 +60,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$BREAKING_ALLOWED" = true ]; then
+            python scripts/check_api_policy.py breaking-changes CHANGELOG.md
             echo "::warning::Breaking API changes accepted through the breaking-change label"
             exit 0
           fi

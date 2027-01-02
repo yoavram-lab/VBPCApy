@@ -98,6 +98,10 @@ diagnostic output budget below. Sparse automatic mode retains observed sums.
 
 ## Memory budget
 
+Both native estimators apply `max_dense_bytes` to their conditional score output
+before allocating it. Score means require `8 * n_rows * n_components` bytes.
+This limits returned dense storage, not temporary arrays or peak process memory.
+
 `max_dense_bytes` bounds the combined persistent storage of the three full-shape
 fit diagnostics: reconstruction, latent variance and predictive variance. These
 are float64 arrays with the shape of the input (samples x features), even when
