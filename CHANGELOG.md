@@ -26,7 +26,8 @@ see the [API stability policy](https://yoavram-lab.github.io/VBPCApy/latest/api/
 - Fits of dense data with about 30% or more missing values are faster, and with many rows
   from about 10%. The sums of covariances over the observed values are matrix products. A
   fit with 8,000 rows, 200 columns, 64 components and 50% missing values takes about half
-  the time. **Results change in the last digits**: reconstructions agree with the earlier
+  the time. For sparse data, this applies to the noise update if more than about 45% of
+  the values are stored. **Results change in the last digits**: reconstructions agree with the earlier
   ones within a relative difference of 1e-13 in the compared fits, and the sign of a
   component can change. Where the products are used, results no longer depend on the
   number of threads (#418).

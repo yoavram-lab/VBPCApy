@@ -43,6 +43,10 @@ PROBLEMS = [
     ((300, 65), 4, 0.5),
     ((70, 300), 5, 0.8),
     ((9, 20), 1, 0.2),
+    # Several threads share the items, with one or several blocks in each chunk. The
+    # noise update uses products from rank 12 on.
+    ((20, 300), 12, 0.3),
+    ((4500, 9), 12, 0.3),
 ]
 
 
@@ -92,7 +96,7 @@ def test_updates_solve_the_observed_systems(
         np.testing.assert_allclose(
             loadings["loading_covariances"][i], NOISE * np.linalg.inv(system), rtol=1e-9
         )
-    for cpus in (2, 5):
+    for cpus in (2, 4, 7):
         for kernel, arguments, first in (
             (score_update_dense_masked_nopattern, score_args, scores),
             (loadings_update_dense_masked_nopattern, loading_args, loadings),
@@ -100,6 +104,38 @@ def test_updates_solve_the_observed_systems(
             other = kernel(**arguments, num_cpu=cpus)
             for name, value in first.items():
                 np.testing.assert_array_equal(other[name], value)
+
+
+@pytest.mark.parametrize("value", [np.inf, np.nan, 1e200])
+def test_a_term_that_is_not_finite_stays_in_its_outputs(value: float) -> None:
+    """A matrix product would multiply it by zero for the other outputs."""
+    p = _problem((60, 30), 4, 0.3)
+    p["mask"][5] = False
+    p["mask"][5, 7] = True
+    p["a"][5] = value
+    result = score_update_dense_masked_nopattern(
+        x_data=p["x"],
+        mask=p["mask"],
+        loadings=p["a"],
+        loading_covariances=p["av"],
+        noise_var=NOISE,
+        num_cpu=3,
+    )
+    others = np.delete(np.arange(30), 7)
+    assert np.isfinite(result["scores"][:, others]).all()
+    p["a"][5] = 0.0
+    p["mask"][5, 7] = False
+    clean = score_update_dense_masked_nopattern(
+        x_data=p["x"],
+        mask=p["mask"],
+        loadings=p["a"],
+        loading_covariances=p["av"],
+        noise_var=NOISE,
+        num_cpu=3,
+    )
+    np.testing.assert_allclose(
+        result["scores"][:, others], clean["scores"][:, others], rtol=1e-9
+    )
 
 
 def _noise_reference(
@@ -142,19 +178,23 @@ def test_noise_sum_is_the_sum_over_observed_cells(
                 loading_covariances=p["av"] if with_av else None,
                 num_cpu=cpus,
             )
-            for cpus in (1, 3)
+            for cpus in (1, 2, 4, 7)
         ]
         expected = _noise_reference(p, rows, columns, with_av=with_av)
         np.testing.assert_allclose(results, expected, rtol=1e-10)
 
 
-def test_noise_sum_survives_an_overflowing_partial_sum() -> None:
+@pytest.mark.parametrize("by_feature", [False, True])
+def test_noise_sum_survives_an_overflowing_partial_sum(*, by_feature: bool) -> None:
     """A huge mean and a tiny covariance have a finite product in each cell."""
-    p = _problem((40, 30), 3, 0.3)
+    p = _problem((40, 30), 12, 0.3)
     p["a"] *= 1e160
     p["sv"] *= 1e-200
     p["av"] *= 1e-20
     i, j = np.nonzero(p["mask"])
+    if not by_feature:
+        order = np.argsort(j, kind="stable")
+        i, j = i[order], j[order]
     result = noise_sxv_sum(
         ix=i.astype(np.int32),
         jx=j.astype(np.int32),
@@ -178,7 +218,7 @@ def test_fits_do_not_depend_on_the_thread_count() -> None:
     x[rng.random(x.shape) < 0.4] = np.nan
     fits = [
         VBPCA(
-            n_components=6,
+            n_components=12,
             maxiters=10,
             num_cpu=cpus,
             random_state=0,
