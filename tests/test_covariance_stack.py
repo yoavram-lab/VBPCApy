@@ -12,6 +12,11 @@ from vbpca_py._rotate import RotateParams, rotate_to_pca, stack_covariances
 from vbpca_py.rotate_update_kernels import congruence_transform_stack, shared_stack
 
 
+def _general_stack() -> np.ndarray:
+    """Give matrices that are not symmetric, so that a transposed one differs."""
+    return np.random.default_rng(4).normal(size=(5, 3, 3))
+
+
 def _stack(count: int = 5, rank: int = 3) -> np.ndarray:
     factors = np.random.default_rng(4).normal(size=(count, rank, rank))
     return factors @ factors.transpose(0, 2, 1)
@@ -37,6 +42,7 @@ def test_rows_of_one_array_are_not_copied() -> None:
         lambda s: [*s, s[0]],
         lambda s: [*s[:-1], s[-1].copy()],
         lambda s: [*s[:-1], s[-1].T],
+        lambda s: [c.T for c in s],
         lambda s: [c[::-1] for c in s],
         lambda s: [c[:2, :2] for c in s],
         lambda s: list(s.transpose(0, 2, 1)),
@@ -51,7 +57,7 @@ def test_rows_of_one_array_are_not_copied() -> None:
 )
 def test_other_sequences_are_stacked(change: object) -> None:
     """Order, selection, layout and type of the matrices are respected."""
-    covariances = change(_stack())  # type: ignore[operator]
+    covariances = change(_general_stack())  # type: ignore[operator]
     expected = np.array([np.array(c, dtype=float) for c in covariances])
 
     result = stack_covariances(covariances)
