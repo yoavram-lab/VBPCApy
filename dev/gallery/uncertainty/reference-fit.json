@@ -2,8 +2,8 @@
   "iterations": 4000,
   "converged": false,
   "convergence_reason": "maxiters",
-  "noise_variance": 0.09474294708091274,
-  "noise_variance_status": "0.09474294708091274",
+  "noise_variance": 0.09474294708091287,
+  "noise_variance_status": "0.09474294708091287",
   "retained_arrays": [
     "reconstruction_",
     "variance_",
