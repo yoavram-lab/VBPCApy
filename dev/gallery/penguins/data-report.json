@@ -59,7 +59,7 @@
       "n_obs": 333.0,
       "missing_fraction": 0.03197674418604646,
       "variance": 1.0,
-      "skewness": -0.018018749253911052
+      "skewness": -0.01801874925391108
     }
   },
   "suggested_pretransforms": {},

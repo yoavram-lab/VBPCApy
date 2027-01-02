@@ -24,9 +24,9 @@
     },
     {
       "k": 2,
-      "mean_brier": 0.6253955409450983,
-      "mean_rmse_variable_1": 13.640160985268604,
-      "mean_rmse_variable_2": 0.7540128427959039
+      "mean_brier": 0.6253955409450982,
+      "mean_rmse_variable_1": 13.640160985268608,
+      "mean_rmse_variable_2": 0.754012842795904
     }
   ]
 }
